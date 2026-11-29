@@ -2,7 +2,7 @@ import { useState } from "react";
 import WoodenButton from "./WoodenButton";
 import FeedbackMessage from "./FeedbackMessage";
 import "../styles/game1CorrectSentence.css";
-
+import { audioFiles } from "../data/game1Questions";
 /**
  * Displays the full Mi'kmaw sentence after a correct answer.
  * The correct Mi'kmaw word to highlight comes from game1Questions.js.
@@ -24,7 +24,21 @@ function CompletedSentence({ sentence, highlightedText }) {
     </>
   );
 }
+// Plays one word at a time.
+let currentAudio = null;
 
+function playWord(mikmaw) {
+  const file = audioFiles[mikmaw.toLowerCase()];
+  if (!file) return;
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+
+  currentAudio = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
+  currentAudio.play().catch(() => {});
+}
 export default function QuestionBox({
   thumbnail,
   questionText,
@@ -45,6 +59,7 @@ export default function QuestionBox({
     english: q.englishAnswer ?? q.correctAnswer,
     mikmaw: q.correctAnswer,
     image: q.image,
+    sentence: q.correctSentence,
   }));
 
   return (
@@ -116,7 +131,6 @@ function Dictionary({ entries, onClose }) {
           Close
         </button>
         <h2 className="dict-title">Dictionary</h2>
-        <p className="dict-hint">Tap a picture to see the word</p>
 
         <div className="dict-grid">
           {entries.map((entry, index) => (
@@ -131,18 +145,32 @@ function Dictionary({ entries, onClose }) {
 function DictionaryCard({ entry }) {
   const [flipped, setFlipped] = useState(false);
 
+  function handleClick() {
+    const next = !flipped;
+    setFlipped(next);
+
+    // Play the pronunciation when flipping to the picture.
+    if (next) playWord(entry.mikmaw);
+  }
+
   return (
     <div
       className={`dict-card ${flipped ? "is-flipped" : ""}`}
-      onClick={() => setFlipped(!flipped)}
+      onClick={handleClick}
     >
       <div className="dict-inner">
-        <div className="dict-face dict-front">
-          <img src={entry.image} alt={entry.english} />
-        </div>
-        <div className="dict-face dict-back">
+        {/* FRONT: the Mi'kmaw word */}
+        <div className="dict-face dict-front dict-word">
           <strong>{entry.mikmaw}</strong>
           <span>({entry.english})</span>
+        </div>
+
+        {/* BACK: the picture with the Mi'kmaw sentence */}
+        <div className="dict-face dict-back dict-picture">
+          <img src={entry.image} alt={entry.english} />
+          {entry.sentence && (
+            <div className="dict-sentence">{entry.sentence}</div>
+          )}
         </div>
       </div>
     </div>

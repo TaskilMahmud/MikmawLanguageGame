@@ -62,12 +62,14 @@ function MonthProgress({ savedProgress }) {
         {rows.map(({ month, name, done, earned, questionCount }) => (
           <div key={month}
             className={`game1-landing__month${done ? " game1-landing__month--complete" : ""}${savedProgress?.month === month ? " game1-landing__month--current" : ""}`}>
-            <span className="game1-landing__month-name">{name}</span>
-            <div className="game1-landing__month-stars" role="img"
-              aria-label={`${name}: ${earned} of ${questionCount} stars${done ? ", completed" : ""}`}>
-              {Array.from({ length: questionCount }, (_, index) => (
-                <ProgressStar key={index} filled={index < earned} />
-              ))}
+            <div className="game1-landing__month-main">
+              <span className="game1-landing__month-name">{name}</span>
+              <div className="game1-landing__month-stars" role="img"
+                aria-label={`${name}: ${earned} of ${questionCount} stars${done ? ", completed" : ""}`}>
+                {Array.from({ length: questionCount }, (_, index) => (
+                  <ProgressStar key={index} filled={index < earned} />
+                ))}
+              </div>
             </div>
             <span className={`game1-landing__month-check${done ? " game1-landing__month-check--done" : ""}`}
               aria-label={done ? "Completed" : "Not completed"}>
@@ -133,9 +135,20 @@ export default function Game1Landing() {
 
           <section className={`game1-landing__instructions game1-landing__panel${showInstructions ? " game1-landing__panel--howto" : ""}`}
             aria-labelledby="game1-landing-title">
-            <h2 id="game1-landing-title" key={showInstructions ? "title-help" : "title-progress"}>
-              {showInstructions ? "How to play" : "Welcome!"}
-            </h2>
+            <div className="game1-landing__intro">
+              <div className="game1-landing__intro-copy">
+                <span className="game1-landing__eyebrow">LEARN · PLAY · DISCOVER</span>
+                <h2 id="game1-landing-title" key={showInstructions ? "title-help" : "title-progress"}>
+                  {showInstructions ? "How to play" : "Welcome!"}
+                </h2>
+                <p className="game1-landing__subtitle">
+                  {showInstructions
+                    ? "Your adventure starts in four easy steps."
+                    : "A little progress every day adds up to something amazing."}
+                </p>
+              </div>
+              <span className="game1-landing__intro-decoration" aria-hidden="true">✦</span>
+            </div>
 
             {showInstructions ? (
               <div className="game1-landing__howto game1-landing__panel-body" key="instructions">
@@ -154,9 +167,12 @@ export default function Game1Landing() {
 
             {canResume && !showInstructions && !resetMessage && (
               <p className="game1-landing__saved" role="status">
-                {savedProgress.isComplete
-                  ? `${currentMonth} complete`
-                  : `${currentMonth} ${savedProgress.questionIndex + 1} of ${questionCount}`}
+                <span className="game1-landing__saved-dot" aria-hidden="true" />
+                <span>
+                  {savedProgress.isComplete
+                    ? `${currentMonth} complete`
+                    : `Continue ${currentMonth} · Question ${savedProgress.questionIndex + 1} of ${questionCount}`}
+                </span>
               </p>
             )}
 
@@ -166,18 +182,20 @@ export default function Game1Landing() {
               </p>
             )}
 
-            <div className="game1-landing__actions">
-              <Link className="wooden-button game1-landing__play" to="/game1/play">Play</Link>
-              <button className="wooden-button game1-landing__reset"
-                type="button" onClick={restartProgress}>Restart</button>
-            </div>
+            <div className="game1-landing__footer">
+              <div className="game1-landing__actions">
+                <Link className="wooden-button game1-landing__play" to="/game1/play">Play</Link>
+                <button className="wooden-button game1-landing__reset"
+                  type="button" onClick={restartProgress}>Restart</button>
+              </div>
 
-            <button type="button" className="game1-landing__toggle"
-              aria-expanded={showInstructions}
-              onClick={() => setShowInstructions((previous) => !previous)}
-              aria-label={showInstructions ? "Return to monthly progress" : "Show how to play instructions"}>
-              {showInstructions ? "← Progress" : "How to play →"}
-            </button>
+              <button type="button" className="game1-landing__toggle"
+                aria-expanded={showInstructions}
+                onClick={() => setShowInstructions((previous) => !previous)}
+                aria-label={showInstructions ? "Return to monthly progress" : "Show how to play instructions"}>
+                {showInstructions ? "← Progress" : "How to play →"}
+              </button>
+            </div>
           </section>
         </div>
       </div>

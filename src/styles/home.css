@@ -50,119 +50,131 @@
   paint-order: stroke fill;
 }
 
-/* HOME PLAY BUTTON — bigger cream pill with a lively lift on hover. */
+/* A wooden signboard frame with a genuinely see-through centre. */
 .wooden-button.home-play-button {
   grid-row: 4;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 
-  min-width: clamp(238px, 29vw, 390px);
-  min-height: clamp(70px, 8vw, 96px);
-  padding: 16px clamp(40px, 6vw, 76px);
+  min-width: clamp(250px, 29vw, 390px);
+  min-height: clamp(78px, 8.4vw, 100px);
+  padding: 15px clamp(36px, 6vw, 72px);
 
-  border: 2px solid rgba(30, 83, 57, 0.27);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fffdf4 0%, #fff5dd 100%);
-  color: #164b36;
+  /* These are all opaque frame colours: NO painted button centre. */
+  border: 9px solid #b67c40;
+  border-radius: 14px;
+  background: transparent;
+  background-image: none;
+  background-color: transparent;
 
+  color: #fff5d7;
   font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-size: clamp(29px, 3.25vw, 44px);
+  font-size: clamp(30px, 3.5vw, 47px);
   font-weight: 1000;
-  letter-spacing: 0.045em;
   line-height: 1.1;
-  text-shadow: none;
+  letter-spacing: 0.075em;
+  text-shadow:
+    2px 2px 0 #422718,
+    -2px -2px 0 #422718,
+    2px -2px 0 #422718,
+    -2px 2px 0 #422718,
+    0 4px 9px rgba(13, 26, 18, .75);
 
+  /* Layered shadows shape the wood rim; no tint over the scene. */
   box-shadow:
-    0 8px 0 rgba(14, 60, 42, 0.25),
-    0 15px 28px rgba(12, 46, 33, 0.25),
-    inset 0 3px 0 rgba(255, 255, 255, 0.95);
+    0 0 0 3px #56321c,
+    inset 0 0 0 3px #764522,
+    0 7px 0 #513018,
+    0 16px 25px rgba(21, 17, 8, .28);
 
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transform-origin: center bottom;
   transition:
-    background 250ms ease,
-    border-color 250ms ease,
-    color 250ms ease,
-    box-shadow 350ms ease,
-    transform 350ms cubic-bezier(0.19, 1.2, 0.35, 1);
+    transform 250ms cubic-bezier(.2, 1.15, .32, 1),
+    box-shadow 250ms ease,
+    border-color 250ms ease;
 }
 
-/* A quick gleam travels across the button when hovered. */
-.wooden-button.home-play-button::after {
+/* The wood fill starts invisible so the background photo shows through. */
+.wooden-button.home-play-button::before {
   content: "";
   position: absolute;
-  inset: -20%;
+  inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    110deg,
-    transparent 28%,
-    rgba(255, 255, 255, 0.82) 47%,
-    transparent 66%
-  );
-  transform: translateX(-145%);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(173deg,
+      transparent 0px,
+      transparent 10px,
+      rgba(94, 49, 19, .14) 12px,
+      transparent 15px,
+      transparent 26px),
+    linear-gradient(180deg, #dca361 0%, #b8793b 56%, #8f5429 100%);
+  opacity: 0;
+  transition: opacity 450ms ease-in-out;
   pointer-events: none;
-  transition: transform 640ms ease;
 }
 
-.wooden-button.home-play-button:hover:not(:disabled),
-.wooden-button.home-play-button:focus-visible {
-  background: linear-gradient(180deg, #fffef8 0%, #fff0c6 100%);
-  border-color: #287452;
-  color: #0b5135;
-  transform: translateY(-9px) scale(1.075);
-  box-shadow:
-    0 12px 0 rgba(15, 70, 47, 0.24),
-    0 23px 45px rgba(7, 43, 27, 0.38),
-    0 0 28px rgba(253, 225, 154, 0.70),
-    inset 0 3px 0 #ffffff;
-}
+/* Override the shared WoodenButton hover fill: only ::before may paint inside. */
+@media (hover: hover) {
+  .wooden-button.home-play-button:hover:not(:disabled) {
+    background: transparent;
+    background-color: transparent;
+    border-color: #d29a55;
+    transform: translateY(-6px) scale(1.045);
+    box-shadow:
+      0 0 0 3px #56321c,
+      inset 0 0 0 3px #764522,
+      0 12px 0 #513018,
+      0 23px 30px rgba(21, 17, 8, .34),
+      0 0 25px rgba(238, 177, 85, .4);
+  }
 
-.wooden-button.home-play-button:hover:not(:disabled)::after,
-.wooden-button.home-play-button:focus-visible::after {
-  transform: translateX(145%);
+  .wooden-button.home-play-button:hover:not(:disabled)::before {
+    opacity: 1;
+  }
 }
 
 .wooden-button.home-play-button:active:not(:disabled) {
-  background: #f4e6c8;
-  transform: translateY(3px) scale(0.98);
+  background: transparent;
+  background-color: transparent;
+  transform: translateY(3px) scale(.985);
   box-shadow:
-    0 2px 0 rgba(15, 70, 47, 0.28),
-    0 5px 12px rgba(12, 46, 33, 0.20),
-    inset 0 3px 8px rgba(68, 54, 27, 0.12);
+    0 0 0 3px #56321c,
+    inset 0 0 0 3px #764522,
+    0 2px 0 #513018,
+    0 5px 12px rgba(21, 17, 8, .3);
   transition-duration: 100ms;
 }
 
+.wooden-button.home-play-button:active:not(:disabled)::before {
+  opacity: 1;
+}
+
 .wooden-button.home-play-button:focus-visible {
-  outline: 3px solid #22734e;
+  outline: 4px solid #fff1b7;
   outline-offset: 6px;
 }
 
-@media (hover: none) {
-  .wooden-button.home-play-button:hover:not(:disabled) {
-    transform: none;
-    box-shadow:
-      0 8px 0 rgba(14, 60, 42, 0.25),
-      0 15px 28px rgba(12, 46, 33, 0.25),
-      inset 0 3px 0 rgba(255, 255, 255, 0.95);
-  }
-  .wooden-button.home-play-button:hover:not(:disabled)::after {
-    transform: translateX(-145%);
+@media (max-width: 600px) {
+  .wooden-button.home-play-button {
+    min-width: min(75vw, 310px);
+    min-height: clamp(70px, 10dvh, 85px);
+    padding: 11px 25px;
+    border-width: 7px;
+    border-radius: 12px;
+    font-size: clamp(28px, 7vw, 38px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wooden-button.home-play-button,
-  .wooden-button.home-play-button::after {
+  .wooden-button.home-play-button::before {
     transition: none;
-  }
-  .wooden-button.home-play-button:hover:not(:disabled),
-  .wooden-button.home-play-button:focus-visible {
-    transform: none;
   }
 }

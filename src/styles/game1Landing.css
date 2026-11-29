@@ -1631,10 +1631,8 @@
 }
 
 @keyframes game1-guide-gentle-bounce {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(calc(var(--game1-guide-lift) * -0.35)) rotate(0.4deg); }
-  50% { transform: translateY(calc(var(--game1-guide-lift) * -1)) rotate(-1.2deg); }
-  75% { transform: translateY(calc(var(--game1-guide-lift) * -0.35)) rotate(0.4deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-1 * var(--game1-guide-lift))); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1651,4 +1649,94 @@
 
 @media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
   .game1-landing .game1-landing__character { --game1-guide-lift: 13px; }
+}
+
+
+/* Game 1 welcome: larger primary actions after removing the resume banner.
+   This is scoped to the landing panel; Game Complete remains unchanged. */
+.game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+  min-height: clamp(56px, 7.8dvh, 70px);
+  padding: 12px 22px;
+  font-size: clamp(18px, 1.65vw, 23px);
+  border-radius: 15px;
+}
+
+@media (max-width: 880px) {
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: clamp(50px, 7dvh, 60px);
+    padding: 10px 12px;
+    font-size: clamp(16px, 3.9vw, 20px);
+  }
+}
+
+@media (max-height: 690px) {
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: 48px;
+  }
+}
+
+@media (max-height: 570px) {
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+}
+
+
+/* Game 1 landing: bring the Back link in line with the modern cream/green UI. */
+.game1-landing .game1-landing__header .game1-landing__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #e3d8b8;
+  border-radius: 14px;
+  background: #fff8e9;
+  color: #20543b;
+  font-family: inherit;
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 3px 0 rgba(113, 91, 55, 0.2), 0 7px 15px rgba(6, 25, 17, 0.14);
+  transition: transform 200ms ease, background-color 200ms ease,
+    border-color 200ms ease, box-shadow 200ms ease;
+}
+
+@media (hover: hover) {
+  .game1-landing .game1-landing__header .game1-landing__back:hover {
+    background: #fffdf4;
+    border-color: #d9c493;
+    color: #17452e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(113, 91, 55, 0.18), 0 10px 18px rgba(6, 25, 17, 0.18);
+  }
+}
+
+.game1-landing .game1-landing__header .game1-landing__back:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(113, 91, 55, 0.16), 0 3px 7px rgba(6, 25, 17, 0.12);
+}
+
+.game1-landing .game1-landing__header .game1-landing__back:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .game1-landing .game1-landing__header .game1-landing__back {
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game1-landing .game1-landing__header .game1-landing__back {
+    transition: none;
+  }
 }

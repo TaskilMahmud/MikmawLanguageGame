@@ -73,10 +73,10 @@
   align-items: center;
   gap: 4px;
   padding: clamp(12px, 2dvh, 19px) clamp(14px, 2.5vw, 26px);
-  border: 1px solid rgba(255, 248, 225, .48);
+  border: 1px solid rgba(255, 246, 220, .28);
   border-radius: 24px;
-  background: rgba(255, 246, 224, .95);
-  box-shadow: 0 12px 27px rgba(10, 24, 16, .18);
+  background: linear-gradient(140deg, #073e2b 0%, #0b5539 55%, #073c29 100%);
+  box-shadow: 0 12px 27px rgba(10, 24, 16, .25), inset 0 1px 0 rgba(255, 246, 220, .08);
   text-align: center;
 }
 
@@ -84,7 +84,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #4e795d;
+  color: #f5e9c8;
   font-size: clamp(10px, 1vw, 12px);
   font-weight: 900;
   letter-spacing: .14em;
@@ -99,7 +99,7 @@
 
 .menu-heading h1 {
   margin: 0;
-  color: #113f2c;
+  color: #fff3da;
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(23px, 3vw, 38px);
   line-height: 1.1;
@@ -109,7 +109,7 @@
 
 .menu-heading p {
   margin: 0;
-  color: #5d705b;
+  color: #e6e0ca;
   font-size: clamp(12px, 1.2vw, 15px);
   font-weight: 700;
 }
@@ -263,9 +263,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .menu-character,
-  .menu-footer__character { animation: menu-float 3s ease-in-out infinite; }
+  .menu-footer__character { animation: menu-float 2.5s ease-in-out infinite; }
   .menu-character--boy,
-  .menu-footer__character--boy { animation-delay: -1.5s; }
+  .menu-footer__character--boy { animation-delay: -1.25s; }
   @keyframes menu-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-18px); }

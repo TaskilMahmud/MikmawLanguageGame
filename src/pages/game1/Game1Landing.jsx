@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { getGame1SeasonBackground } from "../../data/game1SeasonBackground";
 import character from "../../assets/game1-girl-pointing.webp";
@@ -83,22 +83,9 @@ function MonthProgress({ savedProgress }) {
 }
 
 export default function Game1Landing() {
-  const [savedProgress, setSavedProgress] = useState(() => readGame1Progress(questions));
+  const navigate = useNavigate();
+  const [savedProgress] = useState(() => readGame1Progress(questions));
   const [showInstructions, setShowInstructions] = useState(false);
-  const [resetMessage, setResetMessage] = useState("");
-
-  const canResume = Boolean(savedProgress) && (
-    savedProgress.month !== months[0] ||
-    savedProgress.questionIndex > 0 ||
-    savedProgress.score > 0 ||
-    savedProgress.feedback !== null ||
-    savedProgress.isComplete
-  );
-
-  const currentMonth = savedProgress ? monthName(savedProgress.month) : null;
-  const questionCount = savedProgress
-    ? questions.filter((q) => (q.month || "September") === savedProgress.month).length
-    : 0;
 
   useEffect(() => {
     // Preload the question the player will actually resume.
@@ -114,9 +101,7 @@ export default function Game1Landing() {
 
   function restartProgress() {
     clearGame1Progress();
-    setSavedProgress(null);
-    setResetMessage(`Progress has been reset! You can start again from ${monthName(months[0])}.`);
-    setShowInstructions(false);
+    navigate("/game1/play");
   }
 
   return (
@@ -147,7 +132,27 @@ export default function Game1Landing() {
                     : "A little progress every day adds up to something amazing."}
                 </p>
               </div>
-              <span className="game1-landing__intro-decoration" aria-hidden="true">✦</span>
+              <span className="game1-landing__intro-decoration" aria-hidden="true">
+                <svg
+                  viewBox="0 0 100 100"
+                  width="74%"
+                  height="74%"
+                  style={{ display: "block", overflow: "visible" }}
+                >
+                  {Array.from({ length: 8 }, (_, index) => (
+                    <polygon
+                      key={index}
+                      points="50,50 41.4,29.2 50,7 58.6,29.2"
+                      transform={`rotate(${index * 45} 50 50)`}
+                      fill={index % 2 === 0 ? "#f8d879" : "#ffe7a7"}
+                      stroke="#af782b"
+                      strokeWidth="2.5"
+                      strokeLinejoin="round"
+                    />
+                  ))}
+                  <circle cx="50" cy="50" r="2.7" fill="#af782b" />
+                </svg>
+              </span>
             </div>
 
             {showInstructions ? (
@@ -165,22 +170,6 @@ export default function Game1Landing() {
               <MonthProgress key="progress" savedProgress={savedProgress} />
             )}
 
-            {canResume && !showInstructions && !resetMessage && (
-              <p className="game1-landing__saved" role="status">
-                <span className="game1-landing__saved-dot" aria-hidden="true" />
-                <span>
-                  {savedProgress.isComplete
-                    ? `${currentMonth} complete`
-                    : `Continue ${currentMonth} · Question ${savedProgress.questionIndex + 1} of ${questionCount}`}
-                </span>
-              </p>
-            )}
-
-            {resetMessage && (
-              <p className="game1-landing__reset-message" role="status" aria-live="polite">
-                <span aria-hidden="true">✓</span> {resetMessage}
-              </p>
-            )}
 
             <div className="game1-landing__footer">
               <div className="game1-landing__actions">

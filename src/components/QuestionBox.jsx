@@ -1,12 +1,11 @@
 import { useState } from "react";
 import WoodenButton from "./WoodenButton";
 import FeedbackMessage from "./FeedbackMessage";
-import { mikmawWords } from "../data/game1Questions";
 import "../styles/game1CorrectSentence.css";
 
 /**
- * Displays the full English sentence after a correct answer.
- * The phrase to highlight is defined in game1Questions.js, not hardcoded here.
+ * Displays the full Mi'kmaw sentence after a correct answer.
+ * The correct Mi'kmaw word to highlight comes from game1Questions.js.
  * On incorrect attempts we continue showing the blank question as before.
  */
 function CompletedSentence({ sentence, highlightedText }) {
@@ -43,8 +42,8 @@ export default function QuestionBox({
   const answeredCorrectly = feedback === "correct";
 
   const entries = dictionaryQuestions.map((q) => ({
-    english: q.correctAnswer,
-    mikmaw: mikmawWords[q.correctAnswer.toLowerCase()] || "add word",
+    english: q.englishAnswer ?? q.correctAnswer,
+    mikmaw: q.correctAnswer,
     image: q.image,
   }));
 

@@ -182,14 +182,15 @@
   outline-offset: 3px;
 }
 
+
 .feed2-arrow {
   position: absolute;
-  top: 25.5%;
+  top: 25%;
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 7%;
-  height: 4.5%;
+  width: 9%;
+  height: 5.4%;
   margin: 0;
   padding: 0;
   border: 2px solid #fff0c8;
@@ -197,24 +198,30 @@
   background: #00402a;
   color: #fff4d5;
   box-shadow: 0 2px 0 rgba(56, 37, 14, 0.3);
-  font-family: inherit;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.feed2-arrow--left { left: 2%; }
-.feed2-arrow--right { right: 2%; }
+.feed2-arrow--left {
+  left: 1.2%;
+}
+
+.feed2-arrow--right {
+  right: 1.2%;
+}
 
 .feed2-arrow svg {
-  width: 55%;
-  height: 70%;
+  width: 60%;
+  height: 72%;
+
   fill: none;
   stroke: currentColor;
   stroke-width: 4;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+
 
 .feed2-arrow:hover { background: #005b3b; }
 .feed2-arrow:active { transform: scale(0.95); }

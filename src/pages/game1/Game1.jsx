@@ -5,7 +5,7 @@ import WoodenButton from "../../components/WoodenButton";
 import AnswerButton from "../../components/AnswerButton";
 import QuestionBox from "../../components/QuestionBox";
 import { questions, audioFiles } from "../../data/game1Questions";
-import { loadGame1Progress, saveGame1Progress } from "../../data/game1Progress";
+import { loadGame1Progress, saveGame1Progress, clearGame1Progress } from "../../data/game1Progress";
 
 import backgroundImage from "../../assets/background3.webp";
 import happyGirl from "../../assets/game1-happy-girl.webp";
@@ -122,6 +122,11 @@ function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = 
   );
 }
 
+// Only change the displayed label; keep the stored month identifier unchanged.
+function displayMonthName(month) {
+  return String(month ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
 export default function Game1() {
   const navigate = useNavigate();
 
@@ -160,8 +165,8 @@ export default function Game1() {
   const question = filteredQuestions[currentQuestion];
   const nextQuestionImage = filteredQuestions[currentQuestion + 1]?.image;
   const nextMonth = availableMonths[availableMonths.indexOf(selectedMonth) + 1];
-  const nextMonthName = nextMonth?.match(/\(([^)]+)\)/)?.[1] ?? nextMonth;
-  const selectedMonthName = selectedMonth?.match(/\(([^)]+)\)/)?.[1] ?? selectedMonth;
+  const nextMonthName = displayMonthName(nextMonth);
+  const selectedMonthName = displayMonthName(selectedMonth);
 
   // Save the full active state whenever it changes. This includes clicking
   // Next Question, changing month, submitting answers, and completing a month.
@@ -288,6 +293,20 @@ export default function Game1() {
     setIsComplete(false);
   }
 
+  function restartAllProgress() {
+    stopAudio();
+    clearGame1Progress();
+    setSelectedMonth(availableMonths[0]);
+    setCurrentQuestion(0);
+    setSelectedAnswer(null);
+    setFeedback(null);
+    setIncorrectAttempts(0);
+    setScore(0);
+    setIsComplete(false);
+    setCompletedMonths([]);
+    setMonthScores({});
+  }
+
   function handleBack() {
     stopAudio();
     navigate("/game1");
@@ -318,7 +337,7 @@ export default function Game1() {
               >
                 {availableMonths.map((month) => (
                   <option key={month} value={month}>
-                    {month}{completedMonths.includes(month) && month !== selectedMonth ? " ✓" : ""}
+                    {displayMonthName(month)}{completedMonths.includes(month) && month !== selectedMonth ? " ✓" : ""}
                   </option>
                 ))}
               </select>
@@ -364,12 +383,20 @@ export default function Game1() {
               />
               <div className="game1-complete__actions">
                 <WoodenButton onClick={restartGame}>Play Again</WoodenButton>
-                {nextMonth && (
+                {nextMonth ? (
                   <WoodenButton
                     className="game1-landing__play"
                     onClick={() => startMonth(nextMonth)}
                   >
                     Play {nextMonthName}
+                  </WoodenButton>
+                ) : (
+                  <WoodenButton
+                    className="game1-landing__play"
+                    onClick={restartAllProgress}
+                    title="Clear all Game 1 progress and start from the first month"
+                  >
+                    Restart
                   </WoodenButton>
                 )}
               </div>
@@ -382,7 +409,7 @@ export default function Game1() {
           >
             {!question ? (
               <p className="game1-empty">
-                No questions available for {selectedMonth}.
+                No questions available for {displayMonthName(selectedMonth)}.
               </p>
             ) : (
               <>

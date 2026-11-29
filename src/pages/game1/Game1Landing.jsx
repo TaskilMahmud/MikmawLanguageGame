@@ -14,7 +14,7 @@ import "../../styles/game1Landing.css";
 const months = [...new Set(questions.map((q) => q.month || "September"))];
 
 function monthName(month) {
-  return month.match(/\(([^)]+)\)/)?.[1] || month;
+  return String(month ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
 }
 
 // Uses the four-colour star artwork already used in the Game 1 score display.
@@ -113,7 +113,7 @@ export default function Game1Landing() {
   function restartProgress() {
     clearGame1Progress();
     setSavedProgress(null);
-    setResetMessage("Progress has been reset! You can start again from September.");
+    setResetMessage(`Progress has been reset! You can start again from ${monthName(months[0])}.`);
     setShowInstructions(false);
   }
 
@@ -156,7 +156,7 @@ export default function Game1Landing() {
               <p className="game1-landing__saved" role="status">
                 {savedProgress.isComplete
                   ? `${currentMonth} complete`
-                  : `Continue: ${currentMonth} · Question ${savedProgress.questionIndex + 1} of ${questionCount}`}
+                  : `${currentMonth} ${savedProgress.questionIndex + 1} of ${questionCount}`}
               </p>
             )}
 

@@ -58,6 +58,22 @@ export function readGame1Progress(questions) {
       : null;
     let selectedAnswer = saved.selectedAnswer;
 
+    // Migrate older English answers and earlier Mi'kmaw spelling variants
+    // without losing a correct-answer state or resetting earned stars.
+    if (feedback === "correct" && typeof selectedAnswer === "string") {
+      const previousAnswer = selectedAnswer.trim().toLocaleLowerCase();
+      const acceptedEarlierAnswers = [
+        question.englishAnswer,
+        ...(question.legacyAnswers ?? []),
+      ].filter((answer) => typeof answer === "string");
+
+      if (acceptedEarlierAnswers.some(
+        (answer) => answer.trim().toLocaleLowerCase() === previousAnswer
+      )) {
+        selectedAnswer = question.correctAnswer;
+      }
+    }
+
     // Prevent a stale/invalid answer from locking a question.
     if (feedback === "correct" && selectedAnswer !== question.correctAnswer) {
       feedback = null;

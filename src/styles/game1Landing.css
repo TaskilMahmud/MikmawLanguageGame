@@ -1740,3 +1740,280 @@
     transition: none;
   }
 }
+
+
+/* ==============================================================
+   COMPACT CENTRED WELCOME + MATCHING GOLD MI’KMAW-STYLE STARS
+   Only the Game 1 landing screen is affected.
+   ============================================================== */
+.game1-landing .game1-landing__intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(8px, 1.1vw, 15px);
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0;
+}
+
+.game1-landing .game1-landing__intro h2 {
+  margin: 0;
+  min-width: 0;
+  color: #154932;
+  font-size: clamp(29px, 2.55vw, 39px);
+  line-height: 1.08;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.game1-landing .game1-landing__intro-decoration {
+  display: grid;
+  place-items: center;
+  width: clamp(35px, 3.6vw, 46px);
+  min-width: 0;
+  border-radius: 14px;
+}
+
+/* The star counter remains visible, but the journey subheading is gone. */
+.game1-landing .game1-landing__journey-head {
+  justify-content: flex-end;
+}
+
+.game1-landing .game1-landing__journey {
+  gap: clamp(5px, .75dvh, 9px);
+}
+
+.game1-landing .game1-landing__month-list {
+  gap: clamp(5px, .7dvh, 8px) clamp(7px, .85vw, 12px);
+}
+
+.game1-landing .game1-landing__month {
+  padding-block: clamp(4px, .55dvh, 7px);
+}
+
+@media (min-width: 881px) {
+  .game1-landing .game1-landing__panel {
+    width: min(100%, 685px);
+    max-width: 685px;
+    height: min(77%, 610px);
+    padding: clamp(12px, 1.25vw, 19px);
+    gap: clamp(6px, .75dvh, 10px);
+  }
+
+  .game1-landing .game1-landing__footer {
+    gap: clamp(5px, .65dvh, 8px);
+  }
+
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: clamp(51px, 6.5dvh, 62px);
+  }
+}
+
+@media (min-width: 741px) and (max-width: 880px) {
+  .game1-landing .game1-landing__intro {
+    padding-right: 0;
+  }
+
+  .game1-landing .game1-landing__intro h2 {
+    font-size: clamp(25px, 3vw, 35px);
+  }
+}
+
+@media (max-width: 740px) {
+  .game1-landing .game1-landing__intro {
+    /* Preserve room for the small floating girl on mobile. */
+    padding-right: clamp(64px, 19vw, 96px);
+    gap: clamp(3px, 1vw, 8px);
+  }
+
+  .game1-landing .game1-landing__intro h2 {
+    font-size: clamp(21px, 5.6vw, 31px);
+  }
+
+  .game1-landing .game1-landing__intro-decoration {
+    display: grid;
+    width: clamp(25px, 7vw, 34px);
+    border-radius: 10px;
+  }
+
+  .game1-landing .game1-landing__panel {
+    gap: clamp(5px, .85dvh, 9px);
+  }
+}
+
+@media (max-width: 380px) {
+  .game1-landing .game1-landing__intro {
+    padding-right: 59px;
+    gap: 3px;
+  }
+
+  .game1-landing .game1-landing__intro h2 {
+    font-size: 21px;
+  }
+
+  .game1-landing .game1-landing__intro-decoration {
+    width: 24px;
+  }
+}
+
+
+/* ==============================================================
+   SELECT A MONTH ON THE WELCOME SCREEN
+   Buttons keep the existing progress-card layout and stars.
+   ============================================================= */
+.game1-landing .game1-landing__month {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms ease, background 180ms ease,
+    border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.game1-landing .game1-landing__month--selected,
+.game1-landing .game1-landing__month--selected.game1-landing__month--complete {
+  border: 2px solid #246a44;
+  background: linear-gradient(125deg, #e7f3df 0%, #d1e9c7 100%);
+  box-shadow:
+    0 0 0 2px rgba(44, 119, 69, .17),
+    0 5px 15px rgba(22, 82, 44, .17);
+}
+
+.game1-landing .game1-landing__month--selected .game1-landing__month-name {
+  color: #145b35;
+  font-weight: 950;
+}
+
+.game1-landing .game1-landing__month:focus-visible {
+  outline: 3px solid #e9aa40;
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game1-landing .game1-landing__month:hover {
+    border-color: #5e9c72;
+    box-shadow: 0 6px 18px rgba(25, 82, 49, .15);
+  }
+
+  .game1-landing .game1-landing__month--selected:hover {
+    border-color: #246a44;
+    box-shadow: 0 0 0 2px rgba(44, 119, 69, .18),
+      0 8px 20px rgba(22, 82, 44, .17);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game1-landing .game1-landing__month { transition: none; }
+}
+
+
+/* Consistent cream-and-forest-green Back button in Game 1 gameplay. */
+.game1-screen .game1-header-left > .wooden-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #e3d8b8;
+  border-radius: 14px;
+  background: #fff8e9;
+  color: #20543b;
+  font-family: inherit;
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 0 rgba(113, 91, 55, 0.2),
+              0 7px 15px rgba(6, 25, 17, 0.14);
+  transition: transform 200ms ease, background-color 200ms ease,
+              border-color 200ms ease, box-shadow 200ms ease;
+}
+
+@media (hover: hover) {
+  .game1-screen .game1-header-left > .wooden-button:hover:not(:disabled) {
+    background: #fffdf4;
+    border-color: #d9c493;
+    color: #17452e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(113, 91, 55, 0.18),
+                0 10px 18px rgba(6, 25, 17, 0.18);
+  }
+}
+
+.game1-screen .game1-header-left > .wooden-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(113, 91, 55, 0.16),
+              0 3px 7px rgba(6, 25, 17, 0.12);
+}
+
+.game1-screen .game1-header-left > .wooden-button:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .game1-screen .game1-header-left > .wooden-button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game1-screen .game1-header-left > .wooden-button {
+    transition: none;
+  }
+}
+
+/* Smooth crossfade between fall, winter and spring backgrounds.
+   The images remain mounted and already loaded while their opacity changes. */
+.game1-landing {
+  position: relative;
+  isolation: isolate;
+  background-image: none;
+}
+
+.game1-landing__season-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.game1-landing__season-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition: opacity 800ms ease-in-out;
+  will-change: opacity;
+}
+
+.game1-landing__season-layer--active {
+  opacity: 1;
+}
+
+.game1-landing > .game1-landing__shell {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game1-landing__season-layer {
+    transition: none;
+    will-change: auto;
+  }
+}

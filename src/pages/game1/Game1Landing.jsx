@@ -186,7 +186,7 @@ export default function Game1Landing() {
       <div className="game1-landing__shell">
         <header className="game1-landing__header">
           <Link className="wooden-button game1-landing__back" to="/menu">
-            <span aria-hidden="true">←</span> Back
+            <span aria-hidden="true"></span> Back
           </Link>
           <h1>Pictionary</h1>
         </header>
@@ -242,7 +242,7 @@ export default function Game1Landing() {
                 aria-expanded={showInstructions}
                 onClick={() => setShowInstructions((previous) => !previous)}
                 aria-label={showInstructions ? "Return to monthly progress" : "Show how to play instructions"}>
-                {showInstructions ? "← Progress" : "How to play →"}
+                {showInstructions ? "← Progress" : "How to play"}
               </button>
             </div>
           </section>

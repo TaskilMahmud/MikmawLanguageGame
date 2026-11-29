@@ -181,25 +181,37 @@
 }
 
 
-/* Letter-by-letter title ends at 1200ms.
-   Last letters start at 840ms and fade for 360ms.
-   PLAY fades from 300ms to 850ms, finishing 350ms before the title. */
+/* Letter-by-letter title ends at 1020ms.
+   Last letters start at 840ms and fade for 180ms.
+   PLAY fades from 300ms to 670ms, finishing 350ms before the title. */
 .home-title__letter {
   display: inline-block;
   white-space: pre;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .home-title__first .home-title__letter {
-    animation: home-letter-from-right 360ms ease-out var(--letter-delay) both;
+  /* Before the background and font are ready, show neither title nor button. */
+  .home-screen:not(.home-screen--ready) .home-title__letter,
+  .home-screen:not(.home-screen--ready) .wooden-button.home-play-button {
+    opacity: 0;
   }
 
-  .home-title__second .home-title__letter {
-    animation: home-letter-from-left 360ms ease-out var(--letter-delay) both;
+  .home-screen:not(.home-screen--ready) .wooden-button.home-play-button {
+    pointer-events: none;
   }
 
-  .wooden-button.home-play-button {
-    animation: home-play-fade-in 550ms ease-in-out 300ms both;
+  /* Animations begin together after the background, font, and page are ready. */
+  .home-screen--ready .home-title__first .home-title__letter {
+    animation: home-letter-from-right 180ms ease-out var(--letter-delay) both;
+  }
+
+  .home-screen--ready .home-title__second .home-title__letter {
+    animation: home-letter-from-left 180ms ease-out var(--letter-delay) both;
+  }
+
+  /* PLAY finishes at 670ms; both title lines finish at 1020ms. */
+  .home-screen--ready .wooden-button.home-play-button {
+    animation: home-play-fade-in 370ms ease-in-out 300ms both;
   }
 }
 

@@ -7,7 +7,7 @@ import QuestionBox from "../../components/QuestionBox";
 import { questions, audioFiles } from "../../data/game1Questions";
 import { loadGame1Progress, saveGame1Progress, clearGame1Progress } from "../../data/game1Progress";
 
-import backgroundImage from "../../assets/background3.webp";
+import { getGame1SeasonBackground } from "../../data/game1SeasonBackground";
 import happyGirl from "../../assets/game1-happy-girl.webp";
 import speakerIcon from "../../assets/goat-island/speaker-icon.webp";
 import thumbnail from "../../assets/thumbnail.webp";
@@ -315,7 +315,7 @@ export default function Game1() {
   return (
     <main
       className="screen game1-screen"
-      style={{ "--game1-background": `url(${backgroundImage})` }}
+      style={{ "--game1-background": `linear-gradient(180deg, rgba(3, 18, 18, 0.70), rgba(3, 18, 18, 0.80)), url(${getGame1SeasonBackground(selectedMonth)})` }}
     >
       <div className="game1-shell">
         <header className="game1-header">

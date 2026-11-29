@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import backgroundImage from "../../assets/background3.webp";
+import { getGame1SeasonBackground } from "../../data/game1SeasonBackground";
 import character from "../../assets/game1-girl-pointing.webp";
 import { questions } from "../../data/game1Questions";
 import {
@@ -119,7 +119,7 @@ export default function Game1Landing() {
 
   return (
     <main className="screen game1-landing"
-      style={{ "--game1-landing-background": `url(${backgroundImage})` }}>
+      style={{ "--game1-landing-background": `linear-gradient(180deg, rgba(3, 18, 18, 0.56), rgba(3, 18, 18, 0.64)), url(${getGame1SeasonBackground(savedProgress?.month ?? months[0])})` }}>
       <div className="game1-landing__shell">
         <header className="game1-landing__header">
           <Link className="wooden-button game1-landing__back" to="/menu">

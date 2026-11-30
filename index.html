@@ -5,6 +5,19 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/mikmaw-favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi'kmaw Language Learning Games</title>
+    <style>
+      @media (max-width: 740px) {
+        /* Hide the guide character on Game 1's landing page only. */
+        .game1-landing .game1-landing__welcome > .game1-landing__character {
+          display: none !important;
+        }
+
+        /* Use the space previously reserved for her beside the heading. */
+        .game1-landing .game1-landing__intro {
+          padding-right: 0 !important;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

@@ -1,17 +1,8 @@
-﻿
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
-// ========================================
-// GOAT ISLAND BACKGROUND AND LOGO
-// ========================================
 
 import background from "../../assets/goat-island/background.webp";
 import logo from "../../assets/goat-island/logo.webp";
-
-// ========================================
-// HUNGRY ANIMAL PLATES
-// ========================================
 
 import rabbitPlate from "../../assets/goat-island/Plates/plate-rabbit.webp";
 import beaverPlate from "../../assets/goat-island/Plates/plate-beaver.webp";
@@ -23,10 +14,6 @@ import moosePlate from "../../assets/goat-island/Plates/plate-moose.webp";
 import bearPlate from "../../assets/goat-island/Plates/plate-bear.webp";
 import deerPlate from "../../assets/goat-island/Plates/plate-deer.webp";
 
-// ========================================
-// HAPPY ANIMAL PLATES
-// ========================================
-
 import rabbitHappyPlate from "../../assets/goat-island/Plates/plate-rabbit-happy.webp";
 import beaverHappyPlate from "../../assets/goat-island/Plates/plate-beaver-happy.webp";
 import porcupineHappyPlate from "../../assets/goat-island/Plates/plate-porcupine-happy.webp";
@@ -36,10 +23,6 @@ import foxHappyPlate from "../../assets/goat-island/Plates/plate-fox-happy.webp"
 import mooseHappyPlate from "../../assets/goat-island/Plates/plate-moose-happy.webp";
 import bearHappyPlate from "../../assets/goat-island/Plates/plate-bear-happy.webp";
 import deerHappyPlate from "../../assets/goat-island/Plates/plate-deer-happy.webp";
-
-// ========================================
-// HUNGRY ANIMAL IMAGES
-// ========================================
 
 import rabbitSad from "../../assets/goat-island/Animal-Images/rabbit_sad.webp";
 import beaverSad from "../../assets/goat-island/Animal-Images/beaver_sad.webp";
@@ -51,10 +34,6 @@ import mooseSad from "../../assets/goat-island/Animal-Images/moose_sad.webp";
 import bearSad from "../../assets/goat-island/Animal-Images/bear_sad.webp";
 import deerSad from "../../assets/goat-island/Animal-Images/deer_sad.webp";
 
-// ========================================
-// HAPPY / FOUND ANIMAL IMAGES
-// ========================================
-
 import rabbitFound from "../../assets/goat-island/Animal-Images/rabbit_found.webp";
 import beaverFound from "../../assets/goat-island/Animal-Images/beaver_found.webp";
 import porcupineFound from "../../assets/goat-island/Animal-Images/porcupine_found.webp";
@@ -65,28 +44,24 @@ import mooseFound from "../../assets/goat-island/Animal-Images/moose_found.webp"
 import bearFound from "../../assets/goat-island/Animal-Images/bear_found.webp";
 import deerFound from "../../assets/goat-island/Animal-Images/deer_found.webp";
 
-// ========================================
-// STYLING
-// ========================================
 import "../../styles/game2.css";
 
-
-// Plate order: 5 in the top row, 4 in the bottom row.
+// Animal names transcribed from the supplied vocabulary chart.
+// Eagle is 'kitpu', as confirmed by the user.
+// The chart also contains skunk, which is not currently an animal in this game.
 export const ANIMALS = [
-  { id: "rabbit", name: "Rabbit", mikmaw: "apli’kmuj", sadPlate: rabbitPlate, happyPlate: rabbitHappyPlate, sad: rabbitSad, happy: rabbitFound },
-  { id: "beaver", name: "Beaver", mikmaw: "kopit", sadPlate: beaverPlate, happyPlate: beaverHappyPlate, sad: beaverSad, happy: beaverFound },
-  { id: "porcupine", name: "Porcupine", mikmaw: "matues", sadPlate: porcupinePlate, happyPlate: porcupineHappyPlate, sad: porcupineSad, happy: porcupineFound },
-  { id: "raccoon", name: "Raccoon", mikmaw: "amaljikwej", sadPlate: raccoonPlate, happyPlate: raccoonHappyPlate, sad: raccoonSad, happy: raccoonFound },
-  { id: "eagle", name: "Eagle", mikmaw: "kiptu", sadPlate: eaglePlate, happyPlate: eagleHappyPlate, sad: eagleSad, happy: eagleFound },
-  { id: "fox", name: "Fox", mikmaw: "wowkwis", sadPlate: foxPlate, happyPlate: foxHappyPlate, sad: foxSad, happy: foxFound },
-  { id: "moose", name: "Moose", mikmaw: "tia’m", sadPlate: moosePlate, happyPlate: mooseHappyPlate, sad: mooseSad, happy: mooseFound },
-  { id: "bear", name: "Bear", mikmaw: "muin", sadPlate: bearPlate, happyPlate: bearHappyPlate, sad: bearSad, happy: bearFound },
-  { id: "deer", name: "Deer", mikmaw: "lentuk", sadPlate: deerPlate, happyPlate: deerHappyPlate, sad: deerSad, happy: deerFound },
+  { id: "rabbit", name: "Rabbit", mikmaw: "Apli’kmuj", sadPlate: rabbitPlate, happyPlate: rabbitHappyPlate, sad: rabbitSad, happy: rabbitFound },
+  { id: "beaver", name: "Beaver", mikmaw: "Kopit", sadPlate: beaverPlate, happyPlate: beaverHappyPlate, sad: beaverSad, happy: beaverFound },
+  { id: "porcupine", name: "Porcupine", mikmaw: "Matues", sadPlate: porcupinePlate, happyPlate: porcupineHappyPlate, sad: porcupineSad, happy: porcupineFound },
+  { id: "raccoon", name: "Raccoon", mikmaw: "Amaljikwej", sadPlate: raccoonPlate, happyPlate: raccoonHappyPlate, sad: raccoonSad, happy: raccoonFound },
+  { id: "eagle", name: "Eagle", mikmaw: "Kitpu", sadPlate: eaglePlate, happyPlate: eagleHappyPlate, sad: eagleSad, happy: eagleFound },
+  { id: "fox", name: "Fox", mikmaw: "Wowkwis", sadPlate: foxPlate, happyPlate: foxHappyPlate, sad: foxSad, happy: foxFound },
+  { id: "moose", name: "Moose", mikmaw: "Tia’m", sadPlate: moosePlate, happyPlate: mooseHappyPlate, sad: mooseSad, happy: mooseFound },
+  { id: "bear", name: "Bear", mikmaw: "Muin", sadPlate: bearPlate, happyPlate: bearHappyPlate, sad: bearSad, happy: bearFound },
+  { id: "deer", name: "Deer", mikmaw: "Lentuk", sadPlate: deerPlate, happyPlate: deerHappyPlate, sad: deerSad, happy: deerFound },
 ];
 
-// This version starts with every animal sad on its first visit.
-// Thereafter, only scanned NFC links unlock animals, and the progress persists.
-// Using a fresh key avoids importing discoveries from the older prototype.
+// Keep the existing storage key so previously discovered animals stay saved.
 const STORAGE_KEY = "goat-island-found-animal-ids-v2";
 const validIds = new Set(ANIMALS.map((animal) => animal.id));
 
@@ -108,7 +83,7 @@ export function saveFoundAnimal(id) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   } catch {
-    // Browsers without localStorage still show the animal as found in this view.
+    // Discovery still appears on the screen when storage is unavailable.
   }
   return updated;
 }
@@ -116,15 +91,12 @@ export function saveFoundAnimal(id) {
 export function resetFoundAnimals() {
   try {
     window.localStorage.removeItem(STORAGE_KEY);
-    // Also clear discoveries from the old prototype if they exist.
     window.localStorage.removeItem("goat-island-found-animal-ids");
   } catch {
-    // Storage may be disabled in private browsing.
+    // Storage may be blocked by the browser.
   }
 }
 
-// Match Game 1's confetti colors, stagger, and falling duration.
-// These pieces are fixed so React re-renders don't restart the animation.
 const regularConfettiCount = 22;
 const confettiDurations = [
   ...Array.from({ length: regularConfettiCount }, (_, index) => 3.2 + (index % 4) * 0.25),
@@ -167,11 +139,11 @@ function AnimalRow({ animals, selectedId, foundIds, onSelect, row }) {
             key={animal.id}
             type="button"
             className={`feed2-tile${selectedId === animal.id ? " feed2-tile--selected" : ""}${isHappy ? " feed2-tile--found" : ""}`}
-            aria-label={`${animal.name}, ${isHappy ? "happy" : "sad"}. Show this animal`}
+            aria-label={`${animal.mikmaw}, ${isHappy ? "Weljesin" : "Gewising"}. Show this animal`}
             aria-pressed={selectedId === animal.id}
             onClick={() => onSelect(animal.id)}
           >
-            <span className="feed2-tile-status">{isHappy ? "Happy" : "Hungry"}</span>
+            <span className="feed2-tile-status">{isHappy ? "Weljesin" : "Gewising"}</span>
             <img className="feed2-tile-image" src={isHappy ? animal.happyPlate : animal.sadPlate} alt="" draggable={false} />
           </button>
         );
@@ -184,8 +156,6 @@ export default function Game2() {
   const navigate = useNavigate();
   const { animalId = "rabbit" } = useParams();
 
-  // The NFC path /game2/rabbit-found unlocks rabbit only.
-  // A normal page /game2/rabbit simply selects rabbit without unlocking it.
   const isFoundLink = animalId.endsWith("-found");
   const requestedId = isFoundLink ? animalId.slice(0, -"-found".length) : animalId;
   const isKnownAnimal = validIds.has(requestedId);
@@ -198,9 +168,6 @@ export default function Game2() {
   const handledPathRef = useRef(null);
 
   useEffect(() => {
-    // Handle each URL visit once, including in React StrictMode (which runs
-    // effects twice during development). Don't replay confetti on a refresh
-    // or when reopening a tag that has already been found.
     if (handledPathRef.current === animalId) return;
     handledPathRef.current = animalId;
 
@@ -214,7 +181,6 @@ export default function Game2() {
     }
   }, [animalId, isFoundLink, isKnownAnimal, current.id]);
 
-  // Keep progress in sync if another tab in this browser opens an NFC link.
   useEffect(() => {
     const refreshProgress = () => setStoredFoundIds(getFoundAnimalIds());
     window.addEventListener("storage", refreshProgress);
@@ -222,25 +188,19 @@ export default function Game2() {
   }, []);
 
   const foundIds = new Set(storedFoundIds);
-  // Immediately show the happy image on an NFC URL, even before the effect runs.
   if (isKnownAnimal && isFoundLink) foundIds.add(current.id);
   const isHappy = foundIds.has(current.id);
 
   function selectAnimal(id) {
-    // A new selection returns the previous animal to its resting pose.
     setAnimalWiggle((previous) => ({ ...previous, id: null }));
-    // Update the visible animal AND the address bar, but do not unlock anything.
     navigate(`/game2/${id}`);
   }
 
   function wiggleCurrentAnimal() {
-    // Bump the key each time so consecutive clicks replay the CSS animation.
-    // Clicking the animal does NOT mark it found or change the URL.
     setAnimalWiggle((previous) => ({ id: current.id, count: previous.count + 1 }));
   }
 
   function moveAnimal(offset) {
-    // Wrap around at the first and last animal, like a carousel.
     const nextIndex = (selectedIndex + offset + ANIMALS.length) % ANIMALS.length;
     selectAnimal(ANIMALS[nextIndex].id);
   }
@@ -254,19 +214,16 @@ export default function Game2() {
         <img className="feed2-background" src={background} alt="" draggable={false} />
 
         <header className="feed2-header">
-          <button type="button" className="feed2-back" onClick={() => navigate("/game2")}>← Back</button>
-          <h1>Feed the animal</h1>
+          <button type="button" className="feed2-back" onClick={() => navigate("/game2")}>← Apatl'ga't</button>
+          <h1>Goat Island</h1>
           <span className="feed2-progress" aria-label={`Selected animal ${selectedIndex + 1} of ${ANIMALS.length}`}>
             {selectedIndex + 1} / {ANIMALS.length}
           </span>
         </header>
 
-        <div className="feed2-pronunciation" aria-label={`${current.name} name (audio not connected yet)`}>
-          <svg className="feed2-sound-icon" viewBox="0 0 40 40" aria-hidden="true">
-            <path fill="currentColor" d="M6 14h8l10-8v28l-10-8H6z" />
-            <path d="M28 13c4 4 4 10 0 14M32 9c7 6 7 16 0 22" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-          </svg>
-          <span>{current.name}</span>
+        {/* Animal-name banner: Mi'kmaw spelling replaces the inactive speaker symbol. */}
+        <div className="feed2-pronunciation" lang="mic" aria-label={`${current.name} in Mi'kmaw: ${current.mikmaw}`}>
+          <span>{current.mikmaw}</span>
         </div>
 
         <button
@@ -277,11 +234,7 @@ export default function Game2() {
           aria-label={`Make the ${current.name} move left and right`}
           title={`Tap to wiggle ${current.name}`}
         >
-          <img
-            src={isHappy ? current.happy : current.sad}
-            alt=""
-            draggable={false}
-          />
+          <img src={isHappy ? current.happy : current.sad} alt="" draggable={false} />
         </button>
 
         <button
@@ -308,12 +261,8 @@ export default function Game2() {
 
         <p className="feed2-footer" aria-live="polite">{foundIds.size} / {ANIMALS.length} animals found — find the NFC tag</p>
 
-        {/* Confetti plays ONLY after the first scan of each animal's NFC link. */}
-        {isKnownAnimal && isFoundLink && celebrationId === current.id && (
-          <FoundConfetti />
-        )}
+        {isKnownAnimal && isFoundLink && celebrationId === current.id && <FoundConfetti />}
       </section>
     </main>
   );
 }
-

@@ -174,33 +174,8 @@
   flex: 0 1 auto;
 }
 
-.game1-landing__journey-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-}
 
-.game1-landing__journey-head h3 {
-  margin: 0;
-  color: #385642;
-  font-size: clamp(14px, 1.5vw, 19px);
-  font-weight: 900;
-}
 
-.game1-landing__star-total {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  padding: 5px 11px;
-  border: 1px solid #bfd0ac;
-  border-radius: 999px;
-  background: #eaf0dc;
-  color: #27593e;
-  font-size: clamp(11px, 1.3vw, 15px);
-  font-weight: 800;
-  white-space: nowrap;
-}
 
 .game1-landing__month-list {
   display: grid;
@@ -581,14 +556,7 @@
     font-size: 12px;
   }
 
-  .game1-landing__journey-head h3 {
-    font-size: clamp(13px, 3.4vw, 17px);
-  }
 
-  .game1-landing__star-total {
-    padding: 3px 7px;
-    font-size: clamp(10px, 2.5vw, 13px);
-  }
 
   .game1-landing__panel .game1-landing__saved,
   .game1-landing__panel .game1-landing__reset-message {
@@ -797,7 +765,6 @@
   max-height: min(75dvh, 690px);
   filter: drop-shadow(0 18px 15px rgba(6, 30, 21, .26));
 }
-
 .game1-landing .game1-landing__panel {
   display: flex;
   flex-direction: column;
@@ -880,27 +847,8 @@
   min-height: 0;
 }
 
-.game1-landing .game1-landing__journey-head {
-  gap: 12px;
-  flex: 0 0 auto;
-}
 
-.game1-landing .game1-landing__journey-head h3 {
-  color: #385a44;
-  font-size: clamp(15px, 1.28vw, 20px);
-  font-weight: 850;
-  letter-spacing: -.01em;
-}
 
-.game1-landing .game1-landing__star-total {
-  padding: clamp(6px, .8dvh, 10px) clamp(11px, 1.1vw, 17px);
-  border: 1px solid #cbdcc5;
-  border-radius: 999px;
-  background: #e9f1e4;
-  color: #315d42;
-  font-size: clamp(12px, 1.1vw, 16px);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .8);
-}
 
 .game1-landing .game1-landing__month-list {
   display: grid;
@@ -1192,8 +1140,6 @@
   .game1-landing .game1-landing__star { width: clamp(17px, 4.6vw, 23px); }
   .game1-landing .game1-landing__month-check { grid-area: check; width: 19px; height: 19px; font-size: 11px; }
 
-  .game1-landing .game1-landing__journey-head h3 { font-size: clamp(12px, 3.3vw, 16px); }
-  .game1-landing .game1-landing__star-total { padding: 5px 8px; font-size: clamp(10px, 2.8vw, 13px); }
 
   .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
     min-height: clamp(40px, 6dvh, 53px);
@@ -1496,9 +1442,6 @@
     gap: clamp(6px, .9dvh, 11px);
   }
 
-  .game1-landing .game1-landing__journey-head h3 {
-    font-size: clamp(14px, 1.16vw, 18px);
-  }
 
   .game1-landing .game1-landing__month-list {
     gap: clamp(5px, .8dvh, 10px) clamp(8px, 1vw, 15px);
@@ -1598,8 +1541,7 @@
   .game1-landing .game1-landing__star {
     width: clamp(12px, 1.7vw, 16px);
   }
-
-  .game1-landing .game1-landing__month-main {
+.game1-landing .game1-landing__month-main {
     gap: 4px;
   }
 }
@@ -1775,10 +1717,6 @@
   border-radius: 14px;
 }
 
-/* The star counter remains visible, but the journey subheading is gone. */
-.game1-landing .game1-landing__journey-head {
-  justify-content: flex-end;
-}
 
 .game1-landing .game1-landing__journey {
   gap: clamp(5px, .75dvh, 9px);
@@ -2015,5 +1953,108 @@
   .game1-landing__season-layer {
     transition: none;
     will-change: auto;
+  }
+}
+
+
+/* ===============================================================
+   GAME 1 LANDING — COMPACT MONTH PROGRESS (NO TOTAL-STARS BANNER)
+   Integrated into this existing stylesheet; no extra CSS imports.
+   The individual month stars and completion ticks remain visible.
+   =============================================================== */
+
+/* Compact only the Welcome / month-selection panel, not How to Play. */
+.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+  gap: clamp(7px, 1dvh, 11px);
+}
+
+.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__journey {
+  gap: 0;
+}
+
+.game1-landing .game1-landing__month-list {
+  gap: clamp(5px, .85dvh, 10px) clamp(7px, 1vw, 13px);
+}
+
+.game1-landing .game1-landing__month {
+  padding-block: clamp(4px, .6dvh, 8px);
+}
+
+/* Modestly taller Play / Restart buttons with the recovered space. */
+.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+  min-height: clamp(54px, 8dvh, 70px);
+  padding-block: clamp(10px, 1.4dvh, 15px);
+}
+
+@media (min-width: 881px) {
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    width: min(100%, 660px);
+    max-width: 660px;
+    height: min(75%, 590px);
+    padding: clamp(12px, 1.25vw, 18px);
+  }
+}
+
+@media (min-width: 741px) and (max-width: 880px) {
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    width: min(100%, 630px);
+    max-width: 630px;
+    height: min(84%, 620px);
+  }
+}
+
+@media (max-width: 740px) {
+  /* No girl on the Game 1 landing page on phones. */
+  .game1-landing .game1-landing__welcome > .game1-landing__character {
+    display: none;
+  }
+
+  /* Remove the space previously reserved for the illustration. */
+  .game1-landing .game1-landing__intro {
+    padding-right: 0;
+  }
+
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    height: min(100%, 620px);
+    align-self: center;
+  }
+
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+    min-height: clamp(51px, 7.5dvh, 62px);
+  }
+}
+
+@media (max-height: 650px) {
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    gap: 5px;
+  }
+
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+    min-height: 47px;
+    padding-block: 8px;
+  }
+}
+
+@media (max-height: 540px) {
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+    min-height: 43px;
+  }
+}
+
+/* GAME 1 LANDING: warm maple-red Restart hover */
+.game1-landing .game1-landing__panel .game1-landing__reset {
+  transition: background 180ms ease, color 180ms ease,
+              border-color 180ms ease, box-shadow 180ms ease,
+              transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game1-landing .game1-landing__panel .game1-landing__reset:hover {
+    background: linear-gradient(180deg, #c74d43 0%, #962f2c 100%);
+    border-color: #782b28;
+    color: #fff9ef;
+    box-shadow: 0 5px 0 #672320, 0 9px 17px rgba(75, 21, 20, 0.22);
+    filter: none;
+    transform: translateY(-2px);
   }
 }

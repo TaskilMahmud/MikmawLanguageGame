@@ -15,24 +15,25 @@ import "../../styles/game1Landing.css";
 
 const months = [...new Set(questions.map((q) => q.month || "September"))];
 
-// All three background layers stay mounted so opacity can animate between
-// seasons without flashing or waiting for a new background to load.
+// Keep all three seasonal backgrounds preloaded for smooth crossfades.
 const seasonBackgrounds = [
   getGame1SeasonBackground("September"),
   getGame1SeasonBackground("December"),
   getGame1SeasonBackground("March"),
 ];
 
-
 function monthName(month) {
   return String(month ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
 }
 
-// Uses the four-colour star artwork already used in the Game 1 score display.
+// Month-specific stars remain; only the aggregate 6 / 21 counter is removed.
 function ProgressStar({ filled }) {
   return (
-    <svg className={`game1-landing__star${filled ? " game1-landing__star--earned" : ""}`}
-      viewBox="0 0 100 100" aria-hidden="true">
+    <svg
+      className={`game1-landing__star${filled ? " game1-landing__star--earned" : ""}`}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+    >
       {filled ? (
         <>
           <polygon points="50,50 17.5,17.5 41.2,28.75 50,4 58.8,28.75 82.5,17.5" fill="#fff" />
@@ -43,8 +44,10 @@ function ProgressStar({ filled }) {
       ) : null}
       <polygon
         points="50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75"
-        fill={filled ? "none" : "#a7aaa6"} stroke="#25221d"
-        strokeWidth="4" strokeLinejoin="round"
+        fill={filled ? "none" : "#a7aaa6"}
+        stroke="#25221d"
+        strokeWidth="4"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -81,14 +84,9 @@ function MonthProgress({ savedProgress, selectedMonth, onSelectMonth }) {
     const earned = done ? questionCount : Math.min(questionCount, monthScores[month] ?? 0);
     return { month, name: monthName(month), done, earned, questionCount };
   });
-  const earnedTotal = rows.reduce((sum, row) => sum + row.earned, 0);
-  const questionTotal = rows.reduce((sum, row) => sum + row.questionCount, 0);
 
   return (
     <div className="game1-landing__journey game1-landing__panel-body">
-      <div className="game1-landing__journey-head">
-        <span className="game1-landing__star-total">{earnedTotal} / {questionTotal} stars</span>
-      </div>
       <div className="game1-landing__month-list" aria-label="Monthly Pictionary progress">
         {rows.map(({ month, name, done, earned, questionCount }) => (
           <button
@@ -97,18 +95,24 @@ function MonthProgress({ savedProgress, selectedMonth, onSelectMonth }) {
             className={`game1-landing__month${done ? " game1-landing__month--complete" : ""}${selectedMonth === month ? " game1-landing__month--selected" : ""}`}
             onClick={() => onSelectMonth(month)}
             aria-pressed={selectedMonth === month}
-            aria-label={`Select ${name}${done ? ", completed" : ""}`}>
+            aria-label={`Select ${name}${done ? ", completed" : ""}`}
+          >
             <span className="game1-landing__month-main">
               <span className="game1-landing__month-name">{name}</span>
-              <span className="game1-landing__month-stars" role="img"
-                aria-label={`${name}: ${earned} of ${questionCount} stars${done ? ", completed" : ""}`}>
+              <span
+                className="game1-landing__month-stars"
+                role="img"
+                aria-label={`${name}: ${earned} of ${questionCount} stars${done ? ", completed" : ""}`}
+              >
                 {Array.from({ length: questionCount }, (_, index) => (
                   <ProgressStar key={index} filled={index < earned} />
                 ))}
               </span>
             </span>
-            <span className={`game1-landing__month-check${done ? " game1-landing__month-check--done" : ""}`}
-              aria-label={done ? "Completed" : "Not completed"}>
+            <span
+              className={`game1-landing__month-check${done ? " game1-landing__month-check--done" : ""}`}
+              aria-label={done ? "Completed" : "Not completed"}
+            >
               {done ? "✓" : ""}
             </span>
           </button>
@@ -131,8 +135,7 @@ export default function Game1Landing() {
   }
 
   function playSelectedMonth() {
-    // Pressing Play immediately resumes the previous game. Choosing any month
-    // first starts that month at Question 1, without deleting earned stars.
+    // Play resumes the previous game unless the user selects a month first.
     const previous = savedProgress ?? defaultGame1Progress(questions);
     const resume = !monthWasClicked && previous.month === selectedMonth;
 
@@ -151,7 +154,6 @@ export default function Game1Landing() {
   }
 
   useEffect(() => {
-    // Preload the question the player will actually resume.
     const monthQuestions = questions.filter((q) => (q.month || "September") === selectedMonth);
     const questionIndex = !monthWasClicked && savedProgress?.month === selectedMonth
       ? savedProgress.questionIndex : 0;
@@ -194,12 +196,14 @@ export default function Game1Landing() {
         <div className="game1-landing__welcome">
           <img className="game1-landing__character" src={character} alt="" />
 
-          <section className={`game1-landing__instructions game1-landing__panel${showInstructions ? " game1-landing__panel--howto" : ""}`}
-            aria-labelledby="game1-landing-title">
+          <section
+            className={`game1-landing__instructions game1-landing__panel${showInstructions ? " game1-landing__panel--howto" : ""}`}
+            aria-labelledby="game1-landing-title"
+          >
             <div className="game1-landing__intro">
               <WelcomeMikmawStar />
               <h2 id="game1-landing-title" key={showInstructions ? "title-help" : "title-progress"}>
-                {showInstructions ? "How to play" : "Welcome!"}
+                {showInstructions ? "How to play" : "Pjila'si"}
               </h2>
               <WelcomeMikmawStar />
             </div>
@@ -212,8 +216,10 @@ export default function Game1Landing() {
                   <li>Tap the speaker beside a word to hear it in Mi’kmaw.</li>
                   <li>Choose the missing word to complete the sentence.</li>
                 </ol>
-                <p>Got it right? Tap <strong>Next Question</strong> to keep going.
-                  Finish all the questions in a month to earn its completion tick!</p>
+                <p>
+                  Got it right? Tap <strong>Next Question</strong> to keep going.
+                  Finish all the questions in a month to earn its completion tick!
+                </p>
               </div>
             ) : (
               <MonthProgress
@@ -224,7 +230,6 @@ export default function Game1Landing() {
               />
             )}
 
-
             <div className="game1-landing__footer">
               <div className="game1-landing__actions">
                 <button
@@ -234,14 +239,22 @@ export default function Game1Landing() {
                 >
                   Play
                 </button>
-                <button className="wooden-button game1-landing__reset"
-                  type="button" onClick={restartProgress}>Restart</button>
+                <button
+                  className="wooden-button game1-landing__reset"
+                  type="button"
+                  onClick={restartProgress}
+                >
+                  Restart
+                </button>
               </div>
 
-              <button type="button" className="game1-landing__toggle"
+              <button
+                type="button"
+                className="game1-landing__toggle"
                 aria-expanded={showInstructions}
                 onClick={() => setShowInstructions((previous) => !previous)}
-                aria-label={showInstructions ? "Return to monthly progress" : "Show how to play instructions"}>
+                aria-label={showInstructions ? "Return to monthly progress" : "Show how to play instructions"}
+              >
                 {showInstructions ? "← Progress" : "How to play"}
               </button>
             </div>

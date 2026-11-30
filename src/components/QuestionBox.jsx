@@ -3,6 +3,7 @@ import WoodenButton from "./WoodenButton";
 import FeedbackMessage from "./FeedbackMessage";
 import "../styles/game1CorrectSentence.css";
 import { audioFiles } from "../data/game1Questions";
+
 /**
  * Displays the full Mi'kmaw sentence after a correct answer.
  * The correct Mi'kmaw word to highlight comes from game1Questions.js.
@@ -24,6 +25,7 @@ function CompletedSentence({ sentence, highlightedText }) {
     </>
   );
 }
+
 // Plays one word at a time.
 let currentAudio = null;
 
@@ -39,6 +41,7 @@ function playWord(mikmaw) {
   currentAudio = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
   currentAudio.play().catch(() => {});
 }
+
 export default function QuestionBox({
   thumbnail,
   questionText,
@@ -49,7 +52,6 @@ export default function QuestionBox({
   onNext,
   nextLabel,
   dictionaryQuestions = [],
-  progress,
   children,
 }) {
   const [showDictionary, setShowDictionary] = useState(false);
@@ -66,13 +68,31 @@ export default function QuestionBox({
     <>
       <section className="question-box" aria-label="Current question">
         <div className="question-toolbar">
-          <p className="question-progress">{progress}</p>
-          <WoodenButton
+          <button
+            type="button"
             className="question-dictionary"
             onClick={() => setShowDictionary(true)}
+            aria-label="Open dictionary"
+            title="Dictionary"
           >
-            Dictionary
-          </WoodenButton>
+            <svg
+              className="question-dictionary__icon"
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 7.5C9.1 5.5 6.2 5 3 5.3v13.3c3.2-.3 6.1.2 9 2.2" />
+              <path d="M12 7.5c2.9-2 5.8-2.5 9-2.2v13.3c-3.2-.3-6.1.2-9 2.2" />
+              <path d="M12 7.5v13.3" />
+            </svg>
+          </button>
         </div>
 
         <div className="question-prompt">
@@ -92,9 +112,6 @@ export default function QuestionBox({
         </div>
 
         <div className="question-choices">
-          <p className="question-instruction">
-            Tap a word to answer. Tap its speaker to listen.
-          </p>
           {children}
         </div>
 
@@ -126,11 +143,12 @@ export default function QuestionBox({
 function Dictionary({ entries, onClose }) {
   return (
     <div className="dict-overlay" onClick={onClose}>
-      <div className="dict-panel" onClick={(event) => event.stopPropagation()}>
-        <button className="dict-close" onClick={onClose}>
-          Close
-        </button>
-        <h2 className="dict-title">Dictionary</h2>
+      <div className="dict-panel" aria-label="Dictionary" onClick={(event) => event.stopPropagation()}>
+        <div className="dict-actions">
+          <button type="button" className="dict-close" onClick={onClose}>
+            gepsoqpit
+          </button>
+        </div>
 
         <div className="dict-grid">
           {entries.map((entry, index) => (

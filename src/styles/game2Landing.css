@@ -391,7 +391,13 @@
   }
 
   .gi-landing-button--play:hover { box-shadow: 0 7px 0 #073421, 0 12px 15px rgba(15,49,32,.22); }
-  .gi-landing-button--reset:hover { box-shadow: 0 7px 0 #884614, 0 12px 15px rgba(91,53,20,.20); }
+  .gi-landing-button--reset:hover {
+    border-color: #762521;
+    background: linear-gradient(180deg, #b6413b, #962f2c 75%);
+    color: #fff9ed;
+    box-shadow: 0 7px 0 #60201f, 0 12px 15px rgba(87, 23, 24, .24);
+    filter: brightness(1.015);
+  }
   .gi-landing-button--howto:hover { box-shadow: 0 7px 0 #b39a72, 0 12px 15px rgba(91,53,20,.15); }
   .gi-landing-button--return:hover { box-shadow: 0 7px 0 #073b29, 0 12px 15px rgba(15,49,32,.2); }
 }
@@ -441,7 +447,6 @@
 @media (max-width: 500px) {
   .gi-landing-phone { box-shadow: none; }
 }
-
 
 /* Keep all five instructions and the Back button visible on narrow phones. */
 @media (max-width: 360px) {

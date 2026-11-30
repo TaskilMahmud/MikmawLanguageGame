@@ -320,7 +320,7 @@ export default function Game1() {
       <div className="game1-shell">
         <header className="game1-header">
           <div className="game1-header-left">
-            <WoodenButton onClick={handleBack}>Back</WoodenButton>
+            <WoodenButton onClick={handleBack}>Apatl'ga't</WoodenButton>
             <MikmawStarsTracker score={score} total={3} />
           </div>
 

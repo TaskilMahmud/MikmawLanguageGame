@@ -628,50 +628,60 @@
 }
 
 /* 10. Game 1 month completion screen ---------------------------
-   This screen reuses the welcome grid; these scoped rules make
-   its celebration card smaller and the jumping girl larger. */
+   Simplified celebration layout: jumping girl centered, big stars
+   underneath, then the two action buttons. */
 .game1-complete-screen {
-  grid-template-columns: minmax(0, .77fr) minmax(0, 1.23fr);
-  width: min(100%, 1080px);
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 760px);
   margin-inline: auto;
-  gap: clamp(14px, 3vw, 38px);
+  gap: clamp(8px, 2dvh, 18px);
+  justify-items: center;
+  align-content: center;
 }
 
 .game1-complete-screen > .game1-complete-character {
-  width: min(100%, 480px);
-  max-height: min(73dvh, 660px);
+  width: min(100%, 360px);
+  max-height: min(47dvh, 420px);
   align-self: center;
   justify-self: center;
+  order: 1;
 }
 
 .game1-complete-screen > .game1-complete {
-  width: min(100%, 610px);
-  min-height: clamp(250px, 39dvh, 355px);
-  padding: clamp(18px, 2vw, 28px);
-  gap: clamp(10px, 1.6dvh, 18px);
+  width: min(100%, 560px);
+  min-height: auto;
+  padding: 0;
+  gap: clamp(14px, 2.2dvh, 24px);
   justify-self: center;
   align-content: center;
   justify-items: center;
   text-align: center;
+  background: transparent;
+  border: 0 !important;
+  box-shadow: none !important;
+  order: 2;
 }
 
-.game1-complete-screen .game1-complete h1 {
-  font-size: clamp(28px, 3.3vw, 42px);
-}
-
+.game1-complete-screen .game1-complete h1,
 .game1-complete-screen .game1-complete__praise {
-  margin-top: 4px;
-  font-size: clamp(19px, 2.1vw, 27px);
+  display: none;
 }
 
 .game1-complete-screen .game1-stars--complete {
-  padding: 8px 14px;
-  gap: 8px;
+  padding: 0;
+  gap: 16px;
+  background: transparent;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: scale(1.4);
+  transform-origin: center;
+  margin-block: 4px 10px;
 }
 
 .game1-complete-screen .game1-complete__actions {
   justify-self: center;
-  width: min(100%, 425px);
+  width: min(100%, 430px);
+  margin-top: 4px;
 }
 
 /* Keep celebration pop + bounce distinct from the landing girl's
@@ -686,45 +696,45 @@
 
 @media (max-width: 740px) {
   .game1-complete-screen {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    gap: clamp(6px, 1dvh, 12px);
-    width: min(100%, 600px);
-    align-content: center;
-    justify-items: center;
+    width: min(100%, 560px);
+    gap: clamp(6px, 1.4dvh, 14px);
   }
 
   .game1-complete-screen > .game1-complete-character {
-    width: min(74%, 285px);
+    width: min(82%, 280px);
     height: auto;
-    max-height: min(29dvh, 230px);
+    max-height: min(28dvh, 225px);
   }
 
   .game1-complete-screen > .game1-complete {
-    min-height: clamp(220px, 38dvh, 300px);
     width: 100%;
-    padding: clamp(12px, 2.7vw, 20px);
-    gap: clamp(8px, 1.4dvh, 14px);
+    padding: 0;
+    min-height: auto;
+    gap: clamp(10px, 1.8dvh, 16px);
+  }
+
+  .game1-complete-screen .game1-stars--complete {
+    gap: 12px;
+    transform: scale(1.2);
+    margin-block: 2px 6px;
+  }
+
+  .game1-complete-screen .game1-complete__actions {
+    width: min(100%, 360px);
   }
 }
 
 @media (max-height: 650px) and (max-width: 740px) {
   .game1-complete-screen > .game1-complete-character {
-    max-height: 23dvh;
+    max-height: 22dvh;
   }
 
   .game1-complete-screen > .game1-complete {
-    min-height: 190px;
-    padding: 10px;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .game1-complete-screen .game1-complete h1 {
-    font-size: clamp(22px, 5.4vw, 30px);
-  }
-
-  .game1-complete-screen .game1-complete__praise {
-    font-size: clamp(16px, 4vw, 20px);
+  .game1-complete-screen .game1-stars--complete {
+    transform: scale(1.08);
   }
 }
 
@@ -2056,5 +2066,81 @@
     box-shadow: 0 5px 0 #672320, 0 9px 17px rgba(75, 21, 20, 0.22);
     filter: none;
     transform: translateY(-2px);
+  }
+}
+
+/* Completion celebration: grey star pop, then overlapping quadrant fills.
+   These are independent SVG layers, not the score-based gameplay stars. */
+.game1-complete-screen .game1-stars--completion-sequence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  width: fit-content;
+  max-width: 100%;
+  gap: 18px;
+  padding: 0;
+  margin-inline: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.game1-complete-screen .game1-completion-star {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(54px, 6vw, 72px);
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .38));
+}
+
+@media (max-width: 600px) {
+  .game1-complete-screen .game1-stars--completion-sequence { gap: 12px; }
+  .game1-complete-screen .game1-completion-star { width: clamp(48px, 13vw, 62px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* First, let each grey star gently rise and settle into place. */
+  .game1-complete-screen .game1-completion-star {
+    opacity: 0;
+    transform-origin: center;
+    animation: game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+      var(--game1-pop-delay) both;
+  }
+
+  /* Reveal each polygon with a soft fade and a restrained scale-up.
+     Stagger sectors by 250ms; the next star starts 500ms later,
+     precisely when the previous star has reached its third sector. */
+  .game1-complete-screen .game1-completion-sector {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: game1-completion-colour-fill 470ms cubic-bezier(.22, .8, .28, 1)
+      calc(var(--game1-colour-start) + var(--game1-sector-delay)) both;
+  }
+
+  @keyframes game1-completion-grey-pop {
+    0%   { opacity: 0; transform: translateY(12px) scale(.55) rotate(-8deg); }
+    35%  { opacity: .85; }
+    64%  { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
+    82%  { transform: translateY(1px) scale(.99) rotate(0deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+
+  @keyframes game1-completion-colour-fill {
+    0%   { opacity: 0; transform: scale(.84); }
+    28%  { opacity: .36; transform: scale(.91); }
+    68%  { opacity: .9; transform: scale(1.02); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game1-complete-screen .game1-completion-star,
+  .game1-complete-screen .game1-completion-sector {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

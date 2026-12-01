@@ -97,3 +97,136 @@
   line-height: 1.15;
   text-align: center;
 }
+
+
+/* Game 1: dictionary book replaces the stars in the header. */
+.game1-screen .game1-header-left > .game1-header-dictionary {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 55px;
+  height: 54px;
+  min-height: 54px;
+  padding: 9px;
+  border: 2px solid #a8bb9c;
+  border-radius: 11px;
+  background: #fff3d9;
+  color: #17422f;
+  box-shadow: 0 3px 0 #142f22;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.game1-screen .game1-header-left > .game1-header-dictionary:hover {
+  background: #e1f1d5;
+  transform: translateY(-2px);
+}
+
+.game1-screen .game1-header-left > .game1-header-dictionary svg {
+  width: 28px;
+  height: 28px;
+}
+
+.game1-screen .game1-header-left > .game1-header-dictionary:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+/* The score tracker now occupies the old dictionary position in the question box. */
+.game1-screen .question-box .question-toolbar--stars {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.game1-screen .question-box .question-toolbar--stars .game1-stars {
+  flex: 0 0 auto;
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Larger free-floating stars, without a surrounding panel. */
+.game1-screen .question-box .question-toolbar--stars .game1-star {
+  width: 48px;
+  height: 48px;
+}
+
+@media (min-width: 901px) {
+  .game1-screen .question-box .question-toolbar--stars {
+    position: absolute;
+    top: clamp(18px, 4.8dvh, 36px);
+    right: clamp(18px, 2.4vw, 32px);
+  }
+}
+
+@media (max-width: 900px) {
+  .game1-screen .question-box .question-toolbar--stars {
+    position: static;
+    align-self: flex-end;
+    margin: 0 0 3px;
+  }
+  .game1-screen .game1-header-left > .game1-header-dictionary {
+    width: 46px;
+    height: 44px;
+    min-height: 44px;
+    padding: 7px;
+  }
+}
+
+/* Compact stars on small screens so they do not crowd the question. */
+@media (max-width: 600px) {
+  .game1-screen .question-box .question-toolbar--stars .game1-star {
+    width: 41px;
+    height: 41px;
+  }
+}
+
+
+/* A newly earned four-colour Mi'kmaw star fills one polygon at a time.
+   On a correct answer React inserts the four filled polygons into the SVG,
+   triggering this animation without changing the scoring code. */
+@media (prefers-reduced-motion: no-preference) {
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: game1-star-polygon-appear 320ms cubic-bezier(0.18, 1.35, 0.42, 1) both;
+  }
+
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(2) {
+    animation-delay: 145ms;
+  }
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(3) {
+    animation-delay: 290ms;
+  }
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(4) {
+    animation-delay: 435ms;
+  }
+
+  @keyframes game1-star-polygon-appear {
+    0% {
+      opacity: 0;
+      transform: scale(0.18);
+    }
+    66% {
+      opacity: 1;
+      transform: scale(1.14);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}

@@ -1,0 +1,180 @@
+/* Game 1: highlight the completed Mi'kmaw answer in green. */
+.game1-screen .question-text .game1-correct-word {
+  color: #16834b;
+  font-weight: 900;
+}
+
+/* Keep the illustration and the question panel exactly the same height
+   on wider screens. The original image was limited to a square. */
+@media (min-width: 901px) {
+  .game1-screen .game1-layout {
+    align-items: stretch;
+  }
+
+  .game1-screen .game1-layout > .game1-image {
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    max-height: none;
+    object-fit: contain;
+  }
+
+  /* Place the book button lower than the original Dictionary text button.
+     Keep it separate from the question/answer content. */
+  .game1-screen .question-box {
+    position: relative;
+  }
+
+  .game1-screen .question-box .question-toolbar {
+    position: absolute;
+    top: clamp(35px, 7dvh, 54px);
+    right: clamp(18px, 2.4vw, 32px);
+    width: auto;
+  }
+}
+
+/* Book icon button: same opening behavior as the old Dictionary button. */
+.game1-screen .question-box .question-toolbar {
+  justify-content: flex-end;
+}
+
+.game1-screen .question-box .question-dictionary {
+  display: inline-grid;
+  place-items: center;
+  width: 55px;
+  height: 54px;
+  min-height: 54px;
+  padding: 8px;
+  border: 2px solid #97aa90;
+  border-radius: 11px;
+  background: #eef0dc;
+  color: #234d36;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.game1-screen .question-box .question-dictionary:hover {
+  background: #dfe9cf;
+}
+
+.game1-screen .question-box .question-dictionary__icon {
+  display: block;
+  width: 29px;
+  height: 29px;
+}
+
+/* Mobile stays in the original stacked layout; the button still shifts
+   slightly downward without covering the question or answer choices. */
+@media (max-width: 900px) {
+  .game1-screen .question-box .question-toolbar {
+    margin-top: 12px;
+  }
+}
+
+
+/* Dictionary: centered Mi'kmaw close button, without a visible heading. */
+.game1-screen .dict-panel .dict-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 16px;
+}
+
+/* Override the original absolute-positioned top-right Close button. */
+.game1-screen .dict-panel .dict-actions .dict-close {
+  position: static;
+  top: auto;
+  right: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 43px;
+  padding: 7px 20px;
+  margin: 0;
+  line-height: 1.15;
+  text-align: center;
+}
+
+
+/* Game 1: dictionary book replaces the stars in the header. */
+.game1-screen .game1-header-left > .game1-header-dictionary {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 55px;
+  height: 54px;
+  min-height: 54px;
+  padding: 9px;
+  border: 2px solid #a8bb9c;
+  border-radius: 11px;
+  background: #fff3d9;
+  color: #17422f;
+  box-shadow: 0 3px 0 #142f22;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.game1-screen .game1-header-left > .game1-header-dictionary:hover {
+  background: #e1f1d5;
+  transform: translateY(-2px);
+}
+
+.game1-screen .game1-header-left > .game1-header-dictionary svg {
+  width: 28px;
+  height: 28px;
+}
+
+.game1-screen .game1-header-left > .game1-header-dictionary:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+/* The score tracker now occupies the old dictionary position in the question box. */
+.game1-screen .question-box .question-toolbar--stars {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.game1-screen .question-box .question-toolbar--stars .game1-stars {
+  flex: 0 0 auto;
+  width: fit-content;
+  margin: 0;
+  padding: 5px 10px;
+  gap: 7px;
+  border-color: #d7b37b;
+  background: #134331;
+}
+
+.game1-screen .question-box .question-toolbar--stars .game1-star {
+  width: 29px;
+  height: 29px;
+}
+
+@media (min-width: 901px) {
+  .game1-screen .question-box .question-toolbar--stars {
+    position: absolute;
+    top: clamp(30px, 6dvh, 48px);
+    right: clamp(18px, 2.4vw, 32px);
+  }
+}
+
+@media (max-width: 900px) {
+  .game1-screen .question-box .question-toolbar--stars {
+    position: static;
+    align-self: flex-end;
+    margin: 0 0 3px;
+  }
+  .game1-screen .game1-header-left > .game1-header-dictionary {
+    width: 46px;
+    height: 44px;
+    min-height: 44px;
+    padding: 7px;
+  }
+}

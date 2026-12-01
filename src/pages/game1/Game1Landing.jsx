@@ -127,7 +127,6 @@ export default function Game1Landing() {
   const [savedProgress] = useState(() => readGame1Progress(questions));
   const [selectedMonth, setSelectedMonth] = useState(savedProgress?.month ?? months[0]);
   const [monthWasClicked, setMonthWasClicked] = useState(false);
-  const [showInstructions, setShowInstructions] = useState(false);
 
   function chooseMonth(month) {
     setSelectedMonth(month);
@@ -197,38 +196,22 @@ export default function Game1Landing() {
           <img className="game1-landing__character" src={character} alt="" />
 
           <section
-            className={`game1-landing__instructions game1-landing__panel${showInstructions ? " game1-landing__panel--howto" : ""}`}
+            className="game1-landing__instructions game1-landing__panel"
             aria-labelledby="game1-landing-title"
           >
             <div className="game1-landing__intro">
               <WelcomeMikmawStar />
-              <h2 id="game1-landing-title" key={showInstructions ? "title-help" : "title-progress"}>
-                {showInstructions ? "How to play" : "Pjila'si"}
+              <h2 id="game1-landing-title">
+                Pjila'si
               </h2>
               <WelcomeMikmawStar />
             </div>
 
-            {showInstructions ? (
-              <div className="game1-landing__howto game1-landing__panel-body" key="instructions">
-                <ol>
-                  <li>Tap a month on the Welcome screen, then press Play.</li>
-                  <li>Look at the picture and find the blank in the sentence.</li>
-                  <li>Tap the speaker beside a word to hear it in Mi’kmaw.</li>
-                  <li>Choose the missing word to complete the sentence.</li>
-                </ol>
-                <p>
-                  Got it right? Tap <strong>Next Question</strong> to keep going.
-                  Finish all the questions in a month to earn its completion tick!
-                </p>
-              </div>
-            ) : (
-              <MonthProgress
-                key="progress"
-                savedProgress={savedProgress}
-                selectedMonth={selectedMonth}
-                onSelectMonth={chooseMonth}
-              />
-            )}
+            <MonthProgress
+              savedProgress={savedProgress}
+              selectedMonth={selectedMonth}
+              onSelectMonth={chooseMonth}
+            />
 
             <div className="game1-landing__footer">
               <div className="game1-landing__actions">
@@ -247,16 +230,6 @@ export default function Game1Landing() {
                   Restart
                 </button>
               </div>
-
-              <button
-                type="button"
-                className="game1-landing__toggle"
-                aria-expanded={showInstructions}
-                onClick={() => setShowInstructions((previous) => !previous)}
-                aria-label={showInstructions ? "Return to monthly progress" : "Show how to play instructions"}
-              >
-                {showInstructions ? "← Progress" : "How to play"}
-              </button>
             </div>
           </section>
         </div>

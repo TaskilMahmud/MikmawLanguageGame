@@ -122,6 +122,45 @@ function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = 
   );
 }
 
+
+// Completion stars have their own layers. The grey base is always rendered,
+// and all four colour polygons exist even when the gameplay score is zero.
+// CSS first pops in the three grey stars, then reveals the colour polygons.
+function CompletionStars() {
+  const outline = "50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75";
+  const sectors = [
+    { points: "50,50 17.5,17.5 41.2,28.75 50,4 58.8,28.75 82.5,17.5", fill: "#fefefe" },
+    { points: "50,50 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5", fill: "#fec701" },
+    { points: "50,50 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5", fill: "#df0113" },
+    { points: "50,50 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75", fill: "#161615" },
+  ];
+
+  return (
+    <div className="game1-stars game1-stars--complete game1-stars--completion-sequence"
+      role="img" aria-label="Three four-colour Mi'kmaw celebration stars">
+      {[0, 1, 2].map((starIndex) => (
+        <svg key={starIndex} className="game1-completion-star" viewBox="0 0 100 100"
+          width="72" height="72" aria-hidden="true"
+          style={{
+            "--game1-pop-delay": `${140 + starIndex * 210}ms`,
+            "--game1-colour-start": `${400 + starIndex * 500}ms`,
+          }}>
+          <polygon points={outline} fill="#a9a9a9" />
+          <g>
+            {sectors.map((sector, sectorIndex) => (
+              <polygon key={sectorIndex} className="game1-completion-sector"
+                points={sector.points} fill={sector.fill}
+                style={{ "--game1-sector-delay": `${sectorIndex * 250}ms` }} />
+            ))}
+          </g>
+          <polygon points={outline} fill="none" stroke="#0b0b0b"
+            strokeWidth="3.2" strokeLinejoin="round" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 // Only change the displayed label; keep the stored month identifier unchanged.
 function displayMonthName(month) {
   return String(month ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -147,6 +186,9 @@ export default function Game1() {
   const [completedMonths, setCompletedMonths] = useState(initialProgress.completedMonths);
   // Best stars earned in each month survive switching months or replaying.
   const [monthScores, setMonthScores] = useState(initialProgress.monthScores ?? {});
+  const [showDictionary, setShowDictionary] = useState(false);
+
+  useEffect(() => { setShowDictionary(false); }, [selectedMonth, currentQuestion, isComplete]);
 
   const audioRef = useRef(null);
 
@@ -321,7 +363,23 @@ export default function Game1() {
         <header className="game1-header">
           <div className="game1-header-left">
             <WoodenButton onClick={handleBack}>Apatl'ga't</WoodenButton>
-            <MikmawStarsTracker score={score} total={3} />
+            {!isComplete && question && (
+              <button
+                type="button"
+                className="game1-header-dictionary"
+                onClick={() => setShowDictionary(true)}
+                aria-label="Open dictionary"
+                title="Dictionary"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"
+                  aria-hidden="true" focusable="false">
+                  <path d="M12 7.5C9.1 5.5 6.2 5 3 5.3v13.3c3.2-.3 6.1.2 9 2.2" />
+                  <path d="M12 7.5c2.9-2 5.8-2.5 9-2.2v13.3c-3.2-.3-6.1.2-9 2.2" />
+                  <path d="M12 7.5v13.3" />
+                </svg>
+              </button>
+            )}
           </div>
 
           <p className="game1-title">Pictionary</p>
@@ -375,12 +433,7 @@ export default function Game1() {
                   <span className="game1-complete__emoji" aria-hidden="true">🌟</span>
                 </p>
               </div>
-              <MikmawStarsTracker
-                score={score}
-                total={filteredQuestions.length}
-                variant="complete"
-                celebrate
-              />
+              <CompletionStars />
               <div className="game1-complete__actions">
                 <WoodenButton onClick={restartGame}>Play Again</WoodenButton>
                 {nextMonth ? (
@@ -437,7 +490,9 @@ export default function Game1() {
                       : "Next Question"
                   }
                   dictionaryQuestions={unlockedQuestions}
-                  progress={`Question ${currentQuestion + 1} of ${filteredQuestions.length}`}
+                  dictionaryOpen={showDictionary}
+                  onCloseDictionary={() => setShowDictionary(false)}
+                  stars={<MikmawStarsTracker score={score} total={filteredQuestions.length} />}
                 >
                   <div
                     className="game1-answers"

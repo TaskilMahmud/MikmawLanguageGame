@@ -52,9 +52,11 @@ export default function QuestionBox({
   onNext,
   nextLabel,
   dictionaryQuestions = [],
+  dictionaryOpen = false,
+  onCloseDictionary,
+  stars,
   children,
 }) {
-  const [showDictionary, setShowDictionary] = useState(false);
   const answeredCorrectly = feedback === "correct";
 
   const entries = dictionaryQuestions.map((q) => ({
@@ -67,32 +69,8 @@ export default function QuestionBox({
   return (
     <>
       <section className="question-box" aria-label="Current question">
-        <div className="question-toolbar">
-          <button
-            type="button"
-            className="question-dictionary"
-            onClick={() => setShowDictionary(true)}
-            aria-label="Open dictionary"
-            title="Dictionary"
-          >
-            <svg
-              className="question-dictionary__icon"
-              width="28"
-              height="28"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M12 7.5C9.1 5.5 6.2 5 3 5.3v13.3c3.2-.3 6.1.2 9 2.2" />
-              <path d="M12 7.5c2.9-2 5.8-2.5 9-2.2v13.3c-3.2-.3-6.1.2-9 2.2" />
-              <path d="M12 7.5v13.3" />
-            </svg>
-          </button>
+        <div className="question-toolbar question-toolbar--stars">
+          {stars}
         </div>
 
         <div className="question-prompt">
@@ -133,8 +111,8 @@ export default function QuestionBox({
         </div>
       </section>
 
-      {showDictionary && (
-        <Dictionary entries={entries} onClose={() => setShowDictionary(false)} />
+      {dictionaryOpen && (
+        <Dictionary entries={entries} onClose={onCloseDictionary} />
       )}
     </>
   );

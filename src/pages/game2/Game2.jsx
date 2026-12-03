@@ -1,9 +1,7 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import background from "../../assets/goat-island/background.webp";
 import logo from "../../assets/goat-island/logo.webp";
-
 import rabbitPlate from "../../assets/goat-island/Plates/plate-rabbit.webp";
 import beaverPlate from "../../assets/goat-island/Plates/plate-beaver.webp";
 import porcupinePlate from "../../assets/goat-island/Plates/plate-porcupine.webp";
@@ -13,7 +11,6 @@ import foxPlate from "../../assets/goat-island/Plates/plate-fox.webp";
 import moosePlate from "../../assets/goat-island/Plates/plate-moose.webp";
 import bearPlate from "../../assets/goat-island/Plates/plate-bear.webp";
 import deerPlate from "../../assets/goat-island/Plates/plate-deer.webp";
-
 import rabbitHappyPlate from "../../assets/goat-island/Plates/plate-rabbit-happy.webp";
 import beaverHappyPlate from "../../assets/goat-island/Plates/plate-beaver-happy.webp";
 import porcupineHappyPlate from "../../assets/goat-island/Plates/plate-porcupine-happy.webp";
@@ -23,7 +20,6 @@ import foxHappyPlate from "../../assets/goat-island/Plates/plate-fox-happy.webp"
 import mooseHappyPlate from "../../assets/goat-island/Plates/plate-moose-happy.webp";
 import bearHappyPlate from "../../assets/goat-island/Plates/plate-bear-happy.webp";
 import deerHappyPlate from "../../assets/goat-island/Plates/plate-deer-happy.webp";
-
 import rabbitSad from "../../assets/goat-island/Animal-Images/rabbit_sad.webp";
 import beaverSad from "../../assets/goat-island/Animal-Images/beaver_sad.webp";
 import porcupineSad from "../../assets/goat-island/Animal-Images/porcupine_sad.webp";
@@ -33,7 +29,6 @@ import foxSad from "../../assets/goat-island/Animal-Images/fox_sad.webp";
 import mooseSad from "../../assets/goat-island/Animal-Images/moose_sad.webp";
 import bearSad from "../../assets/goat-island/Animal-Images/bear_sad.webp";
 import deerSad from "../../assets/goat-island/Animal-Images/deer_sad.webp";
-
 import rabbitFound from "../../assets/goat-island/Animal-Images/rabbit_found.webp";
 import beaverFound from "../../assets/goat-island/Animal-Images/beaver_found.webp";
 import porcupineFound from "../../assets/goat-island/Animal-Images/porcupine_found.webp";
@@ -46,9 +41,6 @@ import deerFound from "../../assets/goat-island/Animal-Images/deer_found.webp";
 
 import "../../styles/game2.css";
 
-// Animal names transcribed from the supplied vocabulary chart.
-// Eagle is 'kitpu', as confirmed by the user.
-// The chart also contains skunk, which is not currently an animal in this game.
 export const ANIMALS = [
   { id: "rabbit", name: "Rabbit", mikmaw: "Apli’kmuj", sadPlate: rabbitPlate, happyPlate: rabbitHappyPlate, sad: rabbitSad, happy: rabbitFound },
   { id: "beaver", name: "Beaver", mikmaw: "Kopit", sadPlate: beaverPlate, happyPlate: beaverHappyPlate, sad: beaverSad, happy: beaverFound },
@@ -59,9 +51,8 @@ export const ANIMALS = [
   { id: "moose", name: "Moose", mikmaw: "Tia’m", sadPlate: moosePlate, happyPlate: mooseHappyPlate, sad: mooseSad, happy: mooseFound },
   { id: "bear", name: "Bear", mikmaw: "Muin", sadPlate: bearPlate, happyPlate: bearHappyPlate, sad: bearSad, happy: bearFound },
   { id: "deer", name: "Deer", mikmaw: "Lentuk", sadPlate: deerPlate, happyPlate: deerHappyPlate, sad: deerSad, happy: deerFound },
-];
+ ];
 
-// Keep the existing storage key so previously discovered animals stay saved.
 const STORAGE_KEY = "goat-island-found-animal-ids-v2";
 const validIds = new Set(ANIMALS.map((animal) => animal.id));
 
@@ -114,16 +105,75 @@ function FoundConfetti() {
   return (
     <div className="feed2-confetti" aria-hidden="true">
       {foundConfetti.map((piece, index) => (
-        <span
-          key={index}
-          className="feed2-confetti-piece"
-          style={{
-            "--piece-left": piece.left,
-            "--piece-delay": piece.delay,
-            "--piece-duration": piece.duration,
-            "--piece-color": piece.color,
-          }}
-        />
+        <span key={index} className="feed2-confetti-piece" style={{
+          "--piece-left": piece.left,
+          "--piece-delay": piece.delay,
+          "--piece-duration": piece.duration,
+          "--piece-color": piece.color,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+
+function ProgressStar({ filled, index, replayKey, size = 24 }) {
+  return (
+    <svg
+      className={["feed2-progress-star", filled ? "feed2-progress-star--filled" : "feed2-progress-star--empty"].join(" ")}
+      viewBox="0 0 100 100"
+      width={size}
+      height={size}
+      aria-hidden="true"
+    >
+      <polygon points="50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75" fill="#9e9e9e" />
+      {filled && (
+        <g key={replayKey}>
+          <polygon
+            points="50,50 17.5,17.5 41.2,28.75 50,4 58.8,28.75 82.5,17.5"
+            fill="#fefefe"
+            className="feed2-star-sector"
+            style={{ "--feed2-sector-delay": "0ms" }}
+          />
+          <polygon
+            points="50,50 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5"
+            fill="#fec701"
+            className="feed2-star-sector"
+            style={{ "--feed2-sector-delay": "250ms" }}
+          />
+          <polygon
+            points="50,50 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5"
+            fill="#df0113"
+            className="feed2-star-sector"
+            style={{ "--feed2-sector-delay": "500ms" }}
+          />
+          <polygon
+            points="50,50 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75"
+            fill="#161615"
+            className="feed2-star-sector"
+            style={{ "--feed2-sector-delay": "750ms" }}
+          />
+        </g>
+      )}
+      <polygon
+        points="50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75"
+        fill="none"
+        stroke="#0b0b0b"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <title>{`Star ${index + 1}`}</title>
+    </svg>
+  );
+}
+
+function ProgressStars({ score, total = ANIMALS.length }) {
+  const safeScore = Math.max(0, Math.min(score, total));
+
+  return (
+    <div className="feed2-stars" role="img" aria-label={`${safeScore} of ${total} animals found`}>
+      {Array.from({ length: total }, (_, index) => (
+        <ProgressStar key={index} index={index} filled={index < safeScore} replayKey={safeScore} />
       ))}
     </div>
   );
@@ -155,13 +205,11 @@ function AnimalRow({ animals, selectedId, foundIds, onSelect, row }) {
 export default function Game2() {
   const navigate = useNavigate();
   const { animalId = "rabbit" } = useParams();
-
   const isFoundLink = animalId.endsWith("-found");
   const requestedId = isFoundLink ? animalId.slice(0, -"-found".length) : animalId;
   const isKnownAnimal = validIds.has(requestedId);
   const current = ANIMALS.find((animal) => animal.id === requestedId) || ANIMALS[0];
   const selectedIndex = ANIMALS.findIndex((animal) => animal.id === current.id);
-
   const [storedFoundIds, setStoredFoundIds] = useState(getFoundAnimalIds);
   const [celebrationId, setCelebrationId] = useState(null);
   const [animalWiggle, setAnimalWiggle] = useState({ id: null, count: 0 });
@@ -170,7 +218,6 @@ export default function Game2() {
   useEffect(() => {
     if (handledPathRef.current === animalId) return;
     handledPathRef.current = animalId;
-
     if (isKnownAnimal && isFoundLink) {
       const alreadyFound = getFoundAnimalIds().includes(current.id);
       setStoredFoundIds(saveFoundAnimal(current.id));
@@ -195,16 +242,13 @@ export default function Game2() {
     setAnimalWiggle((previous) => ({ ...previous, id: null }));
     navigate(`/game2/${id}`);
   }
-
   function wiggleCurrentAnimal() {
     setAnimalWiggle((previous) => ({ id: current.id, count: previous.count + 1 }));
   }
-
   function moveAnimal(offset) {
     const nextIndex = (selectedIndex + offset + ANIMALS.length) % ANIMALS.length;
     selectAnimal(ANIMALS[nextIndex].id);
   }
-
   const previous = ANIMALS[(selectedIndex - 1 + ANIMALS.length) % ANIMALS.length];
   const next = ANIMALS[(selectedIndex + 1) % ANIMALS.length];
 
@@ -212,20 +256,12 @@ export default function Game2() {
     <main className="feed2-page">
       <section className="feed2-phone" aria-label="Feed the animal game">
         <img className="feed2-background" src={background} alt="" draggable={false} />
-
-        <header className="feed2-header">
-          <button type="button" className="feed2-back" onClick={() => navigate("/game2")}>← Apatl'ga't</button>
-          <h1>Goat Island</h1>
-          <span className="feed2-progress" aria-label={`Selected animal ${selectedIndex + 1} of ${ANIMALS.length}`}>
-            {selectedIndex + 1} / {ANIMALS.length}
-          </span>
-        </header>
-
-        {/* Animal-name banner: Mi'kmaw spelling replaces the inactive speaker symbol. */}
+        <button type="button" className="feed2-back" onClick={() => navigate("/game2")} aria-label="Back to Goat Island landing page">
+          <span aria-hidden="true">←</span> <span lang="mic">Apatl'ga't</span>
+        </button>
         <div className="feed2-pronunciation" lang="mic" aria-label={`${current.name} in Mi'kmaw: ${current.mikmaw}`}>
           <span>{current.mikmaw}</span>
         </div>
-
         <button
           key={`${current.id}-${isHappy ? "happy" : "sad"}-${animalWiggle.id === current.id ? animalWiggle.count : "idle"}`}
           type="button"
@@ -236,31 +272,18 @@ export default function Game2() {
         >
           <img src={isHappy ? current.happy : current.sad} alt="" draggable={false} />
         </button>
-
-        <button
-          type="button"
-          className="feed2-arrow feed2-arrow--left"
-          onClick={() => moveAnimal(-1)}
-          aria-label={`Previous animal: ${previous.name}`}
-        >
+        <button type="button" className="feed2-arrow feed2-arrow--left" onClick={() => moveAnimal(-1)} aria-label={`Previous animal: ${previous.name}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>
         </button>
-        <button
-          type="button"
-          className="feed2-arrow feed2-arrow--right"
-          onClick={() => moveAnimal(1)}
-          aria-label={`Next animal: ${next.name}`}
-        >
+        <button type="button" className="feed2-arrow feed2-arrow--right" onClick={() => moveAnimal(1)} aria-label={`Next animal: ${next.name}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
         </button>
-
         <img className="feed2-logo" src={logo} alt="Goat Island" draggable={false} />
-
         <AnimalRow animals={ANIMALS.slice(0, 5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="first" />
         <AnimalRow animals={ANIMALS.slice(5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="second" />
-
-        <p className="feed2-footer" aria-live="polite">{foundIds.size} / {ANIMALS.length} animals found — find the NFC tag</p>
-
+        <div className="feed2-footer" aria-live="polite">
+          <ProgressStars score={foundIds.size} />
+        </div>
         {isKnownAnimal && isFoundLink && celebrationId === current.id && <FoundConfetti />}
       </section>
     </main>

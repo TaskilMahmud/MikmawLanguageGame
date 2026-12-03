@@ -5,8 +5,7 @@ import girl from "../assets/girl.webp";
 import boy from "../assets/boy.webp";
 import "../styles/menu.css";
 
-// Automatically find your menuCard1 and menuCard2 images in src/assets.
-// This supports .png, .webp, .jpg and .jpeg without changing the code.
+// Use the existing card artwork, whether it is PNG, WebP, JPG, or JPEG.
 const menuCardImages = import.meta.glob(
   "../assets/menuCard*.{png,webp,jpg,jpeg,PNG,WEBP,JPG,JPEG}",
   { eager: true, query: "?url", import: "default" }
@@ -31,18 +30,14 @@ const goatIslandPreview = getMenuCardImage("menuCard2");
 const games = [
   {
     id: "pictionary",
-    modeLabel: "1) PC game",
     title: "Play Pictionary Game",
-    description: "Look at the picture and choose the Mi’kmaw word.",
     image: pictionaryPreview,
     imageAlt: "Children playing a Mi’kmaw animal-picture matching game",
     route: "/game1",
   },
   {
     id: "goat-island",
-    modeLabel: "2) Phone game",
     title: "Play Goat Island Game",
-    description: "Find NFC animal tags and help all nine animals.",
     image: goatIslandPreview,
     imageAlt: "A child using an NFC animal card to discover animals on Goat Island",
     route: "/game2",
@@ -73,27 +68,15 @@ export default function Menu() {
       />
 
       <div className="menu-shell">
-        <header className="menu-heading">
-          <span className="menu-heading__eyebrow">
-            <span className="menu-heading__dot" aria-hidden="true" />
-            LEARN · PLAY · DISCOVER
-          </span>
-          <h1>Mi’kmaw Language Game</h1>
-          <p>Choose your adventure</p>
-        </header>
-
         <nav className="menu-grid" aria-label="Choose a game">
           {games.map((game) => (
             <Link
               key={game.id}
               to={game.route}
               className={`menu-card menu-card--${game.id}`}
-              aria-label={`${game.title} — ${game.modeLabel}`}
+              aria-label={game.title}
             >
               <div className="menu-card__cover">
-                <span className="menu-card__index">
-                  {game.modeLabel}
-                </span>
                 <img
                   className="menu-card__image"
                   src={game.image}
@@ -104,9 +87,7 @@ export default function Menu() {
 
               <div className="menu-card__content">
                 <h2>{game.title}</h2>
-                <p>{game.description}</p>
               </div>
-
             </Link>
           ))}
         </nav>
@@ -124,8 +105,7 @@ export default function Menu() {
             className="menu-back"
             onClick={() => navigate("/")}
           >
-            <span aria-hidden="true"></span>
-            Back
+            Apatl'ga't
           </button>
           <img
             className="menu-footer__character menu-footer__character--boy"

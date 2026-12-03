@@ -75,7 +75,7 @@
 }
 .gi-landing-child-wrap {
   position: absolute;
-  top: 27%;
+  top: 24%;
   left: 17%;
   z-index: 2;
   width: 66%;
@@ -92,11 +92,11 @@
 }
 .gi-landing-panel {
   position: absolute;
-  top: 63.1%;
+  top: 68.1%;
   left: 10%;
   z-index: 3;
   width: 80%;
-  height: 29%;
+  height: 24%;
   overflow: hidden;
   border: clamp(2px, .7cqw, 3px) solid #965a2b;
   border-radius: clamp(12px, 4.5cqw, 20px);
@@ -111,36 +111,45 @@
 .gi-landing-view--welcome {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   align-content: stretch;
   align-items: stretch;
   column-gap: clamp(8px, 2.6cqw, 12px);
   row-gap: clamp(5px, 1.5cqw, 8px);
   padding: 1.5cqw 2cqw 2.5cqw;
 }
-.gi-landing-plates {
+.gi-landing-welcome-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #21533a;
+  font-family: Georgia, serif;
+  font-size: clamp(19px, 7cqw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+.gi-landing-stars {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(2px, .7cqw, 4px);
-  min-height: 0;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(1px, .55cqw, 3px);
   min-width: 0;
+  min-height: 0;
 }
-.gi-landing-plate {
-  grid-column: span 2;
+.gi-landing-star {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  height: auto;
   min-width: 0;
-  object-fit: contain;
-  user-select: none;
-  pointer-events: none;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
 }
-.gi-landing-plate:nth-child(6) {
-  grid-column: 2 / span 2;
+.gi-landing-star--filled {
+  filter: drop-shadow(0 0 3px rgba(255, 196, 42, .6));
 }
+
 .gi-landing-button {
   position: relative;
   isolation: isolate;
@@ -185,23 +194,6 @@
   transform: translateX(-135%);
   transition: transform 440ms ease;
   pointer-events: none;
-}
-.gi-landing-notice {
-  position: absolute;
-  bottom: 38%;
-  right: 10%;
-  left: 10%;
-  z-index: 5;
-  margin: 0;
-  padding: 7px 10px;
-  border: 1px solid #9bbe8c;
-  border-radius: 10px;
-  background: #e9f5dc;
-  color: #175236;
-  box-shadow: 0 3px 10px rgba(0,0,0,.13);
-  font-size: clamp(10px, 3cqw, 14px);
-  font-weight: 800;
-  line-height: 1.25;
 }
 @media (hover: hover) {
   .gi-landing-back:hover {
@@ -254,4 +246,84 @@
 }
 @media (max-width: 500px) {
   .gi-landing-phone { box-shadow: none; }
+}
+
+/* Same opening entrance as Game 1's question box, scoped to this panel. */
+@media (prefers-reduced-motion: no-preference) {
+  .gi-landing-panel {
+    animation: gi-landing-opening-arrive 580ms cubic-bezier(.2, .75, .25, 1) 75ms both;
+  }
+  @keyframes gi-landing-opening-arrive {
+    from {
+      opacity: .3;
+      transform: translateY(16px) scale(.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Game 1 completion animation: grey pop followed by four staggered colours. */
+@media (prefers-reduced-motion: no-preference) {
+  .gi-landing-star {
+    opacity: 0;
+    transform-origin: center;
+    animation: gi-landing-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+      var(--gi-pop-delay) both;
+  }
+  .gi-landing-star-sector {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gi-landing-colour-fill 470ms cubic-bezier(.22, .8, .28, 1)
+      calc(var(--gi-colour-start) + var(--gi-sector-delay)) both;
+  }
+  @keyframes gi-landing-grey-pop {
+    0% { opacity: 0; transform: translateY(12px) scale(.55) rotate(-8deg); }
+    35% { opacity: .85; }
+    64% { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
+    82% { transform: translateY(1px) scale(.99) rotate(0deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+  @keyframes gi-landing-colour-fill {
+    0% { opacity: 0; transform: scale(.84); }
+    28% { opacity: .36; transform: scale(.91); }
+    68% { opacity: .9; transform: scale(1.02); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+}
+
+/* Play and Restart enter from opposite sides on landing-page mount. */
+@media (prefers-reduced-motion: no-preference) {
+  .gi-landing-view--welcome .gi-landing-button--play {
+    --gi-button-enter-x: -70%;
+    animation: gi-landing-button-enter 550ms cubic-bezier(.2, .75, .25, 1) 250ms backwards;
+  }
+  .gi-landing-view--welcome .gi-landing-button--reset {
+    --gi-button-enter-x: 70%;
+    animation: gi-landing-button-enter 550ms cubic-bezier(.2, .75, .25, 1) 250ms backwards;
+  }
+  @keyframes gi-landing-button-enter {
+    from { opacity: 0; transform: translateX(var(--gi-button-enter-x)); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}
+
+/* Restart: preserve grey bases while all earned colours drain together. */
+@media (prefers-reduced-motion: no-preference) {
+  .gi-landing-star--draining {
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
+  }
+  .gi-landing-star--draining .gi-landing-star-sector {
+    animation: gi-landing-colour-drain 470ms cubic-bezier(.72, .2, .2, .78)
+      calc(750ms - var(--gi-sector-delay)) both;
+  }
+  @keyframes gi-landing-colour-drain {
+    0% { opacity: 1; transform: scale(1); }
+    32% { opacity: .9; transform: scale(1.02); }
+    72% { opacity: .36; transform: scale(.91); }
+    100% { opacity: 0; transform: scale(.84); }
+  }
 }

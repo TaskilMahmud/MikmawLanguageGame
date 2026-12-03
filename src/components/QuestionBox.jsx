@@ -118,7 +118,7 @@ export default function QuestionBox({
   );
 }
 
-function Dictionary({ entries, onClose }) {
+export function Dictionary({ entries, onClose }) {
   return (
     <div className="dict-overlay" onClick={onClose}>
       <div className="dict-panel" aria-label="Dictionary" onClick={(event) => event.stopPropagation()}>

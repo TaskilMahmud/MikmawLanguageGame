@@ -124,7 +124,7 @@ function MonthProgress({ savedProgress, selectedMonth, onSelectMonth }) {
 
 export default function Game1Landing() {
   const navigate = useNavigate();
-  const [savedProgress] = useState(() => readGame1Progress(questions));
+  const [savedProgress, setSavedProgress] = useState(() => readGame1Progress(questions));
   const [selectedMonth, setSelectedMonth] = useState(savedProgress?.month ?? months[0]);
   const [monthWasClicked, setMonthWasClicked] = useState(false);
 
@@ -166,7 +166,9 @@ export default function Game1Landing() {
 
   function restartProgress() {
     clearGame1Progress();
-    navigate("/game1/play");
+    setSavedProgress(null);
+    setSelectedMonth(months[0]);
+    setMonthWasClicked(false);
   }
 
   const selectedBackground = getGame1SeasonBackground(selectedMonth);
@@ -187,7 +189,7 @@ export default function Game1Landing() {
       <div className="game1-landing__shell">
         <header className="game1-landing__header">
           <Link className="wooden-button game1-landing__back" to="/menu">
-            <span aria-hidden="true"></span> Back
+            <span aria-hidden="true"></span> Apatl'ga't
           </Link>
           <h1>Pictionary</h1>
         </header>
@@ -227,7 +229,7 @@ export default function Game1Landing() {
                   type="button"
                   onClick={restartProgress}
                 >
-                  Restart
+                  New Game
                 </button>
               </div>
             </div>

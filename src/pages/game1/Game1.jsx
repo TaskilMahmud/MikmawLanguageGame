@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import WoodenButton from "../../components/WoodenButton";
 import AnswerButton from "../../components/AnswerButton";
-import QuestionBox from "../../components/QuestionBox";
+import QuestionBox, { Dictionary } from "../../components/QuestionBox";
 import { questions, audioFiles } from "../../data/game1Questions";
 import { loadGame1Progress, saveGame1Progress, clearGame1Progress } from "../../data/game1Progress";
 
@@ -363,7 +363,7 @@ export default function Game1() {
         <header className="game1-header">
           <div className="game1-header-left">
             <WoodenButton onClick={handleBack}>Apatl'ga't</WoodenButton>
-            {!isComplete && question && (
+            {(isComplete || question) && (
               <button
                 type="button"
                 className="game1-header-dictionary"
@@ -385,7 +385,7 @@ export default function Game1() {
           <p className="game1-title">Pictionary</p>
 
           <div className="game1-month">
-            <label htmlFor="month-select">Month</label>
+            <label htmlFor="month-select">tepgunset</label>
             <span className="game1-month__select-wrap">
               <select
                 id="month-select"
@@ -524,6 +524,17 @@ export default function Game1() {
           </section>
         )}
       </div>
+      {isComplete && showDictionary && (
+        <Dictionary
+          entries={unlockedQuestions.map((q) => ({
+            english: q.englishAnswer ?? q.correctAnswer,
+            mikmaw: q.correctAnswer,
+            image: q.image,
+            sentence: q.correctSentence,
+          }))}
+          onClose={() => setShowDictionary(false)}
+        />
+      )}
     </main>
   );
 }

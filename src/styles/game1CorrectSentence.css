@@ -104,7 +104,7 @@
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 55px;
+  width: 88px;
   height: 54px;
   min-height: 54px;
   padding: 9px;
@@ -175,7 +175,7 @@
     margin: 0 0 3px;
   }
   .game1-screen .game1-header-left > .game1-header-dictionary {
-    width: 46px;
+    width: 72px;
     height: 44px;
     min-height: 44px;
     padding: 7px;
@@ -228,5 +228,42 @@
       opacity: 1;
       transform: scale(1);
     }
+  }
+}
+
+/* Bounce the little girl thumbnail once when a correct answer reveals
+   the Next Question / Finish Game button. The frame keeps its place in
+   the question, so the sentence and answer buttons do not jump. */
+@media (prefers-reduced-motion: no-preference) {
+  .game1-screen .question-box:has(.question-next) .question-picture img {
+    transform-origin: 50% 83%;
+    animation: game1-thumbnail-correct-bounce 850ms cubic-bezier(.3, .66, .24, 1) both;
+  }
+
+  @keyframes game1-thumbnail-correct-bounce {
+    0%   { transform: translateY(0) scale(1) rotate(0deg); }
+    22%  { transform: translateY(-7px) scale(1.055) rotate(-3deg); }
+    39%  { transform: translateY(0) scale(1) rotate(1.5deg); }
+    57%  { transform: translateY(-4px) scale(1.035) rotate(2deg); }
+    74%  { transform: translateY(0) scale(1) rotate(-1deg); }
+    100% { transform: translateY(0) scale(1) rotate(0deg); }
+  }
+}
+
+
+/* Match the Back and Dictionary buttons' visible heights without altering
+   their widths, colours, icon sizes, or hover effects. */
+.game1-screen .game1-header-left > .wooden-button,
+.game1-screen .game1-header-left > .game1-header-dictionary {
+  box-sizing: border-box;
+  height: 54px;
+  min-height: 54px;
+}
+
+@media (max-width: 900px) {
+  .game1-screen .game1-header-left > .wooden-button,
+  .game1-screen .game1-header-left > .game1-header-dictionary {
+    height: 44px;
+    min-height: 44px;
   }
 }

@@ -648,22 +648,24 @@
 }
 
 .game1-complete-screen > .game1-complete {
-  width: min(100%, 560px);
+  width: min(100%, 570px);
   min-height: auto;
   padding: 0;
-  gap: clamp(14px, 2.2dvh, 24px);
+  gap: clamp(14px, 2.2dvh, 23px);
   justify-self: center;
   align-content: center;
   justify-items: center;
   text-align: center;
   background: transparent;
-  border: 0 !important;
-  box-shadow: none !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   order: 2;
 }
 
 .game1-complete-screen .game1-complete h1,
-.game1-complete-screen .game1-complete__praise {
+.game1-complete-screen .game1-complete__praise,
+.game1-complete-screen .game1-complete > div:first-child {
   display: none;
 }
 
@@ -680,17 +682,31 @@
 
 .game1-complete-screen .game1-complete__actions {
   justify-self: center;
-  width: min(100%, 430px);
-  margin-top: 4px;
+  width: min(100%, 530px);
+  margin-top: 6px;
 }
 
-/* Keep celebration pop + bounce distinct from the landing girl's
-   gentle float, and don't animate when reduced motion is requested. */
+/* Completion girl: the entrance animates scale and opacity only.
+   Her continuous bounce animates transform independently, so the two
+   animations never compete for the same property or pause at handoff. */
+@keyframes game1-completion-girl-arrive {
+  0%   { opacity: 0; scale: .90; }
+  65%  { opacity: 1; scale: 1.045; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes game1-completion-girl-continuous-bounce {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -16px, 0); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .game1-complete-screen > .game1-complete-character {
+    transform-origin: center bottom;
+    will-change: transform;
     animation:
-      game1-celebration-pop 850ms cubic-bezier(.2, .75, .25, 1) both,
-      game1-celebration-bounce 525ms ease-in-out 850ms infinite alternate;
+      game1-completion-girl-arrive 650ms cubic-bezier(.2, .75, .25, 1) both,
+      game1-completion-girl-continuous-bounce 980ms ease-in-out 0ms infinite;
   }
 }
 
@@ -720,7 +736,7 @@
   }
 
   .game1-complete-screen .game1-complete__actions {
-    width: min(100%, 360px);
+    width: min(100%, 450px);
   }
 }
 
@@ -2142,5 +2158,108 @@
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+
+/* Completion actions: one entrance bounce per button, staggered off-beat.
+   After appearing, both buttons stay completely still. */
+@media (prefers-reduced-motion: no-preference) {
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    transform-origin: center bottom;
+    animation: game1-complete-button-enter 720ms cubic-bezier(.2, .72, .3, 1)
+      1 both;
+  }
+
+  .game1-complete-screen .game1-complete__actions > .wooden-button:nth-child(1) {
+    animation-delay: 160ms;
+  }
+
+  .game1-complete-screen .game1-complete__actions > .wooden-button:nth-child(2) {
+    animation-delay: 440ms;
+  }
+
+  @keyframes game1-complete-button-enter {
+    0%   { opacity: 0; transform: translateY(15px) scale(.93); }
+    35%  { opacity: 1; }
+    58%  { opacity: 1; transform: translateY(-12px) scale(1.045); }
+    78%  { transform: translateY(2px) scale(.99); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Keep the completed one-time entrance animation intact on hover.
+     Cancelling it would restart the animation when the pointer leaves,
+     briefly hiding and re-showing the buttons. */
+  @media (hover: hover) and (pointer: fine) {
+    .game1-complete-screen .game1-complete__actions > .wooden-button:hover {
+      filter: brightness(1.06);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Completion screen: no surrounding panel, with slightly larger buttons. */
+.game1-complete-screen > .game1-complete {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.game1-complete-screen .game1-complete__actions > .wooden-button {
+  min-height: 71px;
+  padding: 15px 24px;
+  font-size: clamp(19px, 1.95vw, 23px);
+  line-height: 1.2;
+}
+
+@media (max-width: 600px) {
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    min-height: 64px;
+    padding: 12px 15px;
+    font-size: clamp(17px, 4vw, 21px);
+  }
+}
+
+@media (max-height: 600px) {
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    min-height: 58px;
+    padding-block: 10px;
+  }
+}
+
+/* Slightly darker forest background on the Game 1 completion screen only.
+   Keep existing seasonal artwork, gameplay background and characters intact. */
+.game1-screen:has(.game1-complete-screen) {
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, .13), rgba(0, 0, 0, .13)),
+    var(--game1-background);
+}
+
+
+/* Pictionary: compact tepgunset (month) selector in the game header. */
+.game1-screen .game1-month__select-wrap {
+  flex: 0 1 auto;
+  width: clamp(230px, 20vw, 270px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.game1-screen .game1-month .game1-month__select-wrap select {
+  width: 100%;
+  min-width: 0;
+  font-size: clamp(15px, 1.3vw, 18px);
+}
+
+@media (max-width: 600px) {
+  .game1-screen .game1-month { gap: 8px; }
+  .game1-screen .game1-month__select-wrap {
+    flex: 1 1 auto;
+    width: min(270px, 100%);
   }
 }

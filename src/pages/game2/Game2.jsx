@@ -214,6 +214,7 @@ export default function Game2() {
   const [celebrationId, setCelebrationId] = useState(null);
   const [animalWiggle, setAnimalWiggle] = useState({ id: null, count: 0 });
   const handledPathRef = useRef(null);
+  const animalAudioRef = useRef(null);
 
   useEffect(() => {
     if (handledPathRef.current === animalId) return;
@@ -238,11 +239,46 @@ export default function Game2() {
   if (isKnownAnimal && isFoundLink) foundIds.add(current.id);
   const isHappy = foundIds.has(current.id);
 
+  useEffect(() => {
+    return () => {
+      if (animalAudioRef.current) {
+        animalAudioRef.current.pause();
+        animalAudioRef.current = null;
+      }
+    };
+  }, [animalId]);
+
+  function playAnimalAudio() {
+    if (animalAudioRef.current) {
+      animalAudioRef.current.pause();
+      animalAudioRef.current = null;
+    }
+
+    // The recording is named "racoon" in public/animal-audio.
+    const fileName = current.id === "raccoon" ? "racoon" : current.id;
+    const audio = new Audio();
+    audio.preload = "none";
+    const base = `${import.meta.env.BASE_URL}animal-audio/`;
+    // Windows Explorer hides extensions, so accept common recording formats.
+    for (const extension of ["mp3", "wav", "m4a", "ogg", "aac", "webm", "flac"]) {
+      const source = document.createElement("source");
+      source.src = `${base}${fileName}.${extension}`;
+      audio.appendChild(source);
+    }
+    animalAudioRef.current = audio;
+    audio.play().catch((error) => {
+      if (error.name !== "AbortError" && animalAudioRef.current === audio) {
+        console.warn(`Unable to play animal audio: ${fileName}`, error);
+      }
+    });
+  }
+
   function selectAnimal(id) {
     setAnimalWiggle((previous) => ({ ...previous, id: null }));
     navigate(`/game2/${id}`);
   }
   function wiggleCurrentAnimal() {
+    playAnimalAudio();
     setAnimalWiggle((previous) => ({ id: current.id, count: previous.count + 1 }));
   }
   function moveAnimal(offset) {
@@ -259,16 +295,24 @@ export default function Game2() {
         <button type="button" className="feed2-back" onClick={() => navigate("/game2")} aria-label="Back to Goat Island landing page">
           <span aria-hidden="true">←</span> <span lang="mic">Apatl'ga't</span>
         </button>
-        <div className="feed2-pronunciation" lang="mic" aria-label={`${current.name} in Mi'kmaw: ${current.mikmaw}`}>
+        <button type="button" className="feed2-pronunciation" lang="mic"
+          onClick={playAnimalAudio} title="Tap to listen"
+          aria-label={`Listen to ${current.mikmaw}, ${current.name} in Mi'kmaw`}>
           <span>{current.mikmaw}</span>
-        </div>
+          <svg className="feed2-sound-icon" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
+            strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
+            <path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
+          </svg>
+        </button>
         <button
           key={`${current.id}-${isHappy ? "happy" : "sad"}-${animalWiggle.id === current.id ? animalWiggle.count : "idle"}`}
           type="button"
           className={`feed2-hero${animalWiggle.id === current.id ? " feed2-hero--wiggle" : ""}`}
           onClick={wiggleCurrentAnimal}
-          aria-label={`Make the ${current.name} move left and right`}
-          title={`Tap to wiggle ${current.name}`}
+          aria-label={`Listen to ${current.mikmaw} and make the ${current.name} move`}
+          title="Tap to listen"
         >
           <img src={isHappy ? current.happy : current.sad} alt="" draggable={false} />
         </button>

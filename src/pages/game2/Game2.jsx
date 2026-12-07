@@ -260,32 +260,47 @@ export default function Game2() {
 
     const audio = new Audio(`${import.meta.env.BASE_URL}audio/gameAudio2.wav`);
     let active = true;
+    let needsGesture = true;
+    let attempt = 0;
 
     function removeRetryListeners() {
       window.removeEventListener("click", retryPlayback, true);
-      window.removeEventListener("keydown", retryPlayback, true);
     }
 
-    function retryPlayback() {
-      removeRetryListeners();
-      if (!active) return;
-      audio.play().catch((error) => {
-        if (active && error.name !== "AbortError") {
-          console.warn("Unable to play discovery audio", error);
+    function tryPlayback() {
+      const thisAttempt = ++attempt;
+      audio.play().then(() => {
+        if (!active || thisAttempt !== attempt) return;
+        needsGesture = false;
+        removeRetryListeners();
+      }).catch((error) => {
+        if (!active || thisAttempt !== attempt) return;
+        if (error.name === "NotAllowedError") {
+          // Keep the fallback ready until the browser allows playback.
+          needsGesture = true;
+        } else {
+          needsGesture = false;
+          removeRetryListeners();
+          if (error.name !== "AbortError") {
+            console.warn("Unable to play discovery audio", error);
+          }
         }
       });
     }
 
-    audio.play().catch((error) => {
-      if (!active) return;
-      if (error.name === "NotAllowedError") {
-        // NFC/QR navigation may not count as a browser audio gesture.
-        window.addEventListener("click", retryPlayback, true);
-        window.addEventListener("keydown", retryPlayback, true);
-      } else if (error.name !== "AbortError") {
-        console.warn("Unable to play discovery audio", error);
-      }
-    });
+    function retryPlayback(event) {
+      if (!active || !needsGesture || !event.isTrusted) return;
+      // Reserve this first gesture for the discovery chime. Do not let
+      // the same click reach pronunciation or animal-switch buttons.
+      event.preventDefault();
+      event.stopPropagation();
+      tryPlayback();
+    }
+
+    // Listen immediately in case the user taps before autoplay settles.
+    // Keyboard activation of a button also produces a trusted click.
+    window.addEventListener("click", retryPlayback, true);
+    tryPlayback();
 
     return () => {
       active = false;

@@ -215,6 +215,7 @@ export default function Game2() {
   const [animalWiggle, setAnimalWiggle] = useState({ id: null, count: 0 });
   const handledPathRef = useRef(null);
   const animalAudioRef = useRef(null);
+  const switchAudioRef = useRef(null);
 
   useEffect(() => {
     if (handledPathRef.current === animalId) return;
@@ -248,7 +249,56 @@ export default function Game2() {
     };
   }, [animalId]);
 
+  // Play the discovery chime only for a newly discovered animal.
+  useEffect(() => {
+    if (!isKnownAnimal || !isFoundLink || celebrationId !== current.id) return;
+
+    if (switchAudioRef.current) {
+      switchAudioRef.current.pause();
+      switchAudioRef.current = null;
+    }
+
+    const audio = new Audio(`${import.meta.env.BASE_URL}audio/gameAudio2.wav`);
+    let active = true;
+
+    function removeRetryListeners() {
+      window.removeEventListener("click", retryPlayback, true);
+      window.removeEventListener("keydown", retryPlayback, true);
+    }
+
+    function retryPlayback() {
+      removeRetryListeners();
+      if (!active) return;
+      audio.play().catch((error) => {
+        if (active && error.name !== "AbortError") {
+          console.warn("Unable to play discovery audio", error);
+        }
+      });
+    }
+
+    audio.play().catch((error) => {
+      if (!active) return;
+      if (error.name === "NotAllowedError") {
+        // NFC/QR navigation may not count as a browser audio gesture.
+        window.addEventListener("click", retryPlayback, true);
+        window.addEventListener("keydown", retryPlayback, true);
+      } else if (error.name !== "AbortError") {
+        console.warn("Unable to play discovery audio", error);
+      }
+    });
+
+    return () => {
+      active = false;
+      removeRetryListeners();
+      audio.pause();
+    };
+  }, [animalId, isKnownAnimal, isFoundLink, celebrationId, current.id]);
+
   function playAnimalAudio() {
+    if (switchAudioRef.current) {
+      switchAudioRef.current.pause();
+      switchAudioRef.current = null;
+    }
     if (animalAudioRef.current) {
       animalAudioRef.current.pause();
       animalAudioRef.current = null;
@@ -273,7 +323,26 @@ export default function Game2() {
     });
   }
 
+  useEffect(() => {
+    return () => {
+      if (switchAudioRef.current) {
+        switchAudioRef.current.pause();
+        switchAudioRef.current = null;
+      }
+    };
+  }, []);
+
   function selectAnimal(id) {
+    if (id !== current.id) {
+      if (switchAudioRef.current) switchAudioRef.current.pause();
+      const audio = new Audio(`${import.meta.env.BASE_URL}audio/gameAudio3.wav`);
+      switchAudioRef.current = audio;
+      audio.play().catch((error) => {
+        if (error.name !== "AbortError" && switchAudioRef.current === audio) {
+          console.warn("Unable to play animal switch audio", error);
+        }
+      });
+    }
     setAnimalWiggle((previous) => ({ ...previous, id: null }));
     navigate(`/game2/${id}`);
   }

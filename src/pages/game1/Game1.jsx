@@ -318,6 +318,9 @@ export default function Game1() {
       setSelectedAnswer(null);
       setFeedback(null);
     } else {
+      // Play the month-completion chime when the player clicks Finish Game.
+      // Using the existing audio helper prevents overlapping game sounds.
+      playAudio("gameAudio1.wav");
       setIsComplete(true);
       setCompletedMonths((previous) =>
         previous.includes(selectedMonth) ? previous : [...previous, selectedMonth]

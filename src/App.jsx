@@ -41,14 +41,21 @@ function GameSoundBoost() {
         element.src,
         ...Array.from(element.querySelectorAll("source"), (source) => source.src),
       ];
+      // The NFC/QR discovery chime (gameAudio2.wav) may start without a tap.
+      // Keep it on native HTML audio: routing it through a suspended Web Audio
+      // context can silently prevent playback even when audio.play() succeeds.
       const isGoatIslandSound = inGoatGame && sources.some((source) =>
-        /\/(?:animal-audio\/|audio\/gameAudio[23]\.wav(?:\?|$))/i.test(source || "")
+        /\/(?:animal-audio\/|audio\/gameAudio3\.wav(?:\?|$))/i.test(source || "")
       );
       const isPictionaryWord = inPictionaryGameplay && sources.some((source) =>
         /\/audio\/w\d+-[^/?#]+\.(?:mp3|wav|m4a|ogg|aac|webm|flac)(?:[?#]|$)/i.test(source || "")
       );
 
-      if (isGoatIslandSound || isPictionaryWord) {
+      // Autoplay, NFC and QR sounds should stay on the native audio path.
+      // Only boost recordings that were started by a user gesture, avoiding
+      // a suspended AudioContext silently swallowing a successful play().
+      const canBoost = !navigator.userActivation || navigator.userActivation.isActive;
+      if ((isGoatIslandSound || isPictionaryWord) && canBoost) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass && !enhanced.has(element)) {
           try {
@@ -89,12 +96,34 @@ function GameSoundBoost() {
   return null;
 }
 
+// A single player survives React StrictMode remounts and navigation. It also
+// supports the earlier index.html (without a preloaded <audio> element), so
+// replacing App.jsx alone is sufficient regardless of which version is used.
+let backgroundMusicSingleton = null;
+
+function getBackgroundMusicPlayer() {
+  const earlyAudio = document.getElementById("mikmaw-background-music");
+  if (earlyAudio) return earlyAudio;
+  if (!backgroundMusicSingleton) {
+    const audio = document.createElement("audio");
+    audio.id = "mikmaw-background-music";
+    audio.src = `${import.meta.env.BASE_URL}audio/backgroundAudio.wav`;
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.autoplay = true;
+    audio.hidden = true;
+    audio.dataset.musicCreatedByApp = "true";
+    document.body.appendChild(audio);
+    backgroundMusicSingleton = audio;
+  }
+  return backgroundMusicSingleton;
+}
+
 function BackgroundMusic() {
   const { pathname } = useLocation();
   const audioRef = useRef(null);
 
-  // Home and game-selection menus: 50%; both game landing pages: 10%.
-  // Pictionary gameplay: 3%; Goat Island gameplay: 5%.
+  // Keep the original volumes and fades on every screen.
   const onGameLanding = pathname === "/game1" || pathname === "/game2";
   const inGame1 = pathname.startsWith("/game1/");
   const inGame2 =
@@ -109,62 +138,93 @@ function BackgroundMusic() {
         : MENU_MUSIC_VOLUME;
 
   useEffect(() => {
-    const audio = new Audio(`${import.meta.env.BASE_URL}audio/backgroundAudio.wav`);
+    // Reuse the earliest HTML player where available, otherwise create it once.
+    // This prevents missing-player errors if only App.jsx was replaced.
+    const audio = getBackgroundMusicPlayer();
     audio.loop = true;
     audio.preload = "auto";
-    audio.volume = targetVolume;
+    if (audio.dataset.musicCreatedByApp === "true" &&
+        audio.dataset.initialMusicVolume !== "set") {
+      audio.volume = targetVolume;
+      audio.dataset.initialMusicVolume = "set";
+    }
     audioRef.current = audio;
     let active = true;
+    let playInFlight = false;
 
     function tryPlay() {
-      if (!active || !audio.paused) return;
-      const attempt = audio.play();
-      if (attempt && typeof attempt.catch === "function") {
-        attempt.catch((error) => {
-          if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
-            console.warn("Unable to play background music:", error);
-          }
-        });
+      if (!active || !audio.paused || playInFlight) return;
+      try {
+        const attempt = audio.play();
+        if (attempt && typeof attempt.then === "function") {
+          playInFlight = true;
+          attempt.then(
+            () => { playInFlight = false; },
+            (error) => {
+              playInFlight = false;
+              if (!active) return;
+              if (error.name === "NotAllowedError") {
+                // Browser-controlled restriction: resume on the first gesture.
+                audio.dataset.autoplayStatus = "blocked";
+              } else if (error.name !== "AbortError") {
+                audio.dataset.autoplayStatus = "error";
+                console.warn("Background music could not start:", error);
+              }
+            }
+          );
+        }
+      } catch (error) {
+        if (active && error.name !== "NotAllowedError") {
+          console.warn("Background music could not start:", error);
+        }
       }
     }
 
-    // Browsers may require an initial interaction before playing music.
-    tryPlay();
-    window.addEventListener("pointerdown", tryPlay);
-    window.addEventListener("keydown", tryPlay);
-    window.addEventListener("touchend", tryPlay);
-    window.addEventListener("click", tryPlay);
-
+    function onPlaying() {
+      audio.dataset.autoplayStatus = "playing";
+    }
     function resumeIfVisible() {
       if (!document.hidden) tryPlay();
     }
+
+    audio.addEventListener("playing", onPlaying);
+    audio.addEventListener("canplay", tryPlay);
+    audio.addEventListener("loadeddata", tryPlay);
+    window.addEventListener("pageshow", tryPlay);
+    window.addEventListener("focus", tryPlay);
     document.addEventListener("visibilitychange", resumeIfVisible);
+    window.addEventListener("pointerdown", tryPlay, true);
+    window.addEventListener("keydown", tryPlay, true);
+    window.addEventListener("touchend", tryPlay, true);
+    window.addEventListener("click", tryPlay, true);
+
+    tryPlay();
 
     return () => {
       active = false;
-      window.removeEventListener("pointerdown", tryPlay);
-      window.removeEventListener("keydown", tryPlay);
-      window.removeEventListener("touchend", tryPlay);
-      window.removeEventListener("click", tryPlay);
+      audio.removeEventListener("playing", onPlaying);
+      audio.removeEventListener("canplay", tryPlay);
+      audio.removeEventListener("loadeddata", tryPlay);
+      window.removeEventListener("pageshow", tryPlay);
+      window.removeEventListener("focus", tryPlay);
       document.removeEventListener("visibilitychange", resumeIfVisible);
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
+      window.removeEventListener("pointerdown", tryPlay, true);
+      window.removeEventListener("keydown", tryPlay, true);
+      window.removeEventListener("touchend", tryPlay, true);
+      window.removeEventListener("click", tryPlay, true);
       if (audioRef.current === audio) audioRef.current = null;
+      // Intentionally don't pause/remove the audio. The page owns it and
+      // music must continue across React StrictMode cycles and route changes.
     };
-    // The music player is intentionally mounted only once, across all routes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return undefined;
 
-    const target = targetVolume;
     const start = audio.volume;
-    if (Math.abs(target - start) < 0.0001) return undefined;
-
-    const duration = target === MENU_MUSIC_VOLUME
+    if (Math.abs(targetVolume - start) < 0.0001) return undefined;
+    const duration = targetVolume === MENU_MUSIC_VOLUME
       ? FADE_BACK_TO_MENU_MS
       : FADE_INTO_GAME_MS;
     let frameId = 0;
@@ -173,8 +233,8 @@ function BackgroundMusic() {
     function fadeFrame(timestamp) {
       if (startTime === null) startTime = timestamp;
       const progress = Math.min(1, (timestamp - startTime) / duration);
-      const smoothProgress = progress * progress * (3 - 2 * progress);
-      audio.volume = Math.min(1, Math.max(0, start + (target - start) * smoothProgress));
+      const ease = progress * progress * (3 - 2 * progress);
+      audio.volume = Math.min(1, Math.max(0, start + (targetVolume - start) * ease));
       if (progress < 1) frameId = window.requestAnimationFrame(fadeFrame);
     }
 

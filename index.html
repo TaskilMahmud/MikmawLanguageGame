@@ -20,6 +20,29 @@
     </style>
   </head>
   <body>
+    <!-- Start loading the loop before React mounts; keep one player for all screens. -->
+    <audio id="mikmaw-background-music" src="./audio/backgroundAudio.wav" preload="auto" autoplay loop></audio>
+    <script>
+      (() => {
+        const audio = document.getElementById("mikmaw-background-music");
+        const path = window.location.hash.replace(/^#/, "").split("?")[0];
+        const onLanding = path === "/game1" || path === "/game2";
+        const onGame1 = path === "/game1/play";
+        const onGame2 = path.startsWith("/game2/") || /\/(?:rabbit|beaver|porcupine|raccoon|eagle|fox|moose|bear|deer)-found$/.test(path);
+        audio.volume = onLanding ? 0.10 : onGame1 ? 0.03 : onGame2 ? 0.05 : 0.50;
+        const attempt = audio.play();
+        if (attempt && typeof attempt.catch === "function") {
+          attempt.catch((error) => {
+            if (error.name === "NotAllowedError") {
+              audio.dataset.autoplayStatus = "blocked";
+            } else if (error.name !== "AbortError") {
+              audio.dataset.autoplayStatus = "error";
+              console.warn("Background music startup failed:", error);
+            }
+          });
+        }
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

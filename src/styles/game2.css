@@ -194,3 +194,32 @@
   outline-offset: 3px;
 }
 .feed2-pronunciation:active { filter: brightness(.97); }
+
+/* A newly earned star spins once while its existing colour layers fill in.
+   Rotate the outer SVG, independently of the sector scale animations. */
+@media (prefers-reduced-motion: no-preference) {
+  .feed2-progress-star--new-spin {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: feed2-new-star-spin 1220ms cubic-bezier(.35, .1, .25, 1) 120ms 1 both;
+  }
+  @keyframes feed2-new-star-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+}
+
+/* Both rows bounce together on a first-time discovery. The row transform
+   leaves the existing individual plate pop and star spin independent. */
+@media (prefers-reduced-motion: no-preference) {
+  .feed2-tiles--celebrate {
+    animation: feed2-plates-bounce 850ms ease-in-out 1 both;
+  }
+  @keyframes feed2-plates-bounce {
+    0%, 50%, 100% { transform: translateY(0); }
+    22% { transform: translateY(-5px); }
+    38% { transform: translateY(2px); }
+    72% { transform: translateY(-3px); }
+    88% { transform: translateY(1px); }
+  }
+}

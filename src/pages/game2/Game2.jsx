@@ -117,10 +117,10 @@ function FoundConfetti() {
 }
 
 
-function ProgressStar({ filled, index, replayKey, size = 24 }) {
+function ProgressStar({ filled, index, replayKey, spin = false, size = 24 }) {
   return (
     <svg
-      className={["feed2-progress-star", filled ? "feed2-progress-star--filled" : "feed2-progress-star--empty"].join(" ")}
+      className={["feed2-progress-star", filled ? "feed2-progress-star--filled" : "feed2-progress-star--empty", spin ? "feed2-progress-star--new-spin" : ""].filter(Boolean).join(" ")}
       viewBox="0 0 100 100"
       width={size}
       height={size}
@@ -167,21 +167,27 @@ function ProgressStar({ filled, index, replayKey, size = 24 }) {
   );
 }
 
-function ProgressStars({ score, total = ANIMALS.length }) {
+function ProgressStars({ score, newlyEarnedIndex = null, total = ANIMALS.length }) {
   const safeScore = Math.max(0, Math.min(score, total));
 
   return (
     <div className="feed2-stars" role="img" aria-label={`${safeScore} of ${total} animals found`}>
       {Array.from({ length: total }, (_, index) => (
-        <ProgressStar key={index} index={index} filled={index < safeScore} replayKey={safeScore} />
+        <ProgressStar
+          key={index}
+          index={index}
+          filled={index < safeScore}
+          replayKey={safeScore}
+          spin={index < safeScore && index === newlyEarnedIndex}
+        />
       ))}
     </div>
   );
 }
 
-function AnimalRow({ animals, selectedId, foundIds, onSelect, row }) {
+function AnimalRow({ animals, selectedId, foundIds, onSelect, row, celebrating = false }) {
   return (
-    <div className={`feed2-tiles feed2-tiles--${row}`} role="group" aria-label={`Animal selection row ${row}`}>
+    <div className={`feed2-tiles feed2-tiles--${row}${celebrating ? " feed2-tiles--celebrate" : ""}`} role="group" aria-label={`Animal selection row ${row}`}>
       {animals.map((animal) => {
         const isHappy = foundIds.has(animal.id);
         return (
@@ -212,6 +218,7 @@ export default function Game2() {
   const selectedIndex = ANIMALS.findIndex((animal) => animal.id === current.id);
   const [storedFoundIds, setStoredFoundIds] = useState(getFoundAnimalIds);
   const [celebrationId, setCelebrationId] = useState(null);
+  const [newlyEarnedIndex, setNewlyEarnedIndex] = useState(null);
   const [animalWiggle, setAnimalWiggle] = useState({ id: null, count: 0 });
   const handledPathRef = useRef(null);
   const animalAudioRef = useRef(null);
@@ -222,11 +229,14 @@ export default function Game2() {
     handledPathRef.current = animalId;
     if (isKnownAnimal && isFoundLink) {
       const alreadyFound = getFoundAnimalIds().includes(current.id);
-      setStoredFoundIds(saveFoundAnimal(current.id));
+      const updatedFoundIds = saveFoundAnimal(current.id);
+      setStoredFoundIds(updatedFoundIds);
       setCelebrationId(alreadyFound ? null : current.id);
+      setNewlyEarnedIndex(alreadyFound ? null : updatedFoundIds.length - 1);
     } else {
       setStoredFoundIds(getFoundAnimalIds());
       setCelebrationId(null);
+      setNewlyEarnedIndex(null);
     }
   }, [animalId, isFoundLink, isKnownAnimal, current.id]);
 
@@ -239,6 +249,7 @@ export default function Game2() {
   const foundIds = new Set(storedFoundIds);
   if (isKnownAnimal && isFoundLink) foundIds.add(current.id);
   const isHappy = foundIds.has(current.id);
+  const isNewDiscovery = isKnownAnimal && isFoundLink && celebrationId === current.id;
 
   useEffect(() => {
     return () => {
@@ -258,7 +269,13 @@ export default function Game2() {
       switchAudioRef.current = null;
     }
 
-    const audio = new Audio(`${import.meta.env.BASE_URL}audio/gameAudio2.wav`);
+    const isFinalDiscovery = newlyEarnedIndex === ANIMALS.length - 1;
+    // The last new animal gets the ending chime instead of the discovery chime.
+    const soundFiles = isFinalDiscovery
+      ? ["goatIsland-End.wav", "goatIsland-End.mp3"]
+      : ["gameAudio2.wav"];
+    let soundIndex = 0;
+    let audio = new Audio(`${import.meta.env.BASE_URL}audio/${soundFiles[soundIndex]}`);
     let active = true;
     let needsGesture = true;
     let attempt = 0;
@@ -275,6 +292,14 @@ export default function Game2() {
         removeRetryListeners();
       }).catch((error) => {
         if (!active || thisAttempt !== attempt) return;
+        if (error.name === "NotSupportedError" && soundIndex + 1 < soundFiles.length) {
+          // Windows may hide the file extension; try the other supported format.
+          audio.pause();
+          soundIndex += 1;
+          audio = new Audio(`${import.meta.env.BASE_URL}audio/${soundFiles[soundIndex]}`);
+          tryPlayback();
+          return;
+        }
         if (error.name === "NotAllowedError") {
           // Keep the fallback ready until the browser allows playback.
           needsGesture = true;
@@ -307,7 +332,7 @@ export default function Game2() {
       removeRetryListeners();
       audio.pause();
     };
-  }, [animalId, isKnownAnimal, isFoundLink, celebrationId, current.id]);
+  }, [animalId, isKnownAnimal, isFoundLink, celebrationId, current.id, newlyEarnedIndex]);
 
   function playAnimalAudio() {
     if (switchAudioRef.current) {
@@ -407,10 +432,13 @@ export default function Game2() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
         </button>
         <img className="feed2-logo" src={logo} alt="Goat Island" draggable={false} />
-        <AnimalRow animals={ANIMALS.slice(0, 5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="first" />
-        <AnimalRow animals={ANIMALS.slice(5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="second" />
+        <AnimalRow animals={ANIMALS.slice(0, 5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="first" celebrating={isNewDiscovery} />
+        <AnimalRow animals={ANIMALS.slice(5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="second" celebrating={isNewDiscovery} />
         <div className="feed2-footer" aria-live="polite">
-          <ProgressStars score={foundIds.size} />
+          <ProgressStars
+            score={foundIds.size}
+            newlyEarnedIndex={isKnownAnimal && isFoundLink && celebrationId === current.id ? newlyEarnedIndex : null}
+          />
         </div>
         {isKnownAnimal && isFoundLink && celebrationId === current.id && <FoundConfetti />}
       </section>

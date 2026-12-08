@@ -49,11 +49,35 @@ function Confetti() {
   );
 }
 
-function MikmawStar({ filled, index, celebrate = false, size = 34 }) {
+function MikmawStar({ filled, index, celebrate = false, size = 34, spinOnEarn = false }) {
   const popDelayMs = celebrate ? 140 + index * 170 : 0;
+  const starRef = useRef(null);
+
+  useEffect(() => {
+    if (!spinOnEarn || !starRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Animate only the star that has just been earned, once, through 360 degrees.
+    // The browser restores its normal filled-star appearance when the spin ends.
+    const animation = starRef.current.animate(
+      [
+        { transform: "scale(1.12) rotate(0deg)", offset: 0 },
+        { transform: "scale(1.23) rotate(245deg)", offset: 0.65 },
+        { transform: "scale(1.12) rotate(360deg)", offset: 1 },
+      ],
+      {
+        duration: 850,
+        easing: "cubic-bezier(0.22, 0.85, 0.25, 1)",
+        iterations: 1,
+      }
+    );
+
+    return () => animation.cancel();
+  }, [spinOnEarn]);
 
   return (
     <svg
+      ref={starRef}
       className={[
         "game1-star",
         filled ? "game1-star--filled" : "game1-star--empty",
@@ -61,7 +85,11 @@ function MikmawStar({ filled, index, celebrate = false, size = 34 }) {
       ]
         .filter(Boolean)
         .join(" ")}
-      style={celebrate ? { "--star-pop-delay": `${popDelayMs}ms` } : undefined}
+      style={{
+        ...(celebrate ? { "--star-pop-delay": `${popDelayMs}ms` } : {}),
+        transformOrigin: "center center",
+        transformBox: "fill-box",
+      }}
       viewBox="0 0 100 100"
       width={size}
       height={size}
@@ -102,6 +130,18 @@ function MikmawStar({ filled, index, celebrate = false, size = 34 }) {
 function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = false }) {
   const safeTotal = Math.max(1, total);
   const starSize = variant === "complete" ? 48 : 34;
+  const previousScoreRef = useRef(score);
+  const [newlyEarnedStar, setNewlyEarnedStar] = useState(null);
+
+  useEffect(() => {
+    if (score > previousScoreRef.current) {
+      // Initial saved progress does not spin; only a newly increased score does.
+      setNewlyEarnedStar(Math.min(score, safeTotal) - 1);
+    } else if (score < previousScoreRef.current) {
+      setNewlyEarnedStar(null);
+    }
+    previousScoreRef.current = score;
+  }, [score, safeTotal]);
 
   return (
     <div
@@ -116,6 +156,7 @@ function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = 
           filled={index < score}
           celebrate={celebrate}
           size={starSize}
+          spinOnEarn={index === newlyEarnedStar && index < score}
         />
       ))}
     </div>

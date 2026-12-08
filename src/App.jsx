@@ -8,20 +8,24 @@ import Game1Landing from "./pages/game1/Game1Landing";
 import GoatIslandLanding from "./pages/game2/GoatIslandLanding";
 import Game2, { ANIMALS } from "./pages/game2/Game2";
 
-const MENU_MUSIC_VOLUME = 0.15;
-const GAME_MUSIC_VOLUME = 0.05;
+const MENU_MUSIC_VOLUME = 0.50;
+const LANDING_MUSIC_VOLUME = 0.10;
+const GAME1_MUSIC_VOLUME = 0.03;
+const GAME2_MUSIC_VOLUME = 0.05;
+const GAME1_WORD_GAIN = 1.6;
 const FADE_INTO_GAME_MS = 1300;
 const FADE_BACK_TO_MENU_MS = 2000;
 
-// Goat Island already uses 100% HTML audio volume. This increases only its
-// animal recordings and two game chimes beyond that limit using Web Audio.
-// The boost is active only while the Goat Island gameplay screen is mounted.
-function GoatIslandSoundBoost() {
+// Boost only the Mi'kmaw word pronunciations in Pictionary, while preserving
+// Goat Island's existing animal pronunciation and chime boost.
+// HTML audio volume is already capped at 100%; Web Audio gain can go higher.
+function GameSoundBoost() {
   const { pathname } = useLocation();
   const inGoatGame = pathname.startsWith("/game2/");
+  const inPictionaryGameplay = pathname === "/game1/play";
 
   useLayoutEffect(() => {
-    if (!inGoatGame) return undefined;
+    if (!inGoatGame && !inPictionaryGameplay) return undefined;
 
     const prototype = window.HTMLMediaElement?.prototype;
     if (!prototype) return undefined;
@@ -37,11 +41,14 @@ function GoatIslandSoundBoost() {
         element.src,
         ...Array.from(element.querySelectorAll("source"), (source) => source.src),
       ];
-      const isGoatIslandSound = sources.some((source) =>
+      const isGoatIslandSound = inGoatGame && sources.some((source) =>
         /\/(?:animal-audio\/|audio\/gameAudio[23]\.wav(?:\?|$))/i.test(source || "")
       );
+      const isPictionaryWord = inPictionaryGameplay && sources.some((source) =>
+        /\/audio\/w\d+-[^/?#]+\.(?:mp3|wav|m4a|ogg|aac|webm|flac)(?:[?#]|$)/i.test(source || "")
+      );
 
-      if (isGoatIslandSound) {
+      if (isGoatIslandSound || isPictionaryWord) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass && !enhanced.has(element)) {
           try {
@@ -50,13 +57,13 @@ function GoatIslandSoundBoost() {
             }
             const input = audioContext.createMediaElementSource(element);
             const boost = audioContext.createGain();
-            boost.gain.value = 1.4;
+            boost.gain.value = isPictionaryWord ? GAME1_WORD_GAIN : 1.4;
             input.connect(boost);
             boost.connect(audioContext.destination);
             enhanced.add(element);
           } catch (error) {
             // Play at the browser's default volume if audio enhancement fails.
-            console.warn("Goat Island audio boost unavailable:", error);
+            console.warn("Game audio boost unavailable:", error);
           }
         }
         if (audioContext?.state === "suspended") {
@@ -77,7 +84,7 @@ function GoatIslandSoundBoost() {
         audioContext.close().catch(() => {});
       }
     };
-  }, [inGoatGame]);
+  }, [inGoatGame, inPictionaryGameplay]);
 
   return null;
 }
@@ -86,17 +93,26 @@ function BackgroundMusic() {
   const { pathname } = useLocation();
   const audioRef = useRef(null);
 
-  // Both landing screens count as menus. Only the actual games use 5% volume.
-  const inGame =
-    pathname === "/game1/play" ||
+  // Home and game-selection menus: 50%; both game landing pages: 10%.
+  // Pictionary gameplay: 3%; Goat Island gameplay: 5%.
+  const onGameLanding = pathname === "/game1" || pathname === "/game2";
+  const inGame1 = pathname.startsWith("/game1/");
+  const inGame2 =
     pathname.startsWith("/game2/") ||
     ANIMALS.some((animal) => pathname === `/${animal.id}-found`);
+  const targetVolume = onGameLanding
+    ? LANDING_MUSIC_VOLUME
+    : inGame1
+      ? GAME1_MUSIC_VOLUME
+      : inGame2
+        ? GAME2_MUSIC_VOLUME
+        : MENU_MUSIC_VOLUME;
 
   useEffect(() => {
     const audio = new Audio(`${import.meta.env.BASE_URL}audio/backgroundAudio.wav`);
     audio.loop = true;
     audio.preload = "auto";
-    audio.volume = inGame ? GAME_MUSIC_VOLUME : MENU_MUSIC_VOLUME;
+    audio.volume = targetVolume;
     audioRef.current = audio;
     let active = true;
 
@@ -144,11 +160,13 @@ function BackgroundMusic() {
     const audio = audioRef.current;
     if (!audio) return undefined;
 
-    const target = inGame ? GAME_MUSIC_VOLUME : MENU_MUSIC_VOLUME;
+    const target = targetVolume;
     const start = audio.volume;
     if (Math.abs(target - start) < 0.0001) return undefined;
 
-    const duration = inGame ? FADE_INTO_GAME_MS : FADE_BACK_TO_MENU_MS;
+    const duration = target === MENU_MUSIC_VOLUME
+      ? FADE_BACK_TO_MENU_MS
+      : FADE_INTO_GAME_MS;
     let frameId = 0;
     let startTime = null;
 
@@ -162,7 +180,7 @@ function BackgroundMusic() {
 
     frameId = window.requestAnimationFrame(fadeFrame);
     return () => window.cancelAnimationFrame(frameId);
-  }, [inGame]);
+  }, [targetVolume]);
 
   return null;
 }
@@ -171,7 +189,7 @@ export default function App() {
   return (
     <>
       <BackgroundMusic />
-      <GoatIslandSoundBoost />
+      <GameSoundBoost />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/menu" element={<Menu />} />

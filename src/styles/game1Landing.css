@@ -2263,3 +2263,60 @@
     width: min(270px, 100%);
   }
 }
+
+
+/* Completion stars: one distinct motion per star, timed to its colour fill.
+   The existing grey pop uses `transform`, so these movements use the
+   independent `rotate`/`translate` properties and never interrupt that pop. */
+@media (prefers-reduced-motion: no-preference) {
+  .game1-complete-screen .game1-completion-star {
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  /* First star: one full counterclockwise turn as its colours appear. */
+  .game1-complete-screen .game1-completion-star:nth-child(1) {
+    animation:
+      game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+        var(--game1-pop-delay) both,
+      game1-completion-spin-left 1350ms cubic-bezier(.3, .05, .22, 1)
+        var(--game1-colour-start) both;
+  }
+
+  /* Middle star: two gentle up-and-down wiggles, no rotation. */
+  .game1-complete-screen .game1-completion-star:nth-child(2) {
+    animation:
+      game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+        var(--game1-pop-delay) both,
+      game1-completion-vertical-wiggle 1350ms ease-in-out
+        var(--game1-colour-start) both;
+  }
+
+  /* Last star: one full clockwise turn as its colours appear. */
+  .game1-complete-screen .game1-completion-star:nth-child(3) {
+    animation:
+      game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+        var(--game1-pop-delay) both,
+      game1-completion-spin-right 1350ms cubic-bezier(.3, .05, .22, 1)
+        var(--game1-colour-start) both;
+  }
+
+  @keyframes game1-completion-spin-left {
+    from { rotate: 0deg; }
+    to   { rotate: -360deg; }
+  }
+
+  @keyframes game1-completion-vertical-wiggle {
+    0%, 100% { translate: 0 0; }
+    17%      { translate: 0 -13px; }
+    34%      { translate: 0 3px; }
+    52%      { translate: 0 -9px; }
+    69%      { translate: 0 2px; }
+    83%      { translate: 0 -4px; }
+  }
+
+  @keyframes game1-completion-spin-right {
+    from { rotate: 0deg; }
+    to   { rotate: 360deg; }
+  }
+}

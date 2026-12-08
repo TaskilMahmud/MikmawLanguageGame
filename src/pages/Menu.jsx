@@ -4,6 +4,7 @@ import backgroundImage from "../assets/background2.webp";
 import girl from "../assets/girl.webp";
 import boy from "../assets/boy.webp";
 import "../styles/menu.css";
+import "../styles/home.css";
 
 // Use the existing card artwork, whether it is PNG, WebP, JPG, or JPEG.
 const menuCardImages = import.meta.glob(
@@ -116,6 +117,12 @@ export default function Menu() {
           />
         </footer>
       </div>
+      <p
+        className="home-credit"
+        style={{ fontFamily: "Arial, sans-serif", zIndex: 3, pointerEvents: "none" }}
+      >
+        made by Agile AANTS
+      </p>
     </main>
   );
 }

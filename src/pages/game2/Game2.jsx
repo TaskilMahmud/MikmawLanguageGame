@@ -259,6 +259,79 @@ export default function Game2() {
   const isHappy = foundIds.has(current.id);
   const isNewDiscovery = isKnownAnimal && isFoundLink && celebrationId === current.id;
 
+  // Restore the discovery sound, and use the ending audio for the ninth new animal.
+  // NFC links can open without user activation, so try playing immediately and
+  // retry on an ordinary user gesture only if the browser blocks autoplay.
+  // The retry never cancels a click or blocks the game controls.
+  useEffect(() => {
+    if (!isNewDiscovery) return undefined;
+
+    if (switchAudioRef.current) {
+      switchAudioRef.current.pause();
+      switchAudioRef.current = null;
+    }
+
+    const isLastAnimal = newlyEarnedIndex === ANIMALS.length - 1;
+    const filename = isLastAnimal ? "goatIsland-End.mp3" : "gameAudio2.wav";
+    const audio = new Audio(`${import.meta.env.BASE_URL}audio/${filename}`);
+    audio.preload = "auto";
+
+    let active = true;
+    let waitingForGesture = false;
+    let playPending = false;
+
+    function removeRetryListeners() {
+      window.removeEventListener("pointerdown", retryOnGesture, true);
+      window.removeEventListener("touchend", retryOnGesture, true);
+      window.removeEventListener("keydown", retryOnGesture, true);
+      window.removeEventListener("click", retryOnGesture, true);
+    }
+
+    function addRetryListeners() {
+      window.addEventListener("pointerdown", retryOnGesture, true);
+      window.addEventListener("touchend", retryOnGesture, true);
+      window.addEventListener("keydown", retryOnGesture, true);
+      window.addEventListener("click", retryOnGesture, true);
+    }
+
+    function tryPlaySound() {
+      if (!active || playPending || !audio.paused) return;
+      playPending = true;
+      audio.play().then(() => {
+        playPending = false;
+        if (!active) return;
+        waitingForGesture = false;
+        removeRetryListeners();
+      }).catch((error) => {
+        playPending = false;
+        if (!active) return;
+        if (error.name === "NotAllowedError") {
+          if (!waitingForGesture) {
+            waitingForGesture = true;
+            addRetryListeners();
+          }
+        } else if (error.name !== "AbortError") {
+          waitingForGesture = false;
+          removeRetryListeners();
+          console.warn("Unable to play Goat Island found audio:", error);
+        }
+      });
+    }
+
+    function retryOnGesture(event) {
+      if (!active || !waitingForGesture || !event.isTrusted) return;
+      // Unlike the old fallback, allow the gesture to reach its normal button.
+      tryPlaySound();
+    }
+
+    tryPlaySound();
+    return () => {
+      active = false;
+      removeRetryListeners();
+      audio.pause();
+    };
+  }, [isNewDiscovery, newlyEarnedIndex]);
+
   useEffect(() => {
     return () => {
       if (animalAudioRef.current) {

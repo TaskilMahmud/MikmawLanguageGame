@@ -31,14 +31,14 @@ const goatIslandPreview = getMenuCardImage("menuCard2");
 const games = [
   {
     id: "pictionary",
-    title: "Play Pictionary Game",
+    title: "Mila'si Pictionary",
     image: pictionaryPreview,
     imageAlt: "Children playing a Mi’kmaw animal-picture matching game",
     route: "/game1",
   },
   {
     id: "goat-island",
-    title: "Play Goat Island Game",
+    title: "Mila'si Te'puljue'katikewey",
     image: goatIslandPreview,
     imageAlt: "A child using an NFC animal card to discover animals on Goat Island",
     route: "/game2",
@@ -106,7 +106,7 @@ export default function Menu() {
             className="menu-back"
             onClick={() => navigate("/")}
           >
-            Apatl'ga't
+            Apaja'si
           </button>
           <img
             className="menu-footer__character menu-footer__character--boy"

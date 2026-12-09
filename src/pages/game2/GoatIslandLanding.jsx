@@ -100,7 +100,7 @@ export default function GoatIslandLanding() {
             onClick={() => navigate("/menu")}
             aria-label="Back to game menu"
           >
-            <span aria-hidden="true">←</span> <span lang="mic">Apatl'ga't</span>
+            <span aria-hidden="true">←</span> <span lang="mic">Apaja'si</span>
           </button>
 
           <img
@@ -147,7 +147,7 @@ export default function GoatIslandLanding() {
                 type="button"
                 onClick={() => navigate("/game2/rabbit")}
               >
-                Play
+                Mila'si
               </button>
 
               <button
@@ -155,7 +155,7 @@ export default function GoatIslandLanding() {
                 type="button"
                 onClick={restartGame}
               >
-                Restart
+                I'li poqtamkiaq
               </button>
             </div>
           </section>

@@ -119,7 +119,7 @@ export default function Home() {
         className="home-play-button"
         onClick={() => navigate("/menu")}
       >
-        PLAY
+        Mila'si
       </WoodenButton>
       <p className="home-credit">made by Agile AANTS</p>
     </main>

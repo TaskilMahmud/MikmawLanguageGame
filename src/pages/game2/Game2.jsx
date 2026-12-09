@@ -195,11 +195,11 @@ function AnimalRow({ animals, selectedId, foundIds, onSelect, row, celebrating =
             key={animal.id}
             type="button"
             className={`feed2-tile${selectedId === animal.id ? " feed2-tile--selected" : ""}${isHappy ? " feed2-tile--found" : ""}`}
-            aria-label={`${animal.mikmaw}, ${isHappy ? "Weljesin" : "Gewising"}. Show this animal`}
+            aria-label={`${animal.mikmaw}, ${isHappy ? "Weljesi" : "Kewisin"}. Show this animal`}
             aria-pressed={selectedId === animal.id}
             onClick={() => onSelect(animal.id)}
           >
-            <span className="feed2-tile-status">{isHappy ? "Weljesin" : "Gewising"}</span>
+            <span className="feed2-tile-status">{isHappy ? "Weljesi" : "Kewisin"}</span>
             <img className="feed2-tile-image" src={isHappy ? animal.happyPlate : animal.sadPlate} alt="" draggable={false} />
           </button>
         );
@@ -402,7 +402,7 @@ export default function Game2() {
       <section className="feed2-phone" aria-label="Feed the animal game">
         <img className="feed2-background" src={background} alt="" draggable={false} />
         <button type="button" className="feed2-back" onClick={() => navigate("/game2")} aria-label="Back to Goat Island landing page">
-          <span aria-hidden="true">←</span> <span lang="mic">Apatl'ga't</span>
+          <span aria-hidden="true">←</span> <span lang="mic">Apaja'si</span>
         </button>
         <button type="button" className="feed2-pronunciation" lang="mic"
           onClick={playAnimalAudio} title="Tap to listen"

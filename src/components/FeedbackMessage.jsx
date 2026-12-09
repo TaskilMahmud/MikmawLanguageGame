@@ -1,18 +1,4 @@
-
-/*
-==========================================
-FEEDBACK MESSAGE COMPONENT
-==========================================
-
-Displays:
-- Correct! Great job!
-- Not quite! Try again!
-
-Styling: styles/components.css
-
-==========================================
-*/
-
+/* Game 1 correct and incorrect response messages. */
 export default function FeedbackMessage({ feedback }) {
   if (!feedback) return null;
 
@@ -20,10 +6,11 @@ export default function FeedbackMessage({ feedback }) {
     <div
       className={`feedback-message feedback-message--${feedback}`}
       role="status"
+      lang="mic"
     >
       {feedback === "correct"
-        ? "Correct! Great job!"
-        : "Not quite! Try again!"}
+        ? "Tetpaqa'q Kelu'lk tela'teken"
+        : "Me' mna'q"}
     </div>
   );
 }

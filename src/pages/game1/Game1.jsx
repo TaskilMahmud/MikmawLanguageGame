@@ -406,7 +406,7 @@ export default function Game1() {
       <div className="game1-shell">
         <header className="game1-header">
           <div className="game1-header-left">
-            <WoodenButton onClick={handleBack}>Apatl'ga't</WoodenButton>
+            <WoodenButton onClick={handleBack}>Apaja'si</WoodenButton>
             {(isComplete || question) && (
               <button
                 type="button"
@@ -429,7 +429,7 @@ export default function Game1() {
           <p className="game1-title">Pictionary</p>
 
           <div className="game1-month">
-            <label htmlFor="month-select">tepgunset</label>
+            <label htmlFor="month-select">Tepknusetewe'l</label>
             <span className="game1-month__select-wrap">
               <select
                 id="month-select"
@@ -479,13 +479,13 @@ export default function Game1() {
               </div>
               <CompletionStars />
               <div className="game1-complete__actions">
-                <WoodenButton onClick={restartGame}>Play Again</WoodenButton>
+                <WoodenButton onClick={restartGame}>Mila'si Ap</WoodenButton>
                 {nextMonth ? (
                   <WoodenButton
                     className="game1-landing__play"
                     onClick={() => startMonth(nextMonth)}
                   >
-                    Play {nextMonthName}
+                    Mila'si {nextMonthName}
                   </WoodenButton>
                 ) : (
                   <WoodenButton
@@ -493,7 +493,7 @@ export default function Game1() {
                     onClick={restartAllProgress}
                     title="Clear all Game 1 progress and start from the first month"
                   >
-                    Restart
+                    I'li poqtamkiaq
                   </WoodenButton>
                 )}
               </div>
@@ -530,8 +530,8 @@ export default function Game1() {
                   onNext={handleNextQuestion}
                   nextLabel={
                     currentQuestion === filteredQuestions.length - 1
-                      ? "Finish Game"
-                      : "Next Question"
+                      ? "Si'awi Mila'si"
+                      : "Si'awi Mila'si"
                   }
                   dictionaryQuestions={unlockedQuestions}
                   dictionaryOpen={showDictionary}

@@ -11,7 +11,6 @@ import Game2, { ANIMALS } from "./pages/game2/Game2";
 const MENU_MUSIC_VOLUME = 0.50;
 const LANDING_MUSIC_VOLUME = 0.10;
 const GAME1_MUSIC_VOLUME = 0.03;
-const GAME2_MUSIC_VOLUME = 0.05;
 const GAME1_WORD_GAIN = 1.6;
 const FADE_INTO_GAME_MS = 1300;
 const FADE_BACK_TO_MENU_MS = 2000;
@@ -107,10 +106,9 @@ function getBackgroundMusicPlayer() {
   if (!backgroundMusicSingleton) {
     const audio = document.createElement("audio");
     audio.id = "mikmaw-background-music";
-    audio.src = `${import.meta.env.BASE_URL}audio/backgroundAudio.wav`;
+    // The music source is loaded only on screens where music is enabled.
     audio.loop = true;
-    audio.preload = "auto";
-    audio.autoplay = true;
+    audio.preload = "none";
     audio.hidden = true;
     audio.dataset.musicCreatedByApp = "true";
     document.body.appendChild(audio);
@@ -123,18 +121,23 @@ function BackgroundMusic() {
   const { pathname } = useLocation();
   const audioRef = useRef(null);
 
-  // Keep the original volumes and fades on every screen.
-  const onGameLanding = pathname === "/game1" || pathname === "/game2";
-  const inGame1 = pathname.startsWith("/game1/");
-  const inGame2 =
+  // Goat Island (landing, gameplay and old NFC links) stays completely silent
+  // except for animal pronunciations and the animal-switch sound.
+  const inGoatIsland =
+    pathname === "/game2" ||
     pathname.startsWith("/game2/") ||
     ANIMALS.some((animal) => pathname === `/${animal.id}-found`);
-  const targetVolume = onGameLanding
-    ? LANDING_MUSIC_VOLUME
-    : inGame1
-      ? GAME1_MUSIC_VOLUME
-      : inGame2
-        ? GAME2_MUSIC_VOLUME
+  const inGoatIslandRef = useRef(inGoatIsland);
+  inGoatIslandRef.current = inGoatIsland;
+  const tryPlayRef = useRef(null);
+  const onGame1Landing = pathname === "/game1";
+  const inGame1 = pathname.startsWith("/game1/");
+  const targetVolume = inGoatIsland
+    ? 0
+    : onGame1Landing
+      ? LANDING_MUSIC_VOLUME
+      : inGame1
+        ? GAME1_MUSIC_VOLUME
         : MENU_MUSIC_VOLUME;
 
   useEffect(() => {
@@ -142,7 +145,10 @@ function BackgroundMusic() {
     // This prevents missing-player errors if only App.jsx was replaced.
     const audio = getBackgroundMusicPlayer();
     audio.loop = true;
-    audio.preload = "auto";
+    if (!inGoatIslandRef.current && !audio.getAttribute("src")) {
+      audio.src = `${import.meta.env.BASE_URL}audio/backgroundAudio.wav`;
+      audio.preload = "auto";
+    }
     if (audio.dataset.musicCreatedByApp === "true" &&
         audio.dataset.initialMusicVolume !== "set") {
       audio.volume = targetVolume;
@@ -153,7 +159,11 @@ function BackgroundMusic() {
     let playInFlight = false;
 
     function tryPlay() {
-      if (!active || !audio.paused || playInFlight) return;
+      if (!active || inGoatIslandRef.current || !audio.paused || playInFlight) return;
+      if (!audio.getAttribute("src")) {
+        audio.src = `${import.meta.env.BASE_URL}audio/backgroundAudio.wav`;
+        audio.preload = "auto";
+      }
       try {
         const attempt = audio.play();
         if (attempt && typeof attempt.then === "function") {
@@ -187,6 +197,12 @@ function BackgroundMusic() {
       if (!document.hidden) tryPlay();
     }
 
+    tryPlayRef.current = tryPlay;
+    if (inGoatIslandRef.current) {
+      audio.pause();
+      audio.volume = 0;
+      audio.dataset.autoplayStatus = "disabled-on-goat-island";
+    }
     audio.addEventListener("playing", onPlaying);
     audio.addEventListener("canplay", tryPlay);
     audio.addEventListener("loadeddata", tryPlay);
@@ -202,6 +218,7 @@ function BackgroundMusic() {
 
     return () => {
       active = false;
+      tryPlayRef.current = null;
       audio.removeEventListener("playing", onPlaying);
       audio.removeEventListener("canplay", tryPlay);
       audio.removeEventListener("loadeddata", tryPlay);
@@ -222,6 +239,17 @@ function BackgroundMusic() {
     const audio = audioRef.current;
     if (!audio) return undefined;
 
+    // Stop Goat Island background music immediately, rather than merely
+    // fading its volume. The paused file does not consume playback resources.
+    if (inGoatIsland) {
+      audio.pause();
+      audio.volume = 0;
+      audio.dataset.autoplayStatus = "disabled-on-goat-island";
+      return undefined;
+    }
+
+    // When navigating back out, restore the same player and fade it back in.
+    tryPlayRef.current?.();
     const start = audio.volume;
     if (Math.abs(targetVolume - start) < 0.0001) return undefined;
     const duration = targetVolume === MENU_MUSIC_VOLUME
@@ -240,7 +268,7 @@ function BackgroundMusic() {
 
     frameId = window.requestAnimationFrame(fadeFrame);
     return () => window.cancelAnimationFrame(frameId);
-  }, [targetVolume]);
+  }, [targetVolume, inGoatIsland]);
 
   return null;
 }

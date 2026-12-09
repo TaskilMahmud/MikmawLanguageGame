@@ -20,7 +20,7 @@
     </style>
   </head>
   <body>
-    <!-- Start loading the loop before React mounts; keep one player for all screens. -->
+    <!-- Reuse one music player across routes. Do not fetch the large audio file on Goat Island. -->
     <audio id="mikmaw-background-music" preload="none" loop></audio>
     <script>
       (() => {

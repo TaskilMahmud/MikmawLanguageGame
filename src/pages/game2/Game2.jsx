@@ -200,7 +200,15 @@ function AnimalRow({ animals, selectedId, foundIds, onSelect, row, celebrating =
             onClick={() => onSelect(animal.id)}
           >
             <span className="feed2-tile-status">{isHappy ? "Weljesi" : "Kewisin"}</span>
-            <img className="feed2-tile-image" src={isHappy ? animal.happyPlate : animal.sadPlate} alt="" draggable={false} />
+            <img
+              className="feed2-tile-image"
+              src={isHappy ? animal.happyPlate : animal.sadPlate}
+              alt=""
+              draggable={false}
+              loading={animal.id === selectedId ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={animal.id === selectedId ? "high" : "low"}
+            />
           </button>
         );
       })}
@@ -326,7 +334,7 @@ export default function Game2() {
   return (
     <main className="feed2-page">
       <section className="feed2-phone" aria-label="Feed the animal game">
-        <img className="feed2-background" src={background} alt="" draggable={false} />
+        <img className="feed2-background" src={background} alt="" draggable={false} fetchPriority="high" decoding="async" />
         <button type="button" className="feed2-back" onClick={() => navigate("/game2")} aria-label="Back to Goat Island landing page">
           <span aria-hidden="true">←</span> <span lang="mic">Apaja'si</span>
         </button>
@@ -349,7 +357,7 @@ export default function Game2() {
           aria-label={`Listen to ${current.mikmaw} and make the ${current.name} move`}
           title="Tap to listen"
         >
-          <img src={isHappy ? current.happy : current.sad} alt="" draggable={false} />
+          <img src={isHappy ? current.happy : current.sad} alt="" draggable={false} fetchPriority="high" decoding="async" />
         </button>
         <button type="button" className="feed2-arrow feed2-arrow--left" onClick={() => moveAnimal(-1)} aria-label={`Previous animal: ${previous.name}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>
@@ -357,7 +365,7 @@ export default function Game2() {
         <button type="button" className="feed2-arrow feed2-arrow--right" onClick={() => moveAnimal(1)} aria-label={`Next animal: ${next.name}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
         </button>
-        <img className="feed2-logo" src={logo} alt="Goat Island" draggable={false} />
+        <img className="feed2-logo" src={logo} alt="Goat Island" draggable={false} decoding="async" fetchPriority="low" />
         <AnimalRow animals={ANIMALS.slice(0, 5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="first" celebrating={isNewDiscovery} />
         <AnimalRow animals={ANIMALS.slice(5)} selectedId={current.id} foundIds={foundIds} onSelect={selectAnimal} row="second" celebrating={isNewDiscovery} />
         <div className="feed2-footer" aria-live="polite">

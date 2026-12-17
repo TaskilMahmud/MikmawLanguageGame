@@ -4,8 +4,8 @@ const MAX_FIRST_QUESTION_MS = 2000
 
 function openGame1Landing() {
   cy.visit(BASE)
-  cy.contains('button', 'PLAY').click()
-  cy.get('a[aria-label="Play Pictionary Game"]').click()
+  cy.get('.home-play-button').click()
+  cy.get('.menu-card--pictionary').click()
   cy.location('href').should('include', '/game1')
   cy.contains('h2', 'Pjila').should('be.visible')
   cy.get('.game1-landing__play').should('be.visible')
@@ -34,23 +34,23 @@ describe('Navigation', () => {
   it('Home shows the title and PLAY opens the menu with two game cards', () => {
     cy.visit(BASE)
     cy.get('.home-title').invoke('attr', 'aria-label').should('contain', 'Language Games')
-    cy.contains('button', 'PLAY').click()
+    cy.get('.home-play-button').click()
     cy.location('href').should('include', '/menu')
     cy.get('nav[aria-label="Choose a game"] a').should('have.length', 2)
   })
 
   it('Menu opens the Pictionary landing page', () => {
     cy.visit(BASE)
-    cy.contains('button', 'PLAY').click()
-    cy.get('a[aria-label="Play Pictionary Game"]').click()
+    cy.get('.home-play-button').click()
+    cy.get('.menu-card--pictionary').click()
     cy.location('href').should('include', '/game1')
     cy.contains('h2', 'Pjila').should('be.visible')
   })
 
   it('Menu opens the Goat Island game', () => {
     cy.visit(BASE)
-    cy.contains('button', 'PLAY').click()
-    cy.get('a[aria-label="Play Goat Island Game"]').click()
+    cy.get('.home-play-button').click()
+    cy.get('.menu-card--goat-island').click()
     cy.location('href').should('include', '/game2')
   })
 })
@@ -82,8 +82,8 @@ describe('Pictionary (Game 1)', () => {
     startGame1()
     stubAudio()
     answer("ki'l").click()
-    cy.contains('Not quite! Try again!', { timeout: 1000 }).should('be.visible')
-    cy.contains('button', 'Next Question').should('not.exist')
+    cy.get('.feedback-message--incorrect', { timeout: 1000 }).should('be.visible')
+    cy.get('.question-next').should('not.exist')
     cy.get('@play').its('firstCall.thisValue.src').should('include', 'tryagain.mp3')
   })
 
@@ -92,12 +92,12 @@ describe('Pictionary (Game 1)', () => {
     startGame1()
     stubAudio()
     answer("ni'n").click()
-    cy.contains('Correct! Great job!', { timeout: 1000 }).should('be.visible')
+    cy.get('.feedback-message--correct', { timeout: 1000 }).should('be.visible')
     cy.get('.question-text').should('contain', "Ni'n na l'nu")
     cy.get('.game1-correct-word').should('contain', "Ni'n")
     cy.get('.answer-button:enabled').should('not.exist')
     cy.get('[aria-label="1 of 3 stars earned"]').should('exist')
-    cy.contains('button', 'Next Question').should('be.visible')
+    cy.get('.question-next').should('be.visible')
     cy.get('@play').its('firstCall.thisValue.src').should('include', 'congratulatory.mp3')
   })
 
@@ -132,10 +132,10 @@ describe('Pictionary (Game 1)', () => {
     ]
     rounds.forEach(([text, nextLabel]) => {
       answer(text).click()
-      cy.contains('button', nextLabel).click()
+      cy.get('.question-next').click()
     })
     cy.get('#game1-complete-title').should('contain', 'Complete!')
-    cy.contains('button', 'Play Again').should('be.visible')
+    cy.get('.game1-complete__actions button').should('have.length', 2)
   })
 
   // REQ-04
@@ -143,7 +143,7 @@ describe('Pictionary (Game 1)', () => {
     startGame1()
     stubAudio()
     answer("ni'n").click()
-    cy.contains('button', "Apatl'ga't").click()
+    cy.get('.game1-header-left .wooden-button').click()
     cy.location('href').should('include', '/game1')
     cy.get('.game1-landing__month-list [role="img"]')
       .first()

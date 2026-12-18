@@ -1,12 +1,31 @@
+/* ===========================================================================
+   GAME 1 — PICTIONARY GAMEPLAY AND COMPLETION
+
+   Maintained as a component-first stylesheet. Each section owns its base rules,
+   viewport adjustments, interaction states and animations.
+
+   NOTE: The former game1CorrectSentence.css rules were merged into game1.css.
+   The completed Mi’kmaw sentence, dictionary, stars and bounce effects remain.
+
+   This stylesheet contains no trailing emergency patch/override section.
+   =========================================================================== */
+
+
+/* ===========================================================================
+   01  GAMEPLAY SCREEN AND LAYOUT
+   The outer screen and two-column game arrangement; image and question areas scale together.
+   =========================================================================== */
+
+/* Game screen: Defines layout, spacing and appearance for this component. */
 .game1-screen {
   background-color: #08251f;
-  background-image:
-    linear-gradient(180deg, rgba(4, 19, 38, 0.19), rgba(5, 41, 27, 0.07)),
+  background-image: linear-gradient(180deg, rgba(4, 19, 38, 0.19), rgba(5, 41, 27, 0.07)),
     var(--game1-background);
   color: #173125;
   font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
+/* Game shell: Defines layout, spacing and appearance for this component. */
 .game1-shell {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -17,101 +36,7 @@
   padding: clamp(16px, 3.2vw, 48px);
 }
 
-.game1-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  border: 3px solid #142e23;
-  border-radius: 16px;
-  background: #133d30;
-  box-shadow: inset 0 1px #48705a, 0 5px 0 #0a261d;
-}
-
-.game1-header-left {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-self: stretch;
-  min-width: 0;
-}
-
-.game1-header > button,
-.game1-header-left > button {
-  justify-self: start;
-  padding: 9px 18px;
-  font-size: 16px;
-}
-
-.game1-stars {
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 1vw, 12px);
-  max-width: 100%;
-  margin-inline: auto;
-  padding: 5px clamp(14px, 2vw, 28px);
-  background: rgba(10, 38, 29, 0.65);
-  border: 2px solid #d7b37b;
-  border-radius: 12px;
-  box-shadow: inset 0 1px rgba(255, 242, 206, 0.25);
-}
-
-.game1-star {
-  display: block;
-  min-width: 0;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
-}
-
-.game1-star--empty {
-  opacity: 0.85;
-}
-
-.game1-star--filled {
-  transform: scale(1.12);
-  filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.75)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-}
-
-.game1-title {
-  margin: 0;
-  color: #fff2ce;
-  font-family: Georgia, serif;
-  font-size: clamp(26px, 3vw, 42px);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.game1-month {
-  display: flex;
-  align-items: center;
-  justify-content: end;
-  gap: 10px;
-  min-width: 0;
-}
-
-.game1-month label {
-  color: #fff2ce;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.game1-month select {
-  width: clamp(310px, 27vw, 390px);
-  min-width: 0;
-  max-width: 100%;
-  min-height: 54px;
-  padding: 8px 14px;
-  border: 2px solid #d7b37b;
-  border-radius: 8px;
-  background: #fff2d5;
-  color: #183428;
-  font: inherit;
-  font-size: clamp(16px, 1.35vw, 20px);
-  font-weight: 700;
-}
-
+/* Game layout: Defines layout, spacing and appearance for this component. */
 .game1-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
@@ -120,6 +45,7 @@
   gap: clamp(16px, 2.4vw, 30px);
 }
 
+/* Game image: Defines layout, spacing and appearance for this component. */
 .game1-image {
   display: block;
   align-self: center;
@@ -136,15 +62,360 @@
   object-fit: contain;
 }
 
-.question-box,
-.game1-empty {
+/* Responsive or interaction rules for gameplay screen and layout. */
+@media (min-width: 901px) {
+  /* Game layout: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-layout {
+    align-items: stretch;
+  }
+
+  /* Game image: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-layout > .game1-image {
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    max-height: none;
+    object-fit: contain;
+  }
+
+}
+
+/* Responsive or interaction rules for gameplay screen and layout. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Game image: Responsive sizing, positioning or interaction state. */
+  .game1-image[data-image-loaded] {
+    animation: game1-picture-arrive 480ms ease-out;
+  }
+
+}
+
+/* Responsive or interaction rules for gameplay screen and layout. */
+@media (width > 900px) {
+  /* Game shell: Responsive sizing, positioning or interaction state. */
+  .game1-shell {
+    gap: clamp(12px, 2.3dvh, 24px);
+    padding-block: clamp(12px, 2.5dvh, 28px);
+  }
+
+  /* Game image: Responsive sizing, positioning or interaction state. */
+  .game1-image {
+    justify-self: center;
+    width: min(100%, 75dvh);
+  }
+
+}
+
+/* Responsive or interaction rules for gameplay screen and layout. */
+@media (max-width: 900px) {
+  /* Game layout: Responsive sizing, positioning or interaction state. */
+  .game1-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 640px);
+    margin-inline: auto;
+  }
+
+  /* Game image: Responsive sizing, positioning or interaction state. */
+  .game1-image {
+    height: clamp(240px, 48dvh, 510px);
+  }
+
+}
+
+
+/* ===========================================================================
+   02  HEADER, BACK BUTTON, AND MONTH SELECTOR
+   Navigation controls and the active-month dropdown stay in one section.
+   =========================================================================== */
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-screen .game1-header-left > .wooden-button {
+  box-sizing: border-box;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #e3d8b8;
+  border-radius: 14px;
+  background: #fff8e9;
+  color: #20543b;
+  font-family: inherit;
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 0 rgba(113, 91, 55, 0.2),
+              0 7px 15px rgba(6, 25, 17, 0.14);
+  transition: transform 200ms ease, background-color 200ms ease,
+              border-color 200ms ease, box-shadow 200ms ease;
+}
+
+/* Game header: Defines layout, spacing and appearance for this component. */
+.game1-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 3px solid #142e23;
+  border-radius: 16px;
+  background: #133d30;
+  box-shadow: inset 0 1px #48705a, 0 5px 0 #0a261d;
+}
+
+/* Game header left: Defines layout, spacing and appearance for this component. */
+.game1-header-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-self: stretch;
+  min-width: 0;
+}
+
+/* Game header: Defines layout, spacing and appearance for this component. */
+.game1-header > button {
+  justify-self: start;
+  padding: 9px 18px;
+  font-size: 16px;
+}
+
+/* Game header left: Defines layout, spacing and appearance for this component. */
+.game1-header-left > button {
+  justify-self: start;
+  padding: 9px 18px;
+  font-size: 16px;
+}
+
+/* Game title: Defines layout, spacing and appearance for this component. */
+.game1-title {
+  margin: 0;
+  color: #fff2ce;
+  font-family: Georgia, serif;
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Game month: Defines layout, spacing and appearance for this component. */
+.game1-month {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Game month: Defines layout, spacing and appearance for this component. */
+.game1-month label {
+  color: #fff2ce;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Game month: Defines layout, spacing and appearance for this component. */
+.game1-month select {
+  width: clamp(310px, 27vw, 390px);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 2px solid #d7b37b;
+  border-radius: 8px;
+  background: #fff2d5;
+  color: #183428;
+  font: inherit;
+  font-size: clamp(16px, 1.35vw, 20px);
+  font-weight: 700;
+}
+
+/* Game month select wrap: Defines layout, spacing and appearance for this component. */
+.game1-month__select-wrap {
+  position: relative;
+  display: block;
+  width: clamp(310px, 27vw, 390px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Game month select wrap: Defines layout, spacing and appearance for this component. */
+.game1-month .game1-month__select-wrap select {
+  display: block;
+  width: 100%;
+  padding-right: 48px;
+}
+
+/* Game month check: Defines layout, spacing and appearance for this component. */
+.game1-month__check {
+  position: absolute;
+  top: 50%;
+  right: 35px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #23613d;
+  color: #fff9e6;
+  font-size: 13px;
+  font-weight: 900;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-screen .game1-header-left > .wooden-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(113, 91, 55, 0.16),
+              0 3px 7px rgba(6, 25, 17, 0.12);
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-screen .game1-header-left > .wooden-button:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+/* Game month select wrap: Defines layout, spacing and appearance for this component. */
+.game1-screen .game1-month__select-wrap {
+  flex: 0 1 auto;
+  width: clamp(230px, 20vw, 270px);
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Game month select wrap: Defines layout, spacing and appearance for this component. */
+.game1-screen .game1-month .game1-month__select-wrap select {
+  width: 100%;
+  min-width: 0;
+  font-size: clamp(15px, 1.3vw, 18px);
+}
+
+/* Responsive or interaction rules for header, back button, and month selector. */
+@media (width > 900px) {
+  /* Game header: Responsive sizing, positioning or interaction state. */
+  .game1-header {
+    padding-block: 9px;
+  }
+
+  /* Game month: Responsive sizing, positioning or interaction state. */
+  .game1-month select {
+    min-height: 48px;
+  }
+
+}
+
+/* Responsive or interaction rules for header, back button, and month selector. */
+@media (max-width: 900px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-header-left > .wooden-button {
+    height: 44px;
+  }
+
+  /* Game header: Responsive sizing, positioning or interaction state. */
+  .game1-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  /* Game month: Responsive sizing, positioning or interaction state. */
+  .game1-month {
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  /* Game month: Responsive sizing, positioning or interaction state. */
+  .game1-month select {
+    flex: 1;
+    width: auto;
+  }
+
+  /* Game title: Responsive sizing, positioning or interaction state. */
+  .game1-title {
+    justify-self: end;
+  }
+
+  /* Game month select wrap: Responsive sizing, positioning or interaction state. */
+  .game1-month__select-wrap {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+}
+
+/* Responsive or interaction rules for header, back button, and month selector. */
+@media (hover: hover) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-header-left > .wooden-button:hover:not(:disabled) {
+    background: #fffdf4;
+    border-color: #d9c493;
+    color: #17452e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(113, 91, 55, 0.18),
+                0 10px 18px rgba(6, 25, 17, 0.18);
+  }
+
+}
+
+/* Responsive or interaction rules for header, back button, and month selector. */
+@media (prefers-reduced-motion: reduce) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-header-left > .wooden-button {
+    transition: none;
+  }
+
+}
+
+/* Responsive or interaction rules for header, back button, and month selector. */
+@media (max-width: 600px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-header-left > .wooden-button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+
+  /* Game month: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-month {
+    gap: 8px;
+  }
+
+  /* Game month select wrap: Responsive sizing, positioning or interaction state. */
+  .game1-screen .game1-month__select-wrap {
+    flex: 1 1 auto;
+    width: min(270px, 100%);
+  }
+
+}
+
+
+/* ===========================================================================
+   03  QUESTION PANEL, SENTENCES, AND PICTURE
+   The complete sentence stays visible after a correct response; its highlighted word is green.
+   =========================================================================== */
+
+/* Highlight only the solved word in the completed Mi’kmaw sentence. */
+.game1-screen .question-text .game1-correct-word {
+  color: #16834b;
+  font-weight: 900;
+}
+
+/* Question toolbar: Defines layout, spacing and appearance for this component. */
+.game1-screen .question-box .question-toolbar {
+  justify-content: flex-end;
+}
+
+/* Question box: Defines layout, spacing and appearance for this component. */
+.question-box {
   border: 3px solid #6d4f32;
   border-radius: 16px;
   background: #fff3d9;
   box-shadow: inset 0 0 0 4px #fff9ea, 0 6px 0 #182f22;
-}
-
-.question-box {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -153,6 +424,7 @@
   padding: clamp(18px, 2.4vw, 32px);
 }
 
+/* Question toolbar: Defines layout, spacing and appearance for this component. */
 .question-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -161,6 +433,7 @@
   gap: 8px 12px;
 }
 
+/* Question progress: Defines layout, spacing and appearance for this component. */
 .question-progress {
   margin: 0;
   color: #46614d;
@@ -168,22 +441,7 @@
   font-weight: 700;
 }
 
-.question-box .question-dictionary {
-  min-height: 44px;
-  padding: 7px 13px;
-  border: 2px solid #97aa90;
-  border-radius: 10px;
-  background: #eef0dc;
-  color: #234d36;
-  box-shadow: none;
-  font-family: inherit;
-  font-size: 15px;
-}
-
-.question-box .question-dictionary:hover {
-  background: #dfe9cf;
-}
-
+/* Question prompt: Defines layout, spacing and appearance for this component. */
 .question-prompt {
   display: flex;
   align-items: center;
@@ -191,6 +449,7 @@
   min-width: 0;
 }
 
+/* The prompt thumbnail sits beside the question without resizing surrounding controls. */
 .question-picture {
   flex: 0 0 auto;
   width: clamp(52px, 5.2vw, 78px);
@@ -201,6 +460,7 @@
   background: #b7d8ae;
 }
 
+/* The prompt thumbnail sits beside the question without resizing surrounding controls. */
 .question-picture img {
   display: block;
   width: 100%;
@@ -208,6 +468,7 @@
   object-fit: contain;
 }
 
+/* Allow long Mi’kmaw sentences to wrap safely on small displays. */
 .question-text {
   min-width: 0;
   margin: 0;
@@ -217,6 +478,7 @@
   overflow-wrap: anywhere;
 }
 
+/* Question instruction: Defines layout, spacing and appearance for this component. */
 .question-instruction {
   margin: 0 0 10px;
   color: #385342;
@@ -224,127 +486,87 @@
   font-weight: 700;
 }
 
-.game1-answers {
-  display: grid;
-  gap: 12px;
-  padding-bottom: 6px;
-}
-
-.game1-answer-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(76px, 10vw, 128px);
-  gap: clamp(8px, 1vw, 14px);
-}
-
-.game1-answers .answer-button {
-  min-height: clamp(62px, 8dvh, 80px);
-  padding: 10px clamp(14px, 2.1vw, 26px);
-  border: 3px solid;
-  border-radius: 12px;
-  box-shadow: inset 0 3px #fff9ea, inset 0 -3px #e4bd86, 0 6px 0 #855029;
-  font-family: inherit;
-  font-size: clamp(24px, 3vw, 35px);
-  text-align: left;
-}
-
-.game1-answers .answer-button,
-.question-box .feedback-message--incorrect {
-  border-color: #a7703d;
-  background: linear-gradient(180deg, #fff3d3, #f6ddb1);
-  color: #233c2c;
-}
-
-.game1-answers .answer-button:hover:not(:disabled) {
-  border-color: #80552e;
-  background: linear-gradient(180deg, #fff9e4, #fbe5bc);
-}
-
-.game1-answers .answer-button.is-selected,
-.game1-answers .answer-button.is-selected:hover:not(:disabled) {
-  border-color: #3d6b4d;
-  background: linear-gradient(180deg, #e6f2d7, #c5dfad);
-  box-shadow: inset 0 3px #f4fae9, inset 0 -3px #abc995, 0 6px 0 #315c40;
-}
-
-.game1-answer-audio {
-  display: grid;
-  place-items: center;
-  padding: 3px 4px;
-  border: 3px solid #527858;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #eff6e1, #ccdfb8);
-  box-shadow: inset 0 3px #f7fbed, inset 0 -3px #b5cca4, 0 6px 0 #416448;
-  cursor: pointer;
-}
-
-.game1-answer-audio:hover {
-  background: linear-gradient(180deg, #f6faee, #dfebcf);
-}
-
-.game1-answer-audio img {
-  display: block;
-  width: clamp(42px, 4vw, 52px);
-  max-width: 100%;
-  height: auto;
-}
-
-.game1-answers .answer-button:active:not(:disabled),
-.game1-answer-audio:active {
-  transform: translateY(3px);
-}
-
+/* Question box: Defines layout, spacing and appearance for this component. */
 .question-box button:focus-visible {
   outline: 3px solid #234d36;
   outline-offset: 2px;
 }
 
-.question-result {
-  display: grid;
-  gap: 10px;
+/* Responsive or interaction rules for question panel, sentences, and picture. */
+@media (min-width: 901px) {
+  /* Question box: Responsive sizing, positioning or interaction state. */
+  .game1-screen .question-box {
+    position: relative;
+  }
+
+  /* Question toolbar: Responsive sizing, positioning or interaction state. */
+  .game1-screen .question-box .question-toolbar {
+    position: absolute;
+    top: clamp(35px, 7dvh, 54px);
+    right: clamp(18px, 2.4vw, 32px);
+    width: auto;
+  }
+
 }
 
-.question-feedback {
-  min-height: 42px;
+/* Responsive or interaction rules for question panel, sentences, and picture. */
+@media (max-width: 900px) {
+  /* Question toolbar: Responsive sizing, positioning or interaction state. */
+  .game1-screen .question-box .question-toolbar {
+    margin-top: 12px;
+  }
+
 }
 
-.question-box .feedback-message {
-  margin: 0;
-  font-family: inherit;
-  font-size: 16px;
-}
-
-.question-next-slot {
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  min-height: 46px;
-}
-
-.question-box .question-next {
-  min-height: 46px;
-  padding: 8px 20px;
-  font-family: inherit;
-  font-size: clamp(15px, 1.35vw, 19px);
-  border-color: #244b38;
-  background: #346549;
-  color: #fff9e6;
-  box-shadow: 0 4px 0 #193d2b;
-}
-
-.question-box .question-next:hover {
-  background: #427657;
-}
-
+/* Responsive or interaction rules for question panel, sentences, and picture. */
 @media (prefers-reduced-motion: no-preference) {
-  .question-feedback .feedback-message {
-    animation: question-result-enter 200ms ease-out;
+  /* Question box: Responsive sizing, positioning or interaction state. */
+  .question-box {
+    animation: game1-question-arrive 420ms cubic-bezier(.2, .75, .25, 1) 45ms both;
   }
 
-  .question-next-slot .question-next {
-    animation: question-result-enter 220ms ease-out 60ms backwards;
+  /* Question box: Responsive sizing, positioning or interaction state. */
+  .game1-layout--opening .question-box {
+    animation-name: game1-opening-arrive;
+    animation-duration: 580ms;
+    animation-delay: 75ms;
   }
 
-  @keyframes question-result-enter {
+}
+
+/* Responsive or interaction rules for question panel, sentences, and picture. */
+@media (width > 900px) {
+  /* Question box: Responsive sizing, positioning or interaction state. */
+  .question-box {
+    gap: clamp(10px, 1.8dvh, 16px);
+    padding-block: clamp(14px, 2.3dvh, 24px);
+  }
+
+  /* The prompt thumbnail sits beside the question without resizing surrounding controls. */
+  .question-picture {
+    width: clamp(48px, 9dvh, 72px);
+  }
+
+  /* Question instruction: Responsive sizing, positioning or interaction state. */
+  .question-instruction {
+    margin-bottom: 8px;
+  }
+
+}
+
+/* Animations for question panel, sentences, and picture (respects media-query playback rules). */
+/* game1-thumbnail-correct-bounce: retains the established choreography and timings. */
+@keyframes game1-thumbnail-correct-bounce {
+    0%   { transform: translateY(0) scale(1) rotate(0deg); }
+    22%  { transform: translateY(-7px) scale(1.055) rotate(-3deg); }
+    39%  { transform: translateY(0) scale(1) rotate(1.5deg); }
+    57%  { transform: translateY(-4px) scale(1.035) rotate(2deg); }
+    74%  { transform: translateY(0) scale(1) rotate(-1deg); }
+    100% { transform: translateY(0) scale(1) rotate(0deg); }
+  }
+
+/* question-result-enter: retains the established choreography and timings. */
+@keyframes question-result-enter {
     from {
       opacity: 0;
       transform: translateY(5px);
@@ -354,94 +576,9 @@
       transform: translateY(0);
     }
   }
-}
 
-.game1-empty {
-  align-self: center;
-  justify-self: center;
-  grid-column: 1 / -1;
-  width: min(100%, 530px);
-  padding: clamp(24px, 4vw, 48px);
-  text-align: center;
-}
-
-.game1-complete {
-  min-height: clamp(320px, 52dvh, 440px);
-  align-content: center;
-}
-
-.game1-complete h1 {
-  margin: 0;
-  font-family: Georgia, serif;
-  font-size: clamp(28px, 4vw, 48px);
-  line-height: 1.1;
-}
-
-.game1-complete p {
-  font-weight: 700;
-}
-
-.game1-complete .game1-complete__praise {
-  margin-top: 8px;
-  font-size: clamp(20px, 2.4vw, 30px);
-}
-
-.game1-complete__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  width: min(100%, 432px);
-}
-
-.game1-complete__actions .wooden-button {
-  min-height: 52px;
-  padding-inline: 10px;
-}
-
-/* Gentle entrances only when a new question is mounted.
-   The React question keys ensure these never retrigger while answering. */
-@media (prefers-reduced-motion: no-preference) {
-  .game1-image[data-image-loaded] {
-    animation: game1-picture-arrive 480ms ease-out;
-  }
-
-  .question-box {
-    animation: game1-question-arrive 420ms cubic-bezier(.2, .75, .25, 1) 45ms both;
-  }
-
-  .game1-answer-row {
-    animation: game1-choice-arrive 300ms ease-out both;
-  }
-
-  .game1-answer-row:nth-child(1) { animation-delay: 120ms; }
-  .game1-answer-row:nth-child(2) { animation-delay: 165ms; }
-  .game1-answer-row:nth-child(3) { animation-delay: 210ms; }
-
-  .game1-layout--opening .question-box {
-    animation-name: game1-opening-arrive;
-    animation-duration: 580ms;
-  }
-
-  .game1-layout--opening .question-box {
-    animation-delay: 75ms;
-  }
-
-  .game1-layout--opening .game1-answer-row {
-    --game1-opening-offset: 9px;
-    --game1-opening-scale: 1;
-    animation-name: game1-opening-arrive;
-    animation-duration: 420ms;
-  }
-
-  .game1-answer-audio {
-    transition: background 180ms ease, transform 180ms ease;
-  }
-
-  .game1-answer-audio:hover:not(:active) {
-    transform: translateY(-1px);
-  }
-
-  @keyframes game1-picture-arrive {
+/* game1-picture-arrive: retains the established choreography and timings. */
+@keyframes game1-picture-arrive {
     from {
       opacity: .65;
       transform: translateY(10px) scale(.95);
@@ -458,17 +595,20 @@
     }
   }
 
-  @keyframes game1-question-arrive {
+/* game1-question-arrive: retains the established choreography and timings. */
+@keyframes game1-question-arrive {
     from { opacity: .72; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes game1-choice-arrive {
+/* game1-choice-arrive: retains the established choreography and timings. */
+@keyframes game1-choice-arrive {
     from { opacity: .65; transform: translateY(4px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  @keyframes game1-opening-arrive {
+/* game1-opening-arrive: retains the established choreography and timings. */
+@keyframes game1-opening-arrive {
     from {
       opacity: .3;
       transform: translateY(var(--game1-opening-offset, 16px))
@@ -480,95 +620,505 @@
       transform: translateY(0) scale(1);
     }
   }
+
+
+/* ===========================================================================
+   04  PROGRESS STARS
+   Animated four-colour stars are separate from completion-screen stars.
+   =========================================================================== */
+
+/* Position score stars in the question toolbar instead of the header. */
+.game1-screen .question-box .question-toolbar--stars {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: auto;
+  min-height: 0;
+  padding: 0;
 }
 
+/* Position score stars in the question toolbar instead of the header. */
+.game1-screen .question-box .question-toolbar--stars .game1-stars {
+  flex: 0 0 auto;
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Position score stars in the question toolbar instead of the header. */
+.game1-screen .question-box .question-toolbar--stars .game1-star {
+  width: 48px;
+  height: 48px;
+}
+
+/* Game stars: Defines layout, spacing and appearance for this component. */
+.game1-stars {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 12px);
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 5px clamp(14px, 2vw, 28px);
+  background: rgba(10, 38, 29, 0.65);
+  border: 2px solid #d7b37b;
+  border-radius: 12px;
+  box-shadow: inset 0 1px rgba(255, 242, 206, 0.25);
+}
+
+/* Game star: Defines layout, spacing and appearance for this component. */
+.game1-star {
+  display: block;
+  min-width: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+}
+
+/* Game star  empty: Defines layout, spacing and appearance for this component. */
+.game1-star--empty {
+  opacity: 0.85;
+}
+
+/* Game star  filled: Defines layout, spacing and appearance for this component. */
+.game1-star--filled {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.75)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* Responsive or interaction rules for progress stars. */
+@media (min-width: 901px) {
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars {
+    position: absolute;
+    top: clamp(18px, 4.8dvh, 36px);
+    right: clamp(18px, 2.4vw, 32px);
+  }
+
+}
+
+/* Responsive or interaction rules for progress stars. */
+@media (max-width: 900px) {
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars {
+    position: static;
+    align-self: flex-end;
+    margin: 0 0 3px;
+  }
+
+}
+
+/* Responsive or interaction rules for progress stars. */
+@media (max-width: 600px) {
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars .game1-star {
+    width: 41px;
+    height: 41px;
+  }
+
+}
+
+/* Responsive or interaction rules for progress stars. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: game1-star-polygon-appear 320ms cubic-bezier(0.18, 1.35, 0.42, 1) both;
+  }
+
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(1) {
+    animation-delay: 0ms;
+  }
+
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(2) {
+    animation-delay: 145ms;
+  }
+
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(3) {
+    animation-delay: 290ms;
+  }
+
+  /* Position score stars in the question toolbar instead of the header. */
+  .game1-screen .question-box .question-toolbar--stars .game1-star--filled > g > polygon:nth-child(4) {
+    animation-delay: 435ms;
+  }
+
+}
+
+/* Animations for progress stars (respects media-query playback rules). */
+/* game1-star-polygon-appear: retains the established choreography and timings. */
+@keyframes game1-star-polygon-appear {
+    0% {
+      opacity: 0;
+      transform: scale(0.18);
+    }
+    66% {
+      opacity: 1;
+      transform: scale(1.14);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+
+/* ===========================================================================
+   05  ANSWER CHOICES, FEEDBACK, AND CONTINUE
+   Answer audio buttons, feedback and Next/Continue are laid out here.
+   =========================================================================== */
+
+/* Game answers: Defines layout, spacing and appearance for this component. */
+.game1-answers {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+/* Game answer row: Defines layout, spacing and appearance for this component. */
+.game1-answer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(76px, 10vw, 128px);
+  gap: clamp(8px, 1vw, 14px);
+}
+
+/* Answer button: Defines layout, spacing and appearance for this component. */
+.game1-answers .answer-button {
+  min-height: clamp(62px, 8dvh, 80px);
+  padding: 10px clamp(14px, 2.1vw, 26px);
+  border: 3px solid;
+  border-radius: 12px;
+  box-shadow: inset 0 3px #fff9ea, inset 0 -3px #e4bd86, 0 6px 0 #855029;
+  font-family: inherit;
+  font-size: clamp(24px, 3vw, 35px);
+  text-align: left;
+  border-color: #a7703d;
+  background: linear-gradient(180deg, #fff3d3, #f6ddb1);
+  color: #233c2c;
+}
+
+/* Feedback message  incorrect: Defines layout, spacing and appearance for this component. */
+.question-box .feedback-message--incorrect {
+  border-color: #a7703d;
+  background: linear-gradient(180deg, #fff3d3, #f6ddb1);
+  color: #233c2c;
+}
+
+/* Answer button: Defines layout, spacing and appearance for this component. */
+.game1-answers .answer-button:hover:not(:disabled) {
+  border-color: #80552e;
+  background: linear-gradient(180deg, #fff9e4, #fbe5bc);
+}
+
+/* Is selected: Defines layout, spacing and appearance for this component. */
+.game1-answers .answer-button.is-selected {
+  border-color: #3d6b4d;
+  background: linear-gradient(180deg, #e6f2d7, #c5dfad);
+  box-shadow: inset 0 3px #f4fae9, inset 0 -3px #abc995, 0 6px 0 #315c40;
+}
+
+/* Is selected: Defines layout, spacing and appearance for this component. */
+.game1-answers .answer-button.is-selected:hover:not(:disabled) {
+  border-color: #3d6b4d;
+  background: linear-gradient(180deg, #e6f2d7, #c5dfad);
+  box-shadow: inset 0 3px #f4fae9, inset 0 -3px #abc995, 0 6px 0 #315c40;
+}
+
+/* Give each audio icon its own hit target beside the word choice. */
+.game1-answer-audio {
+  display: grid;
+  place-items: center;
+  padding: 3px 4px;
+  border: 3px solid #527858;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #eff6e1, #ccdfb8);
+  box-shadow: inset 0 3px #f7fbed, inset 0 -3px #b5cca4, 0 6px 0 #416448;
+  cursor: pointer;
+}
+
+/* Give each audio icon its own hit target beside the word choice. */
+.game1-answer-audio:hover {
+  background: linear-gradient(180deg, #f6faee, #dfebcf);
+}
+
+/* Give each audio icon its own hit target beside the word choice. */
+.game1-answer-audio img {
+  display: block;
+  width: clamp(42px, 4vw, 52px);
+  max-width: 100%;
+  height: auto;
+}
+
+/* Answer button: Defines layout, spacing and appearance for this component. */
+.game1-answers .answer-button:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+/* Give each audio icon its own hit target beside the word choice. */
+.game1-answer-audio:active {
+  transform: translateY(3px);
+}
+
+/* Question result: Defines layout, spacing and appearance for this component. */
+.question-result {
+  display: grid;
+  gap: 10px;
+}
+
+/* Question feedback: Defines layout, spacing and appearance for this component. */
+.question-feedback {
+  min-height: 42px;
+}
+
+/* Feedback message: Defines layout, spacing and appearance for this component. */
+.question-box .feedback-message {
+  margin: 0;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* Question next slot: Defines layout, spacing and appearance for this component. */
+.question-next-slot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 46px;
+}
+
+/* Question next: Defines layout, spacing and appearance for this component. */
+.question-box .question-next {
+  min-height: 46px;
+  padding: 8px 20px;
+  font-family: inherit;
+  font-size: clamp(15px, 1.35vw, 19px);
+  border-color: #244b38;
+  background: #346549;
+  color: #fff9e6;
+  box-shadow: 0 4px 0 #193d2b;
+}
+
+/* Question next: Defines layout, spacing and appearance for this component. */
+.question-box .question-next:hover {
+  background: #427657;
+}
+
+/* Responsive or interaction rules for answer choices, feedback, and continue. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The prompt thumbnail sits beside the question without resizing surrounding controls. */
+  .game1-screen .question-box:has(.question-next) .question-picture img {
+    transform-origin: 50% 83%;
+    animation: game1-thumbnail-correct-bounce 850ms cubic-bezier(.3, .66, .24, 1) both;
+  }
+
+  /* Feedback message: Responsive sizing, positioning or interaction state. */
+  .question-feedback .feedback-message {
+    animation: question-result-enter 200ms ease-out;
+  }
+
+  /* Question next: Responsive sizing, positioning or interaction state. */
+  .question-next-slot .question-next {
+    animation: question-result-enter 220ms ease-out 60ms backwards;
+  }
+
+  /* Game answer row: Responsive sizing, positioning or interaction state. */
+  .game1-answer-row {
+    animation: game1-choice-arrive 300ms ease-out both;
+  }
+
+  /* Game answer row: Responsive sizing, positioning or interaction state. */
+  .game1-answer-row:nth-child(1) {
+    animation-delay: 120ms;
+  }
+
+  /* Game answer row: Responsive sizing, positioning or interaction state. */
+  .game1-answer-row:nth-child(2) {
+    animation-delay: 165ms;
+  }
+
+  /* Game answer row: Responsive sizing, positioning or interaction state. */
+  .game1-answer-row:nth-child(3) {
+    animation-delay: 210ms;
+  }
+
+  /* Game answer row: Responsive sizing, positioning or interaction state. */
+  .game1-layout--opening .game1-answer-row {
+    --game1-opening-offset: 9px;
+    --game1-opening-scale: 1;
+    animation-name: game1-opening-arrive;
+    animation-duration: 420ms;
+  }
+
+  /* Give each audio icon its own hit target beside the word choice. */
+  .game1-answer-audio {
+    transition: background 180ms ease, transform 180ms ease;
+  }
+
+  /* Give each audio icon its own hit target beside the word choice. */
+  .game1-answer-audio:hover:not(:active) {
+    transform: translateY(-1px);
+  }
+
+}
+
+/* Responsive or interaction rules for answer choices, feedback, and continue. */
 @media (width > 900px) {
-  .game1-shell {
-    gap: clamp(12px, 2.3dvh, 24px);
-    padding-block: clamp(12px, 2.5dvh, 28px);
-  }
-
-  .game1-header {
-    padding-block: 9px;
-  }
-
-  .game1-month select {
-    min-height: 48px;
-  }
-
-  .game1-image {
-    justify-self: center;
-    width: min(100%, 75dvh);
-  }
-
-  .question-box {
-    gap: clamp(10px, 1.8dvh, 16px);
-    padding-block: clamp(14px, 2.3dvh, 24px);
-  }
-
-  .question-picture {
-    width: clamp(48px, 9dvh, 72px);
-  }
-
-  .question-instruction {
-    margin-bottom: 8px;
-  }
-
+  /* Game answers: Responsive sizing, positioning or interaction state. */
   .game1-answers {
     gap: 10px;
   }
 
+  /* Answer button: Responsive sizing, positioning or interaction state. */
   .game1-answers .answer-button {
     min-height: clamp(54px, 8dvh, 68px);
     padding-block: 6px;
   }
 
+  /* Question result: Responsive sizing, positioning or interaction state. */
   .question-result {
     grid-template-columns: minmax(0, 1fr) 168px;
     align-items: center;
     min-height: 46px;
   }
 
+  /* Question next: Responsive sizing, positioning or interaction state. */
   .question-box .question-next {
     padding-inline: 14px;
   }
+
 }
 
-@media (max-width: 900px) {
-  .game1-layout {
-    grid-template-columns: minmax(0, 1fr);
-    width: min(100%, 640px);
-    margin-inline: auto;
+/* Animations for answer choices, feedback, and continue (respects media-query playback rules). */
+/* game1-complete-button-enter: retains the established choreography and timings. */
+@keyframes game1-complete-button-enter {
+    0%   { opacity: 0; transform: translateY(15px) scale(.93); }
+    35%  { opacity: 1; }
+    58%  { opacity: 1; transform: translateY(-12px) scale(1.045); }
+    78%  { transform: translateY(2px) scale(.99); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  .game1-image {
-    height: clamp(240px, 48dvh, 510px);
-  }
-  .game1-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 12px;
-  }
 
-  .game1-month {
-    grid-column: 1 / -1;
-    justify-content: start;
-  }
+/* ===========================================================================
+   06  DICTIONARY OVERLAY AND FLIP CARDS
+   The book button is in the header; this section handles the pop-up and cards.
+   =========================================================================== */
 
-  .game1-month select {
-    flex: 1;
-    width: auto;
-  }
-
-  .game1-title {
-    justify-self: end;
-  }
+/* Question dictionary: Defines layout, spacing and appearance for this component. */
+.game1-screen .question-box .question-dictionary {
+  display: inline-grid;
+  place-items: center;
+  width: 55px;
+  height: 54px;
+  min-height: 54px;
+  padding: 8px;
+  border: 2px solid #97aa90;
+  border-radius: 11px;
+  background: #eef0dc;
+  color: #234d36;
+  box-shadow: none;
+  cursor: pointer;
 }
 
-/* ========================================
-   DICTIONARY POPUP
-   ======================================== */
+/* Question dictionary: Defines layout, spacing and appearance for this component. */
+.game1-screen .question-box .question-dictionary:hover {
+  background: #dfe9cf;
+}
 
+/* Question dictionary icon: Defines layout, spacing and appearance for this component. */
+.game1-screen .question-box .question-dictionary__icon {
+  display: block;
+  width: 29px;
+  height: 29px;
+}
+
+/* Dictionary actions: Defines layout, spacing and appearance for this component. */
+.game1-screen .dict-panel .dict-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 16px;
+}
+
+/* Dictionary close: Defines layout, spacing and appearance for this component. */
+.game1-screen .dict-panel .dict-actions .dict-close {
+  position: static;
+  top: auto;
+  right: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 43px;
+  padding: 7px 20px;
+  margin: 0;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* Present the dictionary as a book icon in the game header. */
+.game1-screen .game1-header-left > .game1-header-dictionary {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 88px;
+  padding: 9px;
+  border: 2px solid #a8bb9c;
+  border-radius: 11px;
+  background: #fff3d9;
+  color: #17422f;
+  box-shadow: 0 3px 0 #142f22;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+  box-sizing: border-box;
+  height: 54px;
+  min-height: 54px;
+}
+
+/* Present the dictionary as a book icon in the game header. */
+.game1-screen .game1-header-left > .game1-header-dictionary:hover {
+  background: #e1f1d5;
+  transform: translateY(-2px);
+}
+
+/* Present the dictionary as a book icon in the game header. */
+.game1-screen .game1-header-left > .game1-header-dictionary svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Present the dictionary as a book icon in the game header. */
+.game1-screen .game1-header-left > .game1-header-dictionary:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+/* Question dictionary: Defines layout, spacing and appearance for this component. */
+.question-box .question-dictionary {
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 2px solid #97aa90;
+  border-radius: 10px;
+  background: #eef0dc;
+  color: #234d36;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+/* Question dictionary: Defines layout, spacing and appearance for this component. */
+.question-box .question-dictionary:hover {
+  background: #dfe9cf;
+}
+
+/* Dictionary overlay: Defines layout, spacing and appearance for this component. */
 .dict-overlay {
   position: fixed;
   inset: 0;
@@ -579,6 +1129,7 @@
   background: rgba(20, 26, 40, 0.65);
 }
 
+/* Dictionary panel: Defines layout, spacing and appearance for this component. */
 .dict-panel {
   position: relative;
   width: min(560px, 94vw);
@@ -588,12 +1139,12 @@
   border: 8px solid #31384b;
   border-radius: 8px;
   background: #f4f0df;
-  box-shadow:
-    inset 0 0 0 5px #8a5a2b,
+  box-shadow: inset 0 0 0 5px #8a5a2b,
     0 6px 0 #1e2634;
   font-family: monospace;
 }
 
+/* Dictionary title: Defines layout, spacing and appearance for this component. */
 .dict-title {
   margin: 0;
   text-align: center;
@@ -602,6 +1153,7 @@
   text-shadow: 2px 2px 0 #d9cfa8;
 }
 
+/* Dictionary hint: Defines layout, spacing and appearance for this component. */
 .dict-hint {
   margin: 4px 0 16px;
   text-align: center;
@@ -609,6 +1161,7 @@
   font-size: 14px;
 }
 
+/* Dictionary close: Defines layout, spacing and appearance for this component. */
 .dict-close {
   position: absolute;
   top: 12px;
@@ -626,24 +1179,26 @@
   transition: transform 0.1s ease, background 0.1s ease;
 }
 
+/* Dictionary close: Defines layout, spacing and appearance for this component. */
 .dict-close:hover {
   background: #5fb05f;
   transform: translateY(-2px);
 }
 
+/* Dictionary close: Defines layout, spacing and appearance for this component. */
 .dict-close:active {
   transform: translateY(1px);
   box-shadow: 0 1px 0 #2f6b32;
 }
 
+/* Dictionary grid: Defines layout, spacing and appearance for this component. */
 .dict-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-/* ---------- flip card with hover ---------- */
-
+/* Dictionary card: Defines layout, spacing and appearance for this component. */
 .dict-card {
   aspect-ratio: 1;
   perspective: 800px;
@@ -651,14 +1206,17 @@
   transition: transform 0.15s ease;
 }
 
+/* Dictionary card: Defines layout, spacing and appearance for this component. */
 .dict-card:hover {
   transform: translateY(-4px) scale(1.03);
 }
 
+/* Dictionary card: Defines layout, spacing and appearance for this component. */
 .dict-card:active {
   transform: translateY(0) scale(0.98);
 }
 
+/* Dictionary inner: Defines layout, spacing and appearance for this component. */
 .dict-inner {
   position: relative;
   width: 100%;
@@ -667,10 +1225,12 @@
   transition: transform 0.5s ease;
 }
 
+/* Dictionary inner: Defines layout, spacing and appearance for this component. */
 .dict-card.is-flipped .dict-inner {
   transform: rotateY(180deg);
 }
 
+/* Dictionary face: Defines layout, spacing and appearance for this component. */
 .dict-face {
   position: absolute;
   inset: 0;
@@ -685,16 +1245,19 @@
   box-shadow: 0 4px 0 #1e2634;
 }
 
+/* Dictionary front: Defines layout, spacing and appearance for this component. */
 .dict-front {
   background: white;
 }
 
+/* Dictionary front: Defines layout, spacing and appearance for this component. */
 .dict-front img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* Dictionary back: Defines layout, spacing and appearance for this component. */
 .dict-back {
   transform: rotateY(180deg);
   gap: 6px;
@@ -705,43 +1268,172 @@
   text-shadow: 2px 2px 0 #5b3012;
 }
 
+/* Dictionary back: Defines layout, spacing and appearance for this component. */
 .dict-back strong {
   font-size: clamp(20px, 3vw, 30px);
 }
 
+/* Dictionary back: Defines layout, spacing and appearance for this component. */
 .dict-back span {
   font-size: 15px;
   opacity: 0.9;
 }
 
-/* ========================================
-   SUBTLE GAME COMPLETE CELEBRATION
-   ======================================== */
+/* Dictionary word: Defines layout, spacing and appearance for this component. */
+.dict-front.dict-word {
+  gap: 6px;
+  padding: 8px;
+  background: #a85a22;
+  color: white;
+  text-align: center;
+  text-shadow: 2px 2px 0 #5b3012;
+}
 
+/* Dictionary word: Defines layout, spacing and appearance for this component. */
+.dict-front.dict-word strong {
+  font-size: clamp(20px, 3vw, 30px);
+}
+
+/* Dictionary word: Defines layout, spacing and appearance for this component. */
+.dict-front.dict-word span {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+/* Dictionary picture: Defines layout, spacing and appearance for this component. */
+.dict-back.dict-picture {
+  padding: 0;
+  background: white;
+}
+
+/* Dictionary picture: Defines layout, spacing and appearance for this component. */
+.dict-back.dict-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Overlay the sentence on the picture side of each dictionary card. */
+.dict-sentence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 8px;
+  background: rgba(49, 56, 75, 0.9);
+  color: white;
+  font-size: clamp(12px, 1.6vw, 15px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Responsive or interaction rules for dictionary overlay and flip cards. */
+@media (max-width: 900px) {
+  /* Present the dictionary as a book icon in the game header. */
+  .game1-screen .game1-header-left > .game1-header-dictionary {
+    width: 72px;
+    padding: 7px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+}
+
+
+/* ===========================================================================
+   07  MONTH-COMPLETE SCREEN AND CELEBRATIONS
+   All celebration effects are colocated here rather than appended to the landing stylesheet.
+   =========================================================================== */
+
+/* Game empty: Defines layout, spacing and appearance for this component. */
+.game1-empty {
+  border: 3px solid #6d4f32;
+  border-radius: 16px;
+  background: #fff3d9;
+  box-shadow: inset 0 0 0 4px #fff9ea, 0 6px 0 #182f22;
+  align-self: center;
+  justify-self: center;
+  grid-column: 1 / -1;
+  width: min(100%, 530px);
+  padding: clamp(24px, 4vw, 48px);
+  text-align: center;
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete {
+  min-height: clamp(320px, 52dvh, 440px);
+  align-content: center;
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete p {
+  font-weight: 700;
+}
+
+/* Game complete praise: Defines layout, spacing and appearance for this component. */
+.game1-complete .game1-complete__praise {
+  margin-top: 8px;
+  font-size: clamp(20px, 2.4vw, 30px);
+  text-align: center;
+}
+
+/* Game complete actions: Defines layout, spacing and appearance for this component. */
+.game1-complete__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 432px);
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-complete__actions .wooden-button {
+  min-height: 52px;
+  padding-inline: 10px;
+}
+
+/* Game complete screen: Defines layout, spacing and appearance for this component. */
 .game1-complete-screen {
   position: relative;
   isolation: isolate;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 760px);
+  margin-inline: auto;
+  gap: clamp(8px, 2dvh, 18px);
+  justify-items: center;
+  align-content: center;
 }
 
-.game1-complete-screen > .game1-complete-character,
-.game1-complete-screen > .game1-complete {
+/* Keep the completion character centred and animated independently of the stars. */
+.game1-complete-screen > .game1-complete-character {
   position: relative;
   z-index: 1;
-}
-
-.game1-complete-screen > .game1-complete-character {
-  width: min(100%, 390px);
-  max-height: 52dvh;
   object-fit: contain;
+  width: min(100%, 360px);
+  max-height: min(47dvh, 420px);
+  align-self: center;
+  justify-self: center;
+  order: 1;
 }
 
+/* Game complete praise: Defines layout, spacing and appearance for this component. */
 .game1-complete-screen .game1-complete__praise {
   color: #23613d;
   font-family: Georgia, serif;
   font-weight: 800;
+  display: none;
 }
 
-/* Brown replay button and green next-month button, like the How to Play UI. */
+/* Wooden button: Defines layout, spacing and appearance for this component. */
 .game1-complete-screen .game1-complete__actions .wooden-button:first-child {
   color: #fff9e6;
   background: #915531;
@@ -749,10 +1441,12 @@
   box-shadow: 0 4px 0 #49280f;
 }
 
+/* Wooden button: Defines layout, spacing and appearance for this component. */
 .game1-complete-screen .game1-complete__actions .wooden-button:first-child:hover {
   background: #a86840;
 }
 
+/* Landing play: Defines layout, spacing and appearance for this component. */
 .game1-complete-screen .game1-complete__actions .wooden-button.game1-landing__play {
   width: auto;
   min-width: 0;
@@ -763,10 +1457,12 @@
   box-shadow: 0 4px 0 #193d2b;
 }
 
+/* Landing play: Defines layout, spacing and appearance for this component. */
 .game1-complete-screen .game1-complete__actions .wooden-button.game1-landing__play:hover {
   background: #427657;
 }
 
+/* Game complete confetti: Defines layout, spacing and appearance for this component. */
 .game1-complete-confetti {
   position: fixed;
   inset: 0;
@@ -775,6 +1471,7 @@
   pointer-events: none;
 }
 
+/* Game complete confetti piece: Defines layout, spacing and appearance for this component. */
 .game1-complete-confetti-piece {
   position: absolute;
   top: -20px;
@@ -786,62 +1483,7 @@
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .game1-complete-confetti-piece {
-    animation: game1-confetti-drop var(--piece-duration) ease-in var(--piece-delay) 1 both;
-  }
-
-  .game1-complete-character {
-    animation:
-      game1-celebration-pop 850ms cubic-bezier(.2, .75, .25, 1) both,
-      game1-celebration-bounce 525ms ease-in-out 850ms infinite alternate;
-  }
-
-  @keyframes game1-confetti-drop {
-    0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
-    12% { opacity: .68; }
-    72% { opacity: .58; }
-    100% { transform: translate3d(14px, 104dvh, 0) rotate(390deg); opacity: 0; }
-  }
-
-  @keyframes game1-celebration-bounce {
-    from {
-      transform: translateY(0);
-    }
-
-    to {
-      transform: translateY(-14px);
-    }
-  }
-
-  @keyframes game1-celebration-pop {
-    0% { transform: translateY(14px) scale(.97); opacity: 0; }
-    60% { transform: translateY(-5px) scale(1.015); opacity: 1; }
-    100% { transform: translateY(0) scale(1); opacity: 1; }
-  }
-}
-
-@media (max-width: 740px) {
-  .game1-complete-screen > .game1-complete-character {
-    width: min(60%, 210px);
-    max-height: 24dvh;
-  }
-
-  .game1-complete__actions {
-    width: 100%;
-    gap: 9px;
-  }
-  .game1-complete__actions .wooden-button {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    font-size: clamp(14px, 3.5vw, 20px);
-  }
-}
-
-/* ==========================================
-   COMPLETION SCREEN STARS & EMOJIS
-   ========================================== */
-
+/* Game stars  complete: Defines layout, spacing and appearance for this component. */
 .game1-stars--complete {
   justify-content: center;
   flex-wrap: wrap;
@@ -852,25 +1494,396 @@
   border-color: #a7703d;
 }
 
+/* Game complete emoji: Defines layout, spacing and appearance for this component. */
 .game1-complete__emoji {
   display: inline-block;
 }
 
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-complete {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete > div:first-child {
+  width: 100%;
+  text-align: center;
+}
+
+/* Game stars  complete: Defines layout, spacing and appearance for this component. */
+.game1-complete .game1-stars--complete {
+  justify-self: center;
+  justify-content: center;
+  margin-inline: auto;
+}
+
+/* Game complete actions: Defines layout, spacing and appearance for this component. */
+.game1-complete .game1-complete__actions {
+  width: min(100%, 432px);
+  margin-inline: auto;
+  justify-self: center;
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-complete .game1-complete__actions .wooden-button {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-complete h1 {
+  display: none;
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-complete > div:first-child {
+  display: none;
+}
+
+/* Game stars  complete: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-stars--complete {
+  padding: 0;
+  gap: 16px;
+  background: transparent;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: scale(1.4);
+  transform-origin: center;
+  margin-block: 4px 10px;
+}
+
+/* Game complete actions: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-complete__actions {
+  justify-self: center;
+  width: min(100%, 530px);
+  margin-top: 6px;
+}
+
+/* Game stars  completion sequence: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-stars--completion-sequence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  width: fit-content;
+  max-width: 100%;
+  gap: 18px;
+  padding: 0;
+  margin-inline: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Each completion star uses layered sector fills and its own animation timing. */
+.game1-complete-screen .game1-completion-star {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(54px, 6vw, 72px);
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .38));
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen .game1-complete__actions > .wooden-button {
+  min-height: 71px;
+  padding: 15px 24px;
+  font-size: clamp(19px, 1.95vw, 23px);
+  line-height: 1.2;
+}
+
+/* Game complete screen: Defines layout, spacing and appearance for this component. */
+.game1-screen:has(.game1-complete-screen) {
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, .13), rgba(0, 0, 0, .13)),
+    var(--game1-background);
+}
+
+/* Game complete: Defines layout, spacing and appearance for this component. */
+.game1-complete-screen > .game1-complete {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 570px);
+  min-height: auto;
+  padding: 0;
+  gap: clamp(14px, 2.2dvh, 23px);
+  justify-self: center;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  border-radius: 0;
+  order: 2;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
+@media (max-width: 740px) {
+  /* Keep the completion character centred and animated independently of the stars. */
+  .game1-complete-screen > .game1-complete-character {
+    width: min(82%, 280px);
+    height: auto;
+    max-height: min(28dvh, 225px);
+  }
+
+  /* Game complete actions: Responsive sizing, positioning or interaction state. */
+  .game1-complete__actions {
+    width: 100%;
+    gap: 9px;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete__actions .wooden-button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: clamp(14px, 3.5vw, 20px);
+  }
+
+  /* Game complete screen: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen {
+    width: min(100%, 560px);
+    gap: clamp(6px, 1.4dvh, 14px);
+  }
+
+  /* Game complete: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen > .game1-complete {
+    width: 100%;
+    padding: 0;
+    min-height: auto;
+    gap: clamp(10px, 1.8dvh, 16px);
+  }
+
+  /* Game stars  complete: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-stars--complete {
+    gap: 12px;
+    transform: scale(1.2);
+    margin-block: 2px 6px;
+  }
+
+  /* Game complete actions: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions {
+    width: min(100%, 450px);
+  }
+
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
+@media (max-height: 650px) and (max-width: 740px) {
+  /* Keep the completion character centred and animated independently of the stars. */
+  .game1-complete-screen > .game1-complete-character {
+    max-height: 22dvh;
+  }
+
+  /* Game complete: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen > .game1-complete {
+    gap: 8px;
+  }
+
+  /* Game stars  complete: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-stars--complete {
+    transform: scale(1.08);
+  }
+
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
 @media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) {
+    /* Wooden button: Responsive sizing, positioning or interaction state. */
+    .game1-complete-screen .game1-complete__actions > .wooden-button:hover {
+      filter: brightness(1.06);
+    }
+
+  }
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
+@media (prefers-reduced-motion: reduce) {
+  /* Each completion star uses layered sector fills and its own animation timing. */
+  .game1-complete-screen .game1-completion-star {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Game completion sector: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-completion-sector {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    animation: none;
+    opacity: 1;
+  }
+
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
+@media (max-width: 600px) {
+  /* Game stars  completion sequence: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-stars--completion-sequence {
+    gap: 12px;
+  }
+
+  /* Each completion star uses layered sector fills and its own animation timing. */
+  .game1-complete-screen .game1-completion-star {
+    width: clamp(48px, 13vw, 62px);
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    min-height: 64px;
+    padding: 12px 15px;
+    font-size: clamp(17px, 4vw, 21px);
+  }
+
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
+@media (max-height: 600px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    min-height: 58px;
+    padding-block: 10px;
+  }
+
+}
+
+/* Responsive or interaction rules for month-complete screen and celebrations. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Game complete confetti piece: Responsive sizing, positioning or interaction state. */
+  .game1-complete-confetti-piece {
+    animation: game1-confetti-drop var(--piece-duration) ease-in var(--piece-delay) 1 both;
+  }
+
+  /* Keep the completion character centred and animated independently of the stars. */
+  .game1-complete-character {
+    animation: game1-celebration-pop 850ms cubic-bezier(.2, .75, .25, 1) both,
+      game1-celebration-bounce 525ms ease-in-out 850ms infinite alternate;
+  }
+
+  /* Game star  celebrate: Responsive sizing, positioning or interaction state. */
   .game1-star--celebrate {
     opacity: 0;
     animation: game1-star-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--star-pop-delay, 0ms) forwards;
   }
 
+  /* Game complete emoji: Responsive sizing, positioning or interaction state. */
   .game1-complete__emoji {
     animation: game1-emoji-wiggle 1.4s ease-in-out 350ms infinite;
   }
 
+  /* Game complete emoji: Responsive sizing, positioning or interaction state. */
   .game1-complete__praise .game1-complete__emoji:last-child {
     animation-delay: 550ms;
   }
 
-  @keyframes game1-star-pop {
+  /* Keep the completion character centred and animated independently of the stars. */
+  .game1-complete-screen > .game1-complete-character {
+    transform-origin: center bottom;
+    will-change: transform;
+    animation: game1-completion-girl-arrive 650ms cubic-bezier(.2, .75, .25, 1) both,
+      game1-completion-girl-continuous-bounce 980ms ease-in-out 0ms infinite;
+  }
+
+  /* Each completion star uses layered sector fills and its own animation timing. */
+  .game1-complete-screen .game1-completion-star {
+    opacity: 0;
+    animation: game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+      var(--game1-pop-delay) both;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  /* Game completion sector: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-completion-sector {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: game1-completion-colour-fill 470ms cubic-bezier(.22, .8, .28, 1)
+      calc(var(--game1-colour-start) + var(--game1-sector-delay)) both;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions > .wooden-button {
+    transform-origin: center bottom;
+    animation: game1-complete-button-enter 720ms cubic-bezier(.2, .72, .3, 1)
+      1 both;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions > .wooden-button:nth-child(1) {
+    animation-delay: 160ms;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-complete-screen .game1-complete__actions > .wooden-button:nth-child(2) {
+    animation-delay: 440ms;
+  }
+
+  /* Each completion star uses layered sector fills and its own animation timing. */
+  .game1-complete-screen .game1-completion-star:nth-child(1) {
+    animation: game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+        var(--game1-pop-delay) both,
+      game1-completion-spin-left 1350ms cubic-bezier(.3, .05, .22, 1)
+        var(--game1-colour-start) both;
+  }
+
+  /* Each completion star uses layered sector fills and its own animation timing. */
+  .game1-complete-screen .game1-completion-star:nth-child(2) {
+    animation: game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+        var(--game1-pop-delay) both,
+      game1-completion-vertical-wiggle 1350ms ease-in-out
+        var(--game1-colour-start) both;
+  }
+
+  /* Each completion star uses layered sector fills and its own animation timing. */
+  .game1-complete-screen .game1-completion-star:nth-child(3) {
+    animation: game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
+        var(--game1-pop-delay) both,
+      game1-completion-spin-right 1350ms cubic-bezier(.3, .05, .22, 1)
+        var(--game1-colour-start) both;
+  }
+
+}
+
+/* Animations for month-complete screen and celebrations (respects media-query playback rules). */
+/* game1-confetti-drop: retains the established choreography and timings. */
+@keyframes game1-confetti-drop {
+    0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
+    12% { opacity: .68; }
+    72% { opacity: .58; }
+    100% { transform: translate3d(14px, 104dvh, 0) rotate(390deg); opacity: 0; }
+  }
+
+/* game1-celebration-bounce: retains the established choreography and timings. */
+@keyframes game1-celebration-bounce {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(-14px);
+    }
+  }
+
+/* game1-celebration-pop: retains the established choreography and timings. */
+@keyframes game1-celebration-pop {
+    0% { transform: translateY(14px) scale(.97); opacity: 0; }
+    60% { transform: translateY(-5px) scale(1.015); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+/* game1-star-pop: retains the established choreography and timings. */
+@keyframes game1-star-pop {
     0% {
       opacity: 0;
       transform: scale(0.25) rotate(-18deg) translateY(10px);
@@ -885,7 +1898,8 @@
     }
   }
 
-  @keyframes game1-emoji-wiggle {
+/* game1-emoji-wiggle: retains the established choreography and timings. */
+@keyframes game1-emoji-wiggle {
     0%, 100% {
       transform: scale(1) rotate(0deg);
     }
@@ -896,90 +1910,56 @@
       transform: scale(1.08) rotate(6deg);
     }
   }
+
+/* game1-completion-girl-arrive: retains the established choreography and timings. */
+@keyframes game1-completion-girl-arrive {
+  0%   { opacity: 0; scale: .90; }
+  65%  { opacity: 1; scale: 1.045; }
+  100% { opacity: 1; scale: 1; }
 }
 
-
-
-/* =====================================
-   GAME 1 - CENTER COMPLETION SCREEN
-   ===================================== */
-
-.game1-complete-screen .game1-complete {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  text-align: center;
-  gap: 20px;
+/* game1-completion-girl-continuous-bounce: retains the established choreography and timings. */
+@keyframes game1-completion-girl-continuous-bounce {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -16px, 0); }
 }
 
-/* Center heading and Great Job text */
-.game1-complete > div:first-child {
-  width: 100%;
-  text-align: center;
-}
+/* game1-completion-grey-pop: retains the established choreography and timings. */
+@keyframes game1-completion-grey-pop {
+    0%   { opacity: 0; transform: translateY(12px) scale(.55) rotate(-8deg); }
+    35%  { opacity: .85; }
+    64%  { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
+    82%  { transform: translateY(1px) scale(.99) rotate(0deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
 
-.game1-complete h1,
-.game1-complete .game1-complete__praise {
-  text-align: center;
-}
+/* game1-completion-colour-fill: retains the established choreography and timings. */
+@keyframes game1-completion-colour-fill {
+    0%   { opacity: 0; transform: scale(.84); }
+    28%  { opacity: .36; transform: scale(.91); }
+    68%  { opacity: .9; transform: scale(1.02); }
+    100% { opacity: 1; transform: scale(1); }
+  }
 
-/* Center the three stars */
-.game1-complete .game1-stars--complete {
-  justify-self: center;
-  justify-content: center;
-  margin-inline: auto;
-}
+/* game1-completion-spin-left: retains the established choreography and timings. */
+@keyframes game1-completion-spin-left {
+    from { rotate: 0deg; }
+    to   { rotate: -360deg; }
+  }
 
-/* Center both action buttons */
-.game1-complete .game1-complete__actions {
-  width: min(100%, 432px);
-  margin-inline: auto;
-  justify-self: center;
-}
+/* game1-completion-vertical-wiggle: retains the established choreography and timings. */
+@keyframes game1-completion-vertical-wiggle {
+    0%, 100% { translate: 0 0; }
+    17%      { translate: 0 -13px; }
+    34%      { translate: 0 3px; }
+    52%      { translate: 0 -9px; }
+    69%      { translate: 0 2px; }
+    83%      { translate: 0 -4px; }
+  }
 
-.game1-complete .game1-complete__actions .wooden-button {
-  width: 100%;
-  min-width: 0;
-}
-.dict-front.dict-word {
-  gap: 6px;
-  padding: 8px;
-  background: #a85a22;
-  color: white;
-  text-align: center;
-  text-shadow: 2px 2px 0 #5b3012;
-}
+/* game1-completion-spin-right: retains the established choreography and timings. */
+@keyframes game1-completion-spin-right {
+    from { rotate: 0deg; }
+    to   { rotate: 360deg; }
+  }
 
-.dict-front.dict-word strong {
-  font-size: clamp(20px, 3vw, 30px);
-}
-
-.dict-front.dict-word span {
-  font-size: 15px;
-  opacity: 0.9;
-}
-
-.dict-back.dict-picture {
-  padding: 0;
-  background: white;
-}
-
-.dict-back.dict-picture img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.dict-sentence {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 6px 8px;
-  background: rgba(49, 56, 75, 0.9);
-  color: white;
-  font-size: clamp(12px, 1.6vw, 15px);
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-}

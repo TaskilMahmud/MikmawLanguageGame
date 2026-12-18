@@ -1,39 +1,91 @@
-/* ============================================================
-   GAME 1 LANDING — WIDE, NON-SCROLLING WELCOME SCREEN
+/* ===========================================================================
+   GAME 1 — PICTIONARY LANDING PAGE
 
-   Screen:      Game1Landing.jsx
-   Shared:      .game1-landing__instructions is also used by
-                the Game 1 "Game Complete" screen. Keep its
-                basic appearance stable.
-   Tracker:     4 months left / 3 months right.
-   Accessibility: reduced-motion and keyboard focus supported.
-   ============================================================ */
+   Maintained as a component-first stylesheet. Each section owns its base rules,
+   viewport adjustments, interaction states and animations.
 
-/* 1. Page and header ------------------------------------------ */
-.game1-landing,
-.game1-landing * {
-  box-sizing: border-box;
-}
+   NOTE: The former game1CorrectSentence.css rules were merged into game1.css.
+   The completed Mi’kmaw sentence, dictionary, stars and bounce effects remain.
 
+   This stylesheet contains no trailing emergency patch/override section.
+   =========================================================================== */
+
+
+/* ===========================================================================
+   01  SCENE AND SEASONAL BACKGROUND CROSSFADE
+   Keep all seasons mounted and fade opacity to avoid abrupt scenery changes.
+   =========================================================================== */
+
+/* Game landing: Defines layout, spacing and appearance for this component. */
 .game1-landing {
+  box-sizing: border-box;
   display: block;
   width: 100%;
+  /* Older browsers use vh; modern mobile viewports use dvh. */
   height: 100vh;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
   overscroll-behavior: none;
   background-color: #18372a;
-  background-image:
-    linear-gradient(180deg, rgba(4, 19, 38, .19), rgba(5, 41, 27, .07)),
-    var(--game1-landing-background);
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   color: #173125;
   font-family: "Trebuchet MS", Arial, sans-serif;
+  position: relative;
+  isolation: isolate;
+  background-image: none;
 }
 
+/* Game landing: Defines layout, spacing and appearance for this component. */
+.game1-landing * {
+  box-sizing: border-box;
+}
+
+/* Paint the scenery as stacked images and transition by opacity, not by replacing image URLs. */
+.game1-landing__season-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Paint the scenery as stacked images and transition by opacity, not by replacing image URLs. */
+.game1-landing__season-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition: opacity 800ms ease-in-out;
+  will-change: opacity;
+}
+
+/* Paint the scenery as stacked images and transition by opacity, not by replacing image URLs. */
+.game1-landing__season-layer--active {
+  opacity: 1;
+}
+
+/* Responsive or interaction rules for scene and seasonal background crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  /* Paint the scenery as stacked images and transition by opacity, not by replacing image URLs. */
+  .game1-landing__season-layer {
+    transition: none;
+    will-change: auto;
+  }
+
+}
+
+
+/* ===========================================================================
+   02  LANDING HEADER AND BACK LINK
+   Only the landing-page navigation bar is styled here.
+   =========================================================================== */
+
+/* Landing shell: Defines layout, spacing and appearance for this component. */
 .game1-landing__shell {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -46,6 +98,7 @@
   overflow: hidden;
 }
 
+/* Landing header: Defines layout, spacing and appearance for this component. */
 .game1-landing__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -59,17 +112,15 @@
   box-shadow: inset 0 1px #48705a, 0 5px 0 #0a261d;
 }
 
-.game1-landing__header h1,
-.game1-landing__instructions h2 {
+/* Landing header: Defines layout, spacing and appearance for this component. */
+.game1-landing__header h1 {
   margin: 0;
   font-family: Georgia, serif;
   line-height: 1.1;
-}
-
-.game1-landing__header h1 {
   font-size: clamp(23px, 3vw, 40px);
 }
 
+/* Landing back: Defines layout, spacing and appearance for this component. */
 .game1-landing__header .game1-landing__back {
   justify-self: start;
   padding: 8px 13px;
@@ -78,694 +129,14 @@
   white-space: nowrap;
 }
 
-/* 2. Wide content area and floating guide ---------------------- */
-.game1-landing__welcome {
-  display: grid;
-  grid-template-columns: minmax(0, .59fr) minmax(0, 1.41fr);
-  align-items: center;
-  align-self: stretch;
-  gap: clamp(8px, 2vw, 28px);
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.game1-landing__character {
-  display: block;
-  justify-self: center;
-  align-self: center;
-  width: min(100%, 450px);
-  max-height: min(76dvh, 690px);
-  object-fit: contain;
-  filter: drop-shadow(0 9px 0 rgba(46, 28, 15, .22));
-  transform-origin: center bottom;
-}
-
-/* 3. Cream panel: shared basic appearance ---------------------- */
-.game1-landing__instructions {
-  display: grid;
-  gap: 18px;
-  min-width: 0;
-  padding: clamp(18px, 2.4vw, 36px);
-  border: 3px solid #6d4f32;
-  border-radius: 18px;
-  background: #fff3d9;
-  box-shadow: inset 0 0 0 4px #fff9ea, 0 6px 0 #182f22;
-  font-size: clamp(15px, 1.65vw, 20px);
-  line-height: 1.4;
-}
-
-.game1-landing__instructions h2 {
-  font-size: clamp(28px, 3.5vw, 48px);
-}
-
-.game1-landing__instructions ol {
-  display: grid;
-  gap: 9px;
-  margin: 0;
-  padding-inline-start: 1.45em;
-}
-
-.game1-landing__instructions li::marker {
-  color: #346549;
-  font-weight: 700;
-}
-
-.game1-landing__instructions p {
-  margin: 0;
-  color: #385342;
-}
-
-/* Landing-only panel rules. The Game Complete view is unaffected. */
-.game1-landing__panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: stretch;
-  gap: clamp(6px, 1.1dvh, 12px);
-  width: min(100%, 750px);
-  min-width: 0;
-  max-height: 100%;
-  margin-inline: auto;
-  padding: clamp(11px, 1.55vw, 23px);
-  overflow: hidden;
-  background: linear-gradient(165deg, #fff7e5 0%, #fff0d0 100%);
-  transition: background-color 240ms ease, border-color 240ms ease;
-}
-
-.game1-landing__panel > h2 {
-  flex: 0 0 auto;
-  color: #183e2b;
-  font-size: clamp(29px, 3.6vw, 43px);
-  text-align: center;
-}
-
-.game1-landing__panel--howto {
-  border-color: #537b55;
-}
-
-/* 4. Star journey: 4 rows / 2 columns, no scroll --------------- */
-.game1-landing__journey {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(6px, 1.2dvh, 12px);
-  min-width: 0;
-  flex: 0 1 auto;
-}
-
-
-
-
-.game1-landing__month-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  grid-auto-flow: column; /* Sep–Dec left; Jan–Mar right */
-  gap: clamp(5px, 1.1dvh, 10px) clamp(8px, 1.1vw, 15px);
-  height: clamp(176px, 30dvh, 242px);
-  min-height: 0;
-  padding: 2px 3px 4px;
-  overflow: hidden;
-}
-
-.game1-landing__month {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 26px;
-  align-items: center;
-  gap: clamp(5px, .8vw, 12px);
-  min-width: 0;
-  min-height: 0;
-  padding: 4px clamp(7px, .9vw, 12px);
-  border: 2px solid #e1cca9;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffaf0, #f6e8ca);
-  box-shadow: 0 2px 0 rgba(114, 78, 37, .16);
-}
-
-.game1-landing__month--current {
-  border-color: #5f9871;
-  background: #f0f5e5;
-}
-
-.game1-landing__month--complete {
-  background: linear-gradient(180deg, #edf4e3, #e2edcf);
-}
-
-.game1-landing__month-name {
-  min-width: 0;
-  color: #274632;
-  font-size: clamp(13px, 1.4vw, 18px);
-  font-weight: 850;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.game1-landing__month-stars {
-  display: flex;
-  align-items: center;
-  gap: clamp(3px, .5vw, 7px);
-}
-
-.game1-landing__star {
-  display: block;
-  width: clamp(18px, 2.1vw, 28px);
-  height: auto;
-  aspect-ratio: 1;
-  filter: drop-shadow(0 1px 1px rgba(60, 39, 18, .3));
-}
-
-.game1-landing__star--earned {
-  filter: drop-shadow(0 0 3px rgba(255, 196, 42, .4));
-}
-
-.game1-landing__month-check {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-}
-
-.game1-landing__month-check--done {
-  border: 2px solid #2f7650;
-  border-radius: 50%;
-  background: #2f7650;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-/* 5. Instructions, save status and reset status ----------------- */
-.game1-landing__howto {
-  display: grid;
-  align-content: center;
-  gap: clamp(8px, 1.7dvh, 18px);
-  min-width: 0;
-}
-
-.game1-landing__howto ol {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(7px, 1.2dvh, 12px) 12px;
-  padding: 0;
-  list-style: none;
-  counter-reset: game1-help;
-}
-
-.game1-landing__howto li {
-  display: flex;
-  align-items: center;
-  min-height: 72px;
-  padding: clamp(11px, 1.5vw, 19px);
-  border: 2px solid #dbc6a1;
-  border-radius: 12px;
-  background: #fffaf0;
-  color: #254431;
-  font-size: clamp(14px, 1.55vw, 19px);
-  font-weight: 650;
-  line-height: 1.3;
-  counter-increment: game1-help;
-}
-
-.game1-landing__howto li::before {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  content: counter(game1-help);
-  width: 30px;
-  height: 30px;
-  margin-right: 11px;
-  border-radius: 50%;
-  background: #276649;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 900;
-}
-
-.game1-landing__howto p {
-  font-size: clamp(14px, 1.55vw, 19px);
-}
-
-.game1-landing__instructions .game1-landing__saved,
-.game1-landing__instructions .game1-landing__reset-message {
-  padding: clamp(7px, 1.1dvh, 11px) 12px;
-  border-radius: 8px;
-  color: #173d2d;
-  font-size: clamp(12px, 1.25vw, 17px);
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.game1-landing__instructions .game1-landing__saved {
-  border-left: 4px solid #346549;
-  background: #e2edda;
-}
-
-.game1-landing__instructions .game1-landing__reset-message {
-  border: 2px solid #90bf96;
-  border-left: 5px solid #27804c;
-  background: #e1f4df;
-  color: #155b35;
-}
-
-/* 6. Play, Restart and How to play buttons ---------------------- */
-.game1-landing__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.2vw, 16px);
-  width: 100%;
-}
-
-.game1-landing__panel .game1-landing__actions .wooden-button,
-.game1-landing__toggle {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-width: 0;
-  min-height: clamp(40px, 6.3dvh, 56px);
-  margin: 0;
-  padding: 8px 12px;
-  overflow: hidden;
-  border: 2px solid;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: clamp(15px, 1.7vw, 21px);
-  font-weight: 900;
-  line-height: 1.15;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
-}
-
-.game1-landing__panel .game1-landing__play {
-  border-color: #163a29;
-  background: linear-gradient(180deg, #478864, #20533b);
-  color: #fff9e8;
-  box-shadow: 0 5px 0 #153a28, 0 9px 15px rgba(16, 42, 29, .20);
-}
-
-.game1-landing__panel .game1-landing__reset {
-  border-color: #66391f;
-  background: linear-gradient(180deg, #c58b4b, #95552d);
-  color: #fff9e8;
-  box-shadow: 0 5px 0 #61351f, 0 9px 15px rgba(65, 35, 16, .17);
-}
-
-.game1-landing__toggle {
-  border-color: #9e805b;
-  background: linear-gradient(180deg, #fff7e9, #ead9b9);
-  color: #28503b;
-  box-shadow: 0 4px 0 #9c7c50;
-}
-
-.game1-landing__panel .wooden-button:active,
-.game1-landing__toggle:active {
-  transform: translateY(3px) scale(.99);
-  box-shadow: 0 1px 0 rgba(60, 39, 18, .3);
-}
-
-.game1-landing__panel button:focus-visible,
-.game1-landing__panel a:focus-visible {
-  outline: 3px solid #ebac24;
-  outline-offset: 3px;
-}
-
-/* 7. Animations ------------------------------------------------ */
-@keyframes game1-girl-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-13px); }
-}
-
-@keyframes game1-view-switch {
-  from { opacity: .05; transform: translateY(14px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes game1-title-switch {
-  from { opacity: .4; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes game1-month-arrive {
-  from { opacity: .35; transform: translateY(7px) scale(.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .game1-landing__character {
-    animation: game1-girl-float 4.5s ease-in-out infinite;
-  }
-
-  .game1-landing__panel-body {
-    animation: game1-view-switch 350ms cubic-bezier(.2,.8,.2,1) both;
-  }
-
-  .game1-landing__panel > h2 {
-    animation: game1-title-switch 280ms ease-out both;
-  }
-
-  .game1-landing__month {
-    animation: game1-month-arrive 280ms ease-out both;
-  }
-
-  .game1-landing__month:nth-child(2) { animation-delay: 45ms; }
-  .game1-landing__month:nth-child(3) { animation-delay: 75ms; }
-  .game1-landing__month:nth-child(4) { animation-delay: 105ms; }
-  .game1-landing__month:nth-child(5) { animation-delay: 135ms; }
-  .game1-landing__month:nth-child(6) { animation-delay: 165ms; }
-  .game1-landing__month:nth-child(7) { animation-delay: 195ms; }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .game1-landing__panel .game1-landing__actions .wooden-button:hover,
-  .game1-landing__toggle:hover {
-    transform: translateY(-3px) scale(1.015);
-    filter: brightness(1.07);
-  }
-}
-
-/* 8. Month selector tick (used by gameplay, not this page) ----- */
-.game1-month__select-wrap {
-  position: relative;
-  display: block;
-  width: clamp(310px, 27vw, 390px);
-  max-width: 100%;
-  min-width: 0;
-}
-
-.game1-month .game1-month__select-wrap select {
-  display: block;
-  width: 100%;
-  padding-right: 48px;
-}
-
-.game1-month__check {
-  position: absolute;
-  top: 50%;
-  right: 35px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #23613d;
-  color: #fff9e6;
-  font-size: 13px;
-  font-weight: 900;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-/* 9. Responsive screens, always two month columns -------------- */
-@media (max-width: 900px) {
-  .game1-month__select-wrap {
-    flex: 1 1 auto;
-    width: auto;
-  }
-}
-
-@media (max-width: 740px) {
-  .game1-landing__shell {
-    gap: clamp(5px, 1dvh, 10px);
-    padding: clamp(5px, 1.4vw, 10px);
-  }
-
-  .game1-landing__welcome {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: clamp(3px, .7dvh, 9px);
-    min-height: 0;
-  }
-
-  .game1-landing__character {
-    justify-self: center;
-    width: auto;
-    height: clamp(76px, 18dvh, 155px);
-    max-width: 49vw;
-    max-height: none;
-  }
-
-  .game1-landing__panel {
-    align-self: stretch;
-    max-height: 100%;
-    gap: clamp(5px, 1dvh, 10px);
-    padding: clamp(8px, 2.3vw, 18px);
-  }
-
-  .game1-landing__panel > h2 {
-    font-size: clamp(27px, 6vw, 39px);
-  }
-
-  .game1-landing__month-list {
-    height: clamp(154px, 27dvh, 205px);
-    gap: 5px 7px;
-  }
-
-  .game1-landing__month {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, auto) minmax(0, auto);
-    grid-template-areas:
-      "name check"
-      "stars stars";
-    gap: 1px 4px;
-    padding: 3px 7px;
-    border-radius: 9px;
-  }
-
-  .game1-landing__month-name {
-    grid-area: name;
-    font-size: clamp(11px, 2.8vw, 14px);
-  }
-
-  .game1-landing__month-stars {
-    grid-area: stars;
-    gap: 3px;
-  }
-
-  .game1-landing__star {
-    width: clamp(16px, 4vw, 22px);
-  }
-
-  .game1-landing__month-check {
-    grid-area: check;
-    width: 19px;
-    height: 19px;
-    font-size: 12px;
-  }
-
-
-
-  .game1-landing__panel .game1-landing__saved,
-  .game1-landing__panel .game1-landing__reset-message {
-    padding: 6px 8px;
-    font-size: clamp(11px, 2.8vw, 14px);
-  }
-
-  .game1-landing__panel .game1-landing__actions .wooden-button,
-  .game1-landing__toggle {
-    min-height: clamp(35px, 6dvh, 46px);
-    font-size: clamp(14px, 3.8vw, 18px);
-  }
-
-  .game1-landing__howto {
-    gap: clamp(5px, 1.3dvh, 10px);
-  }
-
-  .game1-landing__howto li {
-    min-height: clamp(58px, 12dvh, 90px);
-    padding: clamp(7px, 1.6vw, 12px);
-    font-size: clamp(12px, 3.1vw, 15px);
-  }
-
-  .game1-landing__howto li::before {
-    width: 23px;
-    height: 23px;
-    margin-right: 6px;
-    font-size: 13px;
-  }
-
-  .game1-landing__howto p {
-    font-size: clamp(12px, 3vw, 15px);
-  }
-}
-
-@media (max-width: 480px) {
-  .game1-landing__header {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: 8px 10px;
-  }
-
-  .game1-landing__header h1 {
-    justify-self: center;
-    font-size: clamp(21px, 5vw, 30px);
-  }
-}
-
-@media (max-height: 650px) {
-  .game1-landing__shell { gap: 5px; padding-block: 6px; }
-  .game1-landing__character { max-height: 17dvh; }
-  .game1-landing__panel { gap: 5px; padding-block: 8px; }
-  .game1-landing__panel > h2 { font-size: clamp(23px, 5dvh, 34px); }
-  .game1-landing__month-list { height: clamp(140px, 26dvh, 178px); }
-  .game1-landing__howto li { min-height: 50px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game1-landing__character,
-  .game1-landing__panel-body,
-  .game1-landing__panel > h2,
-  .game1-landing__month {
-    animation: none;
-  }
-
-  .game1-landing__panel .wooden-button,
-  .game1-landing__toggle {
-    transition: none;
-  }
-}
-
-/* 10. Game 1 month completion screen ---------------------------
-   Simplified celebration layout: jumping girl centered, big stars
-   underneath, then the two action buttons. */
-.game1-complete-screen {
-  grid-template-columns: minmax(0, 1fr);
-  width: min(100%, 760px);
-  margin-inline: auto;
-  gap: clamp(8px, 2dvh, 18px);
-  justify-items: center;
-  align-content: center;
-}
-
-.game1-complete-screen > .game1-complete-character {
-  width: min(100%, 360px);
-  max-height: min(47dvh, 420px);
-  align-self: center;
-  justify-self: center;
-  order: 1;
-}
-
-.game1-complete-screen > .game1-complete {
-  width: min(100%, 570px);
-  min-height: auto;
-  padding: 0;
-  gap: clamp(14px, 2.2dvh, 23px);
-  justify-self: center;
-  align-content: center;
-  justify-items: center;
-  text-align: center;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  order: 2;
-}
-
-.game1-complete-screen .game1-complete h1,
-.game1-complete-screen .game1-complete__praise,
-.game1-complete-screen .game1-complete > div:first-child {
-  display: none;
-}
-
-.game1-complete-screen .game1-stars--complete {
-  padding: 0;
-  gap: 16px;
-  background: transparent;
-  border: 0 !important;
-  box-shadow: none !important;
-  transform: scale(1.4);
-  transform-origin: center;
-  margin-block: 4px 10px;
-}
-
-.game1-complete-screen .game1-complete__actions {
-  justify-self: center;
-  width: min(100%, 530px);
-  margin-top: 6px;
-}
-
-/* Completion girl: the entrance animates scale and opacity only.
-   Her continuous bounce animates transform independently, so the two
-   animations never compete for the same property or pause at handoff. */
-@keyframes game1-completion-girl-arrive {
-  0%   { opacity: 0; scale: .90; }
-  65%  { opacity: 1; scale: 1.045; }
-  100% { opacity: 1; scale: 1; }
-}
-
-@keyframes game1-completion-girl-continuous-bounce {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50%      { transform: translate3d(0, -16px, 0); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .game1-complete-screen > .game1-complete-character {
-    transform-origin: center bottom;
-    will-change: transform;
-    animation:
-      game1-completion-girl-arrive 650ms cubic-bezier(.2, .75, .25, 1) both,
-      game1-completion-girl-continuous-bounce 980ms ease-in-out 0ms infinite;
-  }
-}
-
-@media (max-width: 740px) {
-  .game1-complete-screen {
-    width: min(100%, 560px);
-    gap: clamp(6px, 1.4dvh, 14px);
-  }
-
-  .game1-complete-screen > .game1-complete-character {
-    width: min(82%, 280px);
-    height: auto;
-    max-height: min(28dvh, 225px);
-  }
-
-  .game1-complete-screen > .game1-complete {
-    width: 100%;
-    padding: 0;
-    min-height: auto;
-    gap: clamp(10px, 1.8dvh, 16px);
-  }
-
-  .game1-complete-screen .game1-stars--complete {
-    gap: 12px;
-    transform: scale(1.2);
-    margin-block: 2px 6px;
-  }
-
-  .game1-complete-screen .game1-complete__actions {
-    width: min(100%, 450px);
-  }
-}
-
-@media (max-height: 650px) and (max-width: 740px) {
-  .game1-complete-screen > .game1-complete-character {
-    max-height: 22dvh;
-  }
-
-  .game1-complete-screen > .game1-complete {
-    gap: 8px;
-  }
-
-  .game1-complete-screen .game1-stars--complete {
-    transform: scale(1.08);
-  }
-}
-
-/* ============================================================
-   MODERN SPACIOUS Pictionary landing screen
-   Only these landing page selectors are changed. The Game 1
-   question and completion screens keep their existing layout.
-   ============================================================ */
-
+/* Landing shell: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__shell {
   width: min(100%, 1530px);
   gap: clamp(12px, 1.9dvh, 23px);
   padding: clamp(11px, 1.7vw, 26px);
 }
 
+/* Landing header: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__header {
   padding: clamp(10px, 1.5dvh, 16px) clamp(16px, 2vw, 26px);
   border: 1px solid rgba(221, 241, 217, .24);
@@ -775,883 +146,12 @@
   backdrop-filter: blur(6px);
 }
 
+/* Landing header: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__header h1 {
   letter-spacing: -.025em;
 }
 
-.game1-landing .game1-landing__welcome {
-  grid-template-columns: minmax(160px, .34fr) minmax(0, 1fr);
-  gap: clamp(16px, 2.7vw, 50px);
-  height: 100%;
-  overflow: visible;
-}
-
-.game1-landing .game1-landing__character {
-  width: min(100%, 400px);
-  max-height: min(75dvh, 690px);
-  filter: drop-shadow(0 18px 15px rgba(6, 30, 21, .26));
-}
-.game1-landing .game1-landing__panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: stretch;
-  width: 100%;
-  max-width: 1030px;
-  height: 100%;
-  min-height: 0;
-  max-height: 100%;
-  margin: 0;
-  gap: clamp(10px, 1.55dvh, 19px);
-  padding: clamp(17px, 2.25vw, 35px);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .85);
-  border-radius: clamp(20px, 2.2vw, 29px);
-  background:
-    radial-gradient(circle at 100% 0, rgba(246, 216, 140, .21), transparent 38%),
-    linear-gradient(155deg, rgba(255, 252, 241, .98), rgba(250, 242, 220, .97));
-  box-shadow: 0 20px 48px rgba(8, 28, 19, .23), inset 0 1px rgba(255, 255, 255, .9);
-}
-
-.game1-landing .game1-landing__intro {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.game1-landing .game1-landing__intro-copy {
-  min-width: 0;
-}
-
-.game1-landing .game1-landing__eyebrow {
-  display: block;
-  margin-bottom: clamp(3px, .5dvh, 8px);
-  color: #7c9457;
-  font-size: clamp(10px, .85vw, 12px);
-  font-weight: 900;
-  letter-spacing: .17em;
-}
-
-.game1-landing .game1-landing__intro h2 {
-  color: #154932;
-  font-family: Georgia, serif;
-  font-size: clamp(34px, 3.1vw, 53px);
-  line-height: 1.04;
-  letter-spacing: -.035em;
-  text-align: left;
-}
-
-.game1-landing .game1-landing__intro .game1-landing__subtitle {
-  margin-top: clamp(5px, .65dvh, 10px);
-  color: #687b69;
-  font-size: clamp(12px, 1vw, 16px);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.game1-landing .game1-landing__intro-decoration {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: clamp(44px, 5vw, 65px);
-  aspect-ratio: 1;
-  border: 1px solid #dfca96;
-  border-radius: 21px;
-  background: linear-gradient(150deg, #fff5d9, #e9d7a9);
-  box-shadow: 0 5px 15px rgba(125, 95, 44, .1);
-  color: #b17e35;
-  font-size: clamp(23px, 2.6vw, 36px);
-}
-
-.game1-landing .game1-landing__journey {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  justify-content: stretch;
-  gap: clamp(10px, 1.4dvh, 16px);
-  min-height: 0;
-}
-
-
-
-
-.game1-landing .game1-landing__month-list {
-  display: grid;
-  flex: 1 1 auto;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  grid-auto-flow: column;
-  gap: clamp(8px, 1.35dvh, 14px) clamp(10px, 1.3vw, 20px);
-  min-height: 0;
-  height: auto;
-  padding: 2px 1px 4px;
-  overflow: visible;
-}
-
-.game1-landing .game1-landing__month {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 28px;
-  gap: clamp(7px, .8vw, 13px);
-  align-items: center;
-  min-height: 0;
-  padding: clamp(8px, 1dvh, 14px) clamp(10px, 1.05vw, 17px);
-  border: 1.5px solid #eadfc9;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .83);
-  box-shadow: 0 4px 14px rgba(54, 62, 38, .045);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
-}
-
-.game1-landing .game1-landing__month--complete {
-  border-color: #c5dec6;
-  background: linear-gradient(135deg, #f6fbf0, #edf5e7);
-}
-
-.game1-landing .game1-landing__month--current {
-  border: 2px solid #42835c;
-  background: linear-gradient(120deg, #f0f8e9, #e2efda);
-  box-shadow: 0 4px 15px rgba(37, 97, 62, .13);
-}
-
-.game1-landing .game1-landing__month-name {
-  color: #294c39;
-  font-size: clamp(13px, 1.13vw, 18px);
-  font-weight: 850;
-  line-height: 1.16;
-}
-
-.game1-landing .game1-landing__month-stars {
-  gap: clamp(3px, .4vw, 6px);
-}
-
-.game1-landing .game1-landing__star {
-  width: clamp(21px, 2.1vw, 30px);
-}
-
-.game1-landing .game1-landing__month-check {
-  width: 27px;
-  height: 27px;
-}
-
-.game1-landing .game1-landing__month-check--done {
-  border: none;
-  background: #2e8056;
-  box-shadow: 0 2px 6px rgba(37, 104, 70, .2);
-  color: #fff;
-  font-size: 16px;
-}
-
-.game1-landing .game1-landing__saved,
-.game1-landing .game1-landing__reset-message {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 10px;
-  padding: clamp(8px, 1dvh, 12px) clamp(12px, 1.15vw, 18px);
-  border: 1px solid #d7e4ce;
-  border-radius: 13px;
-  background: #edf5e9;
-  color: #315840;
-  font-weight: 800;
-}
-
-.game1-landing .game1-landing__saved-dot {
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #37815c;
-  box-shadow: 0 0 0 4px rgba(61, 145, 98, .13);
-}
-
-.game1-landing .game1-landing__footer {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: clamp(8px, 1dvh, 13px);
-  width: 100%;
-}
-
-.game1-landing .game1-landing__actions {
-  gap: clamp(10px, 1.3vw, 18px);
-}
-
-.game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-  min-height: clamp(48px, 6.4dvh, 66px);
-  border: 0;
-  border-radius: 15px;
-  padding: 10px 18px;
-  font-family: inherit;
-  font-size: clamp(16px, 1.35vw, 21px);
-  font-weight: 900;
-  letter-spacing: .015em;
-  box-shadow: 0 5px 13px rgba(19, 58, 36, .13);
-}
-
-.game1-landing .game1-landing__panel .game1-landing__play {
-  background: linear-gradient(130deg, #397956, #1d5239);
-  color: #fffaf1;
-}
-
-.game1-landing .game1-landing__panel .game1-landing__reset {
-  background: #faf6ec;
-  color: #6f5535;
-  border: 1.5px solid #dbcab2;
-  box-shadow: 0 3px 9px rgba(56, 39, 19, .06);
-}
-
-.game1-landing .game1-landing__toggle {
-  min-height: clamp(40px, 5dvh, 49px);
-  border: 1px solid #dcd6c4;
-  border-radius: 13px;
-  background: rgba(245, 241, 230, .62);
-  color: #3d6048;
-  font-size: clamp(14px, 1.15vw, 18px);
-  font-weight: 850;
-  box-shadow: none;
-}
-
-.game1-landing .game1-landing__howto {
-  flex: 1 1 auto;
-  min-height: 0;
-  gap: clamp(12px, 1.65dvh, 20px);
-}
-
-.game1-landing .game1-landing__howto ol {
-  gap: clamp(10px, 1.35dvh, 16px);
-}
-
-.game1-landing .game1-landing__howto li {
-  min-height: clamp(64px, 10dvh, 115px);
-  border: 1px solid #e6d7bd;
-  border-radius: 16px;
-  background: #fffdf7;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .game1-landing .game1-landing__month:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(34, 70, 44, .10);
-  }
-
-  .game1-landing .game1-landing__panel .game1-landing__play:hover {
-    transform: translateY(-4px) scale(1.015);
-    box-shadow: 0 10px 18px rgba(18, 80, 47, .25);
-    filter: brightness(1.06);
-  }
-
-  .game1-landing .game1-landing__panel .game1-landing__reset:hover,
-  .game1-landing .game1-landing__toggle:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(46, 65, 37, .1);
-    filter: brightness(1.015);
-  }
-}
-
-@media (max-width: 1180px) {
-  .game1-landing .game1-landing__welcome {
-    grid-template-columns: minmax(135px, .25fr) minmax(0, 1fr);
-    gap: clamp(11px, 1.7vw, 23px);
-  }
-
-  .game1-landing .game1-landing__panel {
-    padding: clamp(15px, 1.8vw, 24px);
-  }
-
-  .game1-landing .game1-landing__month {
-    grid-template-columns: minmax(0, 1fr) auto 24px;
-  }
-
-  .game1-landing .game1-landing__star { width: clamp(18px, 2vw, 25px); }
-}
-
-@media (max-width: 880px) {
-  .game1-landing .game1-landing__welcome {
-    position: relative;
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    gap: 0;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .game1-landing .game1-landing__character {
-    position: absolute;
-    top: clamp(12px, 2dvh, 20px);
-    right: clamp(10px, 2vw, 21px);
-    z-index: 2;
-    width: auto;
-    height: clamp(80px, 14dvh, 118px);
-    max-width: 28vw;
-    pointer-events: none;
-  }
-
-  .game1-landing .game1-landing__panel {
-    flex: 1 1 auto;
-    max-width: none;
-    height: 100%;
-    padding: clamp(12px, 2.1vw, 21px);
-  }
-
-  .game1-landing .game1-landing__intro {
-    padding-right: clamp(72px, 14vw, 120px);
-  }
-
-  .game1-landing .game1-landing__intro-decoration { display: none; }
-
-  .game1-landing .game1-landing__month {
-    grid-template-columns: minmax(0, 1fr) auto 24px;
-    gap: 5px;
-    padding-inline: clamp(9px, 1.4vw, 14px);
-  }
-}
-
-@media (max-width: 600px) {
-  .game1-landing .game1-landing__shell {
-    gap: 7px;
-    padding: 7px;
-  }
-
-  .game1-landing .game1-landing__header {
-    border-radius: 14px;
-    padding: 8px 12px;
-  }
-
-  .game1-landing .game1-landing__panel {
-    gap: clamp(8px, 1.15dvh, 12px);
-    border-radius: 19px;
-    padding: clamp(11px, 2.6vw, 17px);
-  }
-
-  .game1-landing .game1-landing__intro {
-    padding-right: clamp(72px, 23vw, 95px);
-  }
-
-  .game1-landing .game1-landing__intro h2 {
-    font-size: clamp(26px, 6.6vw, 35px);
-  }
-
-  .game1-landing .game1-landing__intro .game1-landing__subtitle {
-    max-width: 250px;
-    font-size: clamp(11px, 2.6vw, 13px);
-  }
-
-  .game1-landing .game1-landing__eyebrow {
-    font-size: 9px;
-    letter-spacing: .1em;
-  }
-
-  .game1-landing .game1-landing__month-list {
-    gap: 6px 8px;
-  }
-
-  .game1-landing .game1-landing__month {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    grid-template-areas: "name check" "stars stars";
-    align-content: center;
-    gap: 2px 4px;
-    padding: 6px 9px;
-    border-radius: 12px;
-  }
-
-  .game1-landing .game1-landing__month-name {
-    grid-area: name;
-    font-size: clamp(11px, 2.9vw, 14px);
-  }
-
-  .game1-landing .game1-landing__month-stars { grid-area: stars; gap: 3px; }
-  .game1-landing .game1-landing__star { width: clamp(17px, 4.6vw, 23px); }
-  .game1-landing .game1-landing__month-check { grid-area: check; width: 19px; height: 19px; font-size: 11px; }
-
-
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: clamp(40px, 6dvh, 53px);
-    font-size: clamp(14px, 4vw, 18px);
-  }
-
-  .game1-landing .game1-landing__toggle {
-    min-height: clamp(36px, 5dvh, 43px);
-    font-size: clamp(13px, 3.4vw, 16px);
-  }
-
-  .game1-landing .game1-landing__saved,
-  .game1-landing .game1-landing__reset-message {
-    padding: 7px 10px;
-    font-size: clamp(10px, 2.7vw, 13px);
-  }
-
-  .game1-landing .game1-landing__character {
-    top: 12px;
-    height: clamp(67px, 11dvh, 90px);
-  }
-
-  .game1-landing .game1-landing__howto ol { gap: 7px; }
-  .game1-landing .game1-landing__howto li { min-height: 50px; font-size: 12px; padding: 8px; }
-}
-
-@media (max-height: 690px) {
-  .game1-landing .game1-landing__panel { gap: 7px; padding-block: 10px; }
-  .game1-landing .game1-landing__intro .game1-landing__subtitle { margin-top: 3px; font-size: 11px; }
-  .game1-landing .game1-landing__journey { gap: 6px; }
-  .game1-landing .game1-landing__month-list { gap: 5px 9px; }
-  .game1-landing .game1-landing__month { padding-block: 4px; }
-  .game1-landing .game1-landing__footer { gap: 6px; }
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button { min-height: 41px; }
-  .game1-landing .game1-landing__toggle { min-height: 35px; }
-  .game1-landing .game1-landing__howto li { min-height: 48px; }
-}
-
-@media (max-height: 570px) {
-  .game1-landing .game1-landing__eyebrow,
-  .game1-landing .game1-landing__intro .game1-landing__subtitle { display: none; }
-  .game1-landing .game1-landing__intro h2 { font-size: clamp(25px, 4dvh, 32px); }
-  .game1-landing .game1-landing__month-list { gap: 4px 8px; }
-  .game1-landing .game1-landing__month { padding-block: 2px; }
-  .game1-landing .game1-landing__star { width: clamp(14px, 2.8dvh, 20px); }
-  .game1-landing .game1-landing__saved,
-  .game1-landing .game1-landing__reset-message { padding-block: 4px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .game1-landing .game1-landing__intro h2 { animation: game1-title-switch 320ms ease-out both; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game1-landing .game1-landing__month,
-  .game1-landing .game1-landing__intro h2 { animation: none; transition: none; }
-}
-
-
-/* =============================================================
-   SMALLER WELCOME PANEL + STARS NEXT TO THE MONTH NAMES
-   Scoped to the Game 1 landing page. Game completion is unchanged.
-   ============================================================= */
-
-@media (min-width: 881px) {
-  .game1-landing .game1-landing__shell {
-    width: min(100%, 1280px);
-  }
-
-  .game1-landing .game1-landing__welcome {
-    grid-template-columns: minmax(155px, .30fr) minmax(0, 1fr);
-    gap: clamp(12px, 2vw, 28px);
-  }
-
-  .game1-landing .game1-landing__character {
-    width: min(100%, 320px);
-    max-height: 58dvh;
-  }
-
-  .game1-landing .game1-landing__panel {
-    width: min(100%, 800px);
-    max-width: 800px;
-    height: min(88%, 700px);
-    max-height: 100%;
-    padding: clamp(14px, 1.55vw, 23px);
-    gap: clamp(7px, 1dvh, 12px);
-  }
-
-  .game1-landing .game1-landing__intro h2 {
-    font-size: clamp(32px, 2.75vw, 42px);
-  }
-
-  .game1-landing .game1-landing__intro-decoration {
-    width: clamp(40px, 4.2vw, 53px);
-  }
-
-  .game1-landing .game1-landing__month {
-    padding: clamp(5px, .65dvh, 9px) clamp(9px, .85vw, 13px);
-  }
-
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: clamp(43px, 5.2dvh, 53px);
-  }
-
-  .game1-landing .game1-landing__toggle {
-    min-height: clamp(37px, 4.3dvh, 43px);
-  }
-}
-
-/* The name and its three stars form one left-aligned group.
-   Completion ticks remain pinned to the right side of each card. */
-.game1-landing .game1-landing__month {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-areas: none;
-  gap: 6px;
-}
-
-.game1-landing .game1-landing__month-main {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: clamp(7px, .75vw, 12px);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.game1-landing .game1-landing__month-name {
-  flex: 0 1 auto;
-  min-width: 0;
-  grid-area: auto;
-  white-space: nowrap;
-}
-
-.game1-landing .game1-landing__month-stars {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  grid-area: auto;
-  gap: clamp(2px, .32vw, 5px);
-}
-
-.game1-landing .game1-landing__star {
-  flex: 0 0 auto;
-  width: clamp(16px, 1.55vw, 21px);
-}
-
-.game1-landing .game1-landing__month-check {
-  grid-area: auto;
-  justify-self: end;
-  width: 24px;
-  height: 24px;
-}
-
-.game1-landing .game1-landing__month-name {
-  font-size: clamp(12px, 1.04vw, 16px);
-}
-
-@media (min-width: 601px) and (max-width: 880px) {
-  .game1-landing .game1-landing__panel {
-    width: min(100%, 760px);
-    max-width: 760px;
-    height: min(94%, 710px);
-    flex: 0 1 auto;
-    align-self: center;
-  }
-
-  .game1-landing .game1-landing__month-name {
-    font-size: clamp(11px, 1.55vw, 15px);
-  }
-
-  .game1-landing .game1-landing__star {
-    width: clamp(15px, 2vw, 20px);
-  }
-}
-
-@media (max-width: 600px) {
-  .game1-landing .game1-landing__month {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: none;
-    align-content: center;
-    gap: 4px;
-  }
-
-  .game1-landing .game1-landing__month-name,
-  .game1-landing .game1-landing__month-stars,
-  .game1-landing .game1-landing__month-check {
-    grid-area: auto;
-  }
-
-  .game1-landing .game1-landing__month-main {
-    gap: 5px;
-  }
-
-  .game1-landing .game1-landing__month-name {
-    font-size: clamp(10px, 2.65vw, 13px);
-  }
-
-  .game1-landing .game1-landing__star {
-    width: clamp(12px, 3.35vw, 17px);
-  }
-
-  .game1-landing .game1-landing__month-stars {
-    gap: 1px;
-  }
-
-  .game1-landing .game1-landing__month-check {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-/* One card per line on small phones makes it possible to keep the
-   stars beside even the longest Mi’kmaw month names. */
-@media (max-width: 520px) {
-  .game1-landing .game1-landing__panel {
-    height: 100%;
-    max-width: 100%;
-  }
-
-  .game1-landing .game1-landing__month-list {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(7, minmax(0, 1fr));
-    grid-auto-flow: row;
-    gap: clamp(3px, .7dvh, 6px);
-  }
-
-  .game1-landing .game1-landing__month {
-    padding: clamp(3px, .65dvh, 7px) 10px;
-  }
-
-  .game1-landing .game1-landing__month-name {
-    font-size: clamp(12px, 3.15vw, 14px);
-  }
-
-  .game1-landing .game1-landing__star {
-    width: clamp(14px, 3.8vw, 18px);
-  }
-
-  .game1-landing .game1-landing__month-main {
-    gap: 9px;
-  }
-}
-
-
-/* =============================================================
-   COMPACT RIGHT-ALIGNED WELCOME / LARGER LEFT CHARACTER
-   Applies only to the Game 1 landing view. The gameplay and
-   month-complete screens keep their original styling.
-   ============================================================= */
-@media (min-width: 881px) {
-  .game1-landing .game1-landing__shell {
-    width: min(100%, 1380px);
-  }
-
-  .game1-landing .game1-landing__welcome {
-    display: grid;
-    grid-template-columns: minmax(220px, .38fr) minmax(0, .62fr);
-    gap: clamp(12px, 1.65vw, 26px);
-    align-items: center;
-  }
-
-  .game1-landing .game1-landing__character {
-    position: static;
-    justify-self: center;
-    align-self: center;
-    width: min(108%, 430px);
-    max-width: none;
-    max-height: min(80dvh, 700px);
-    height: auto;
-  }
-
-  .game1-landing .game1-landing__panel {
-    justify-self: end;
-    align-self: center;
-    flex: initial;
-    width: min(100%, 730px);
-    max-width: 730px;
-    height: min(82%, 660px);
-    max-height: 100%;
-    padding: clamp(12px, 1.45vw, 22px);
-    gap: clamp(6px, .95dvh, 12px);
-  }
-
-  .game1-landing .game1-landing__intro h2 {
-    font-size: clamp(30px, 2.65vw, 43px);
-  }
-
-  .game1-landing .game1-landing__intro .game1-landing__subtitle {
-    font-size: clamp(11px, .92vw, 14px);
-  }
-
-  .game1-landing .game1-landing__intro-decoration {
-    width: clamp(38px, 4vw, 52px);
-    border-radius: 15px;
-  }
-
-  .game1-landing .game1-landing__journey {
-    gap: clamp(6px, .9dvh, 11px);
-  }
-
-
-  .game1-landing .game1-landing__month-list {
-    gap: clamp(5px, .8dvh, 10px) clamp(8px, 1vw, 15px);
-  }
-
-  .game1-landing .game1-landing__month {
-    min-height: 0;
-    padding: clamp(4px, .62dvh, 8px) clamp(8px, .75vw, 12px);
-    border-radius: 13px;
-  }
-
-  .game1-landing .game1-landing__month-main {
-    gap: clamp(5px, .56vw, 9px);
-  }
-
-  .game1-landing .game1-landing__month-name {
-    font-size: clamp(11px, .97vw, 15px);
-  }
-
-  .game1-landing .game1-landing__star {
-    width: clamp(14px, 1.35vw, 19px);
-  }
-
-  .game1-landing .game1-landing__month-check {
-    width: 21px;
-    height: 21px;
-    font-size: 13px;
-  }
-
-  .game1-landing .game1-landing__footer {
-    gap: clamp(6px, .75dvh, 9px);
-  }
-
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: clamp(40px, 5.1dvh, 51px);
-    font-size: clamp(15px, 1.19vw, 19px);
-    border-radius: 12px;
-  }
-
-  .game1-landing .game1-landing__toggle {
-    min-height: clamp(35px, 4.3dvh, 43px);
-    font-size: clamp(13px, 1.05vw, 17px);
-  }
-
-  .game1-landing .game1-landing__howto li {
-    min-height: clamp(52px, 8dvh, 89px);
-  }
-}
-
-/* Keep the girl on the left on medium laptop/tablet landscape.
-   On narrow phones the existing full-width layout is preserved. */
-@media (min-width: 741px) and (max-width: 880px) {
-  .game1-landing .game1-landing__welcome {
-    display: grid;
-    grid-template-columns: minmax(140px, .28fr) minmax(0, .72fr);
-    gap: clamp(8px, 1.4vw, 15px);
-    align-items: center;
-  }
-
-  .game1-landing .game1-landing__character {
-    position: static;
-    justify-self: center;
-    width: min(117%, 265px);
-    max-width: none;
-    height: auto;
-    max-height: 70dvh;
-  }
-
-  .game1-landing .game1-landing__panel {
-    justify-self: end;
-    align-self: center;
-    flex: initial;
-    width: 100%;
-    max-width: 680px;
-    height: min(86%, 645px);
-    min-height: 0;
-    padding: clamp(11px, 1.6vw, 17px);
-    gap: clamp(6px, .9dvh, 10px);
-  }
-
-  .game1-landing .game1-landing__intro {
-    padding-right: 0;
-  }
-
-  .game1-landing .game1-landing__intro h2 {
-    font-size: clamp(28px, 3vw, 36px);
-  }
-
-  .game1-landing .game1-landing__month {
-    padding: 5px 7px;
-  }
-
-  .game1-landing .game1-landing__month-name {
-    font-size: clamp(10px, 1.4vw, 13px);
-  }
-
-  .game1-landing .game1-landing__star {
-    width: clamp(12px, 1.7vw, 16px);
-  }
-.game1-landing .game1-landing__month-main {
-    gap: 4px;
-  }
-}
-
-
-/* ================================================================
-   Welcome-screen character adjustment
-   Slightly smaller guide illustration with a livelier soft float.
-   Other pages and the Game 1 completion celebration are unchanged.
-   ================================================================ */
-@media (min-width: 881px) {
-  .game1-landing .game1-landing__character {
-    width: min(108%, 390px);
-    max-height: min(76dvh, 650px);
-  }
-}
-
-@media (min-width: 741px) and (max-width: 880px) {
-  .game1-landing .game1-landing__character {
-    width: min(117%, 245px);
-    max-height: 66dvh;
-  }
-}
-
-@media (max-width: 740px) {
-  .game1-landing .game1-landing__character {
-    height: clamp(63px, 10dvh, 85px);
-  }
-}
-
-@keyframes game1-guide-gentle-bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(calc(-1 * var(--game1-guide-lift))); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .game1-landing .game1-landing__character {
-    --game1-guide-lift: 23px;
-    animation: game1-guide-gentle-bounce 3.65s ease-in-out infinite;
-    will-change: transform;
-  }
-}
-
-@media (min-width: 741px) and (max-width: 880px) and (prefers-reduced-motion: no-preference) {
-  .game1-landing .game1-landing__character { --game1-guide-lift: 18px; }
-}
-
-@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
-  .game1-landing .game1-landing__character { --game1-guide-lift: 13px; }
-}
-
-
-/* Game 1 welcome: larger primary actions after removing the resume banner.
-   This is scoped to the landing panel; Game Complete remains unchanged. */
-.game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-  min-height: clamp(56px, 7.8dvh, 70px);
-  padding: 12px 22px;
-  font-size: clamp(18px, 1.65vw, 23px);
-  border-radius: 15px;
-}
-
-@media (max-width: 880px) {
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: clamp(50px, 7dvh, 60px);
-    padding: 10px 12px;
-    font-size: clamp(16px, 3.9vw, 20px);
-  }
-}
-
-@media (max-height: 690px) {
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: 48px;
-  }
-}
-
-@media (max-height: 570px) {
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: 44px;
-    padding-block: 8px;
-  }
-}
-
-
-/* Game 1 landing: bring the Back link in line with the modern cream/green UI. */
+/* Landing back: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__header .game1-landing__back {
   display: inline-flex;
   align-items: center;
@@ -1674,7 +174,72 @@
     border-color 200ms ease, box-shadow 200ms ease;
 }
 
+/* Landing back: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__header .game1-landing__back:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(113, 91, 55, 0.16), 0 3px 7px rgba(6, 25, 17, 0.12);
+}
+
+/* Landing back: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__header .game1-landing__back:focus-visible {
+  outline: 3px solid #e9ad49;
+  outline-offset: 3px;
+}
+
+/* Landing shell: Defines layout, spacing and appearance for this component. */
+.game1-landing > .game1-landing__shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Responsive or interaction rules for landing header and back link. */
+@media (max-width: 740px) {
+  /* Landing shell: Responsive sizing, positioning or interaction state. */
+  .game1-landing__shell {
+    gap: clamp(5px, 1dvh, 10px);
+    padding: clamp(5px, 1.4vw, 10px);
+  }
+
+}
+
+/* Responsive or interaction rules for landing header and back link. */
+@media (max-width: 480px) {
+  /* Landing header: Responsive sizing, positioning or interaction state. */
+  .game1-landing__header {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 8px 10px;
+  }
+
+  /* Landing header: Responsive sizing, positioning or interaction state. */
+  .game1-landing__header h1 {
+    justify-self: center;
+    font-size: clamp(21px, 5vw, 30px);
+  }
+
+}
+
+/* Responsive or interaction rules for landing header and back link. */
+@media (max-height: 650px) {
+  /* Landing shell: Responsive sizing, positioning or interaction state. */
+  .game1-landing__shell {
+    gap: 5px;
+    padding-block: 6px;
+  }
+
+}
+
+/* Responsive or interaction rules for landing header and back link. */
+@media (min-width: 881px) {
+  /* Landing shell: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__shell {
+    width: min(100%, 1380px);
+  }
+
+}
+
+/* Responsive or interaction rules for landing header and back link. */
 @media (hover: hover) {
+  /* Landing back: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__header .game1-landing__back:hover {
     background: #fffdf4;
     border-color: #d9c493;
@@ -1682,39 +247,425 @@
     transform: translateY(-2px);
     box-shadow: 0 5px 0 rgba(113, 91, 55, 0.18), 0 10px 18px rgba(6, 25, 17, 0.18);
   }
+
 }
 
-.game1-landing .game1-landing__header .game1-landing__back:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(113, 91, 55, 0.16), 0 3px 7px rgba(6, 25, 17, 0.12);
-}
-
-.game1-landing .game1-landing__header .game1-landing__back:focus-visible {
-  outline: 3px solid #e9ad49;
-  outline-offset: 3px;
-}
-
+/* Responsive or interaction rules for landing header and back link. */
 @media (max-width: 600px) {
+  /* Landing shell: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__shell {
+    gap: 7px;
+    padding: 7px;
+  }
+
+  /* Landing header: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__header {
+    border-radius: 14px;
+    padding: 8px 12px;
+  }
+
+  /* Landing back: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__header .game1-landing__back {
     min-height: 42px;
     padding: 8px 14px;
     border-radius: 12px;
     font-size: 14px;
   }
+
 }
 
+/* Responsive or interaction rules for landing header and back link. */
 @media (prefers-reduced-motion: reduce) {
+  /* Landing back: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__header .game1-landing__back {
     transition: none;
   }
+
 }
 
 
-/* ==============================================================
-   COMPACT CENTRED WELCOME + MATCHING GOLD MI’KMAW-STYLE STARS
-   Only the Game 1 landing screen is affected.
-   ============================================================== */
+/* ===========================================================================
+   03  WELCOME LAYOUT AND GUIDE CHARACTER
+   Responsive positioning and the gentle floating guide animation.
+   =========================================================================== */
+
+/* Landing welcome: Defines layout, spacing and appearance for this component. */
+.game1-landing__welcome {
+  display: grid;
+  grid-template-columns: minmax(0, .59fr) minmax(0, 1.41fr);
+  align-items: center;
+  align-self: stretch;
+  gap: clamp(8px, 2vw, 28px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Size the guide character to fit without blocking the month panel. */
+.game1-landing__character {
+  display: block;
+  justify-self: center;
+  align-self: center;
+  width: min(100%, 450px);
+  max-height: min(76dvh, 690px);
+  object-fit: contain;
+  filter: drop-shadow(0 9px 0 rgba(46, 28, 15, .22));
+  transform-origin: center bottom;
+}
+
+/* Landing welcome: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__welcome {
+  grid-template-columns: minmax(160px, .34fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.7vw, 50px);
+  height: 100%;
+  overflow: visible;
+}
+
+/* Size the guide character to fit without blocking the month panel. */
+.game1-landing .game1-landing__character {
+  width: min(100%, 400px);
+  max-height: min(75dvh, 690px);
+  filter: drop-shadow(0 18px 15px rgba(6, 30, 21, .26));
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (max-height: 650px) {
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing__character {
+    max-height: 17dvh;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (prefers-reduced-motion: reduce) {
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing__character {
+    animation: none;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (max-width: 1180px) {
+  /* Landing welcome: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__welcome {
+    grid-template-columns: minmax(135px, .25fr) minmax(0, 1fr);
+    gap: clamp(11px, 1.7vw, 23px);
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (max-width: 880px) {
+  /* Landing welcome: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__welcome {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    position: absolute;
+    top: clamp(12px, 2dvh, 20px);
+    right: clamp(10px, 2vw, 21px);
+    z-index: 2;
+    width: auto;
+    height: clamp(80px, 14dvh, 118px);
+    max-width: 28vw;
+    pointer-events: none;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (max-width: 600px) {
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    top: 12px;
+    height: clamp(67px, 11dvh, 90px);
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (min-width: 881px) {
+  /* Landing welcome: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__welcome {
+    display: grid;
+    grid-template-columns: minmax(220px, .38fr) minmax(0, .62fr);
+    gap: clamp(12px, 1.65vw, 26px);
+    align-items: center;
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    position: static;
+    justify-self: center;
+    align-self: center;
+    max-width: none;
+    height: auto;
+    width: min(108%, 390px);
+    max-height: min(76dvh, 650px);
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (min-width: 741px) and (max-width: 880px) {
+  /* Landing welcome: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__welcome {
+    display: grid;
+    grid-template-columns: minmax(140px, .28fr) minmax(0, .72fr);
+    gap: clamp(8px, 1.4vw, 15px);
+    align-items: center;
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    position: static;
+    justify-self: center;
+    max-width: none;
+    height: auto;
+    width: min(117%, 245px);
+    max-height: 66dvh;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing__character {
+    animation: game1-girl-float 4.5s ease-in-out infinite;
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    --game1-guide-lift: 23px;
+    animation: game1-guide-gentle-bounce 3.65s ease-in-out infinite;
+    will-change: transform;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (min-width: 741px) and (max-width: 880px) and (prefers-reduced-motion: no-preference) {
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    --game1-guide-lift: 18px;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    --game1-guide-lift: 13px;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome layout and guide character. */
+@media (max-width: 740px) {
+  /* Landing welcome: Responsive sizing, positioning or interaction state. */
+  .game1-landing__welcome {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(3px, .7dvh, 9px);
+    min-height: 0;
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing__character {
+    justify-self: center;
+    width: auto;
+    height: clamp(76px, 18dvh, 155px);
+    max-width: 49vw;
+    max-height: none;
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__character {
+    height: clamp(63px, 10dvh, 85px);
+  }
+
+  /* Size the guide character to fit without blocking the month panel. */
+  .game1-landing .game1-landing__welcome > .game1-landing__character {
+    display: none;
+  }
+
+}
+
+/* Animations for welcome layout and guide character (respects media-query playback rules). */
+/* game1-girl-float: retains the established choreography and timings. */
+@keyframes game1-girl-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-13px); }
+}
+
+/* game1-guide-gentle-bounce: retains the established choreography and timings. */
+@keyframes game1-guide-gentle-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(-1 * var(--game1-guide-lift))); }
+}
+
+
+/* ===========================================================================
+   04  WELCOME PANEL AND INTRO HEADING
+   The cream panel is also reused by the completion view and retains shared styling.
+   =========================================================================== */
+
+/* Landing instructions: Defines layout, spacing and appearance for this component. */
+.game1-landing__instructions h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  line-height: 1.1;
+  font-size: clamp(28px, 3.5vw, 48px);
+}
+
+/* Landing instructions: Defines layout, spacing and appearance for this component. */
+.game1-landing__instructions {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 36px);
+  border: 3px solid #6d4f32;
+  border-radius: 18px;
+  background: #fff3d9;
+  box-shadow: inset 0 0 0 4px #fff9ea, 0 6px 0 #182f22;
+  font-size: clamp(15px, 1.65vw, 20px);
+  line-height: 1.4;
+}
+
+/* Landing instructions: Defines layout, spacing and appearance for this component. */
+.game1-landing__instructions ol {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-inline-start: 1.45em;
+}
+
+/* Landing instructions: Defines layout, spacing and appearance for this component. */
+.game1-landing__instructions li::marker {
+  color: #346549;
+  font-weight: 700;
+}
+
+/* Landing instructions: Defines layout, spacing and appearance for this component. */
+.game1-landing__instructions p {
+  margin: 0;
+  color: #385342;
+}
+
+/* Landing panel: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(6px, 1.1dvh, 12px);
+  width: min(100%, 750px);
+  min-width: 0;
+  max-height: 100%;
+  margin-inline: auto;
+  padding: clamp(11px, 1.55vw, 23px);
+  overflow: hidden;
+  background: linear-gradient(165deg, #fff7e5 0%, #fff0d0 100%);
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+/* Landing panel: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel > h2 {
+  flex: 0 0 auto;
+  color: #183e2b;
+  font-size: clamp(29px, 3.6vw, 43px);
+  text-align: center;
+}
+
+/* Landing panel  howto: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel--howto {
+  border-color: #537b55;
+}
+
+/* Landing journey: Defines layout, spacing and appearance for this component. */
+.game1-landing__journey {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2dvh, 12px);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* Landing saved: Defines layout, spacing and appearance for this component. */
+.game1-landing__instructions .game1-landing__saved {
+  padding: clamp(7px, 1.1dvh, 11px) 12px;
+  border-radius: 8px;
+  color: #173d2d;
+  font-size: clamp(12px, 1.25vw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  border-left: 4px solid #346549;
+  background: #e2edda;
+}
+
+/* Landing play: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel .game1-landing__play {
+  border-color: #163a29;
+  background: linear-gradient(180deg, #478864, #20533b);
+  color: #fff9e8;
+  box-shadow: 0 5px 0 #153a28, 0 9px 15px rgba(16, 42, 29, .20);
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel .wooden-button:active {
+  transform: translateY(3px) scale(.99);
+  box-shadow: 0 1px 0 rgba(60, 39, 18, .3);
+}
+
+/* Landing panel: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel button:focus-visible {
+  outline: 3px solid #ebac24;
+  outline-offset: 3px;
+}
+
+/* Landing panel: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel a:focus-visible {
+  outline: 3px solid #ebac24;
+  outline-offset: 3px;
+}
+
+/* Landing panel: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  width: 100%;
+  max-width: 1030px;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  gap: clamp(10px, 1.55dvh, 19px);
+  padding: clamp(17px, 2.25vw, 35px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .85);
+  border-radius: clamp(20px, 2.2vw, 29px);
+  background: radial-gradient(circle at 100% 0, rgba(246, 216, 140, .21), transparent 38%),
+    linear-gradient(155deg, rgba(255, 252, 241, .98), rgba(250, 242, 220, .97));
+  box-shadow: 0 20px 48px rgba(8, 28, 19, .23), inset 0 1px rgba(255, 255, 255, .9);
+}
+
+/* Landing intro: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__intro {
+  justify-content: space-between;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1725,7 +676,25 @@
   padding: 0;
 }
 
+/* Landing intro copy: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__intro-copy {
+  min-width: 0;
+}
+
+/* Landing eyebrow: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__eyebrow {
+  display: block;
+  margin-bottom: clamp(3px, .5dvh, 8px);
+  color: #7c9457;
+  font-size: clamp(10px, .85vw, 12px);
+  font-weight: 900;
+  letter-spacing: .17em;
+}
+
+/* Landing intro: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__intro h2 {
+  font-family: Georgia, serif;
+  letter-spacing: -.035em;
   margin: 0;
   min-width: 0;
   color: #154932;
@@ -1735,7 +704,24 @@
   white-space: nowrap;
 }
 
+/* Landing subtitle: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__intro .game1-landing__subtitle {
+  margin-top: clamp(5px, .65dvh, 10px);
+  color: #687b69;
+  font-size: clamp(12px, 1vw, 16px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Use matching decorative stars either side of the greeting. */
 .game1-landing .game1-landing__intro-decoration {
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+  border: 1px solid #dfca96;
+  background: linear-gradient(150deg, #fff5d9, #e9d7a9);
+  box-shadow: 0 5px 15px rgba(125, 95, 44, .1);
+  color: #b17e35;
+  font-size: clamp(23px, 2.6vw, 36px);
   display: grid;
   place-items: center;
   width: clamp(35px, 3.6vw, 46px);
@@ -1743,21 +729,222 @@
   border-radius: 14px;
 }
 
-
+/* Landing journey: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__journey {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: stretch;
+  min-height: 0;
   gap: clamp(5px, .75dvh, 9px);
 }
 
-.game1-landing .game1-landing__month-list {
-  gap: clamp(5px, .7dvh, 8px) clamp(7px, .85vw, 12px);
+/* Landing play: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__panel .game1-landing__play {
+  background: linear-gradient(130deg, #397956, #1d5239);
+  color: #fffaf1;
 }
 
-.game1-landing .game1-landing__month {
-  padding-block: clamp(4px, .55dvh, 7px);
+/* Landing panel  howto: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+  gap: clamp(7px, 1dvh, 11px);
 }
 
-@media (min-width: 881px) {
+/* Landing journey: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__journey {
+  gap: 0;
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Landing play: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel .game1-landing__play:hover {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 10px 18px rgba(18, 80, 47, .25);
+    filter: brightness(1.06);
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-width: 1180px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__panel {
+    padding: clamp(15px, 1.8vw, 24px);
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-width: 880px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    flex: 1 1 auto;
+    max-width: none;
+    height: 100%;
+    padding: clamp(12px, 2.1vw, 21px);
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro {
+    padding-right: clamp(72px, 14vw, 120px);
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-width: 600px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    gap: clamp(8px, 1.15dvh, 12px);
+    border-radius: 19px;
+    padding: clamp(11px, 2.6vw, 17px);
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro {
+    padding-right: clamp(72px, 23vw, 95px);
+  }
+
+  /* Landing subtitle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro .game1-landing__subtitle {
+    max-width: 250px;
+    font-size: clamp(11px, 2.6vw, 13px);
+  }
+
+  /* Landing eyebrow: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__eyebrow {
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-height: 690px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    gap: 7px;
+    padding-block: 10px;
+  }
+
+  /* Landing subtitle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro .game1-landing__subtitle {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-height: 570px) {
+  /* Landing eyebrow: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__eyebrow {
+    display: none;
+  }
+
+  /* Landing subtitle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro .game1-landing__subtitle {
+    display: none;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Landing panel body: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel-body {
+    animation: game1-view-switch 350ms cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel > h2 {
+    animation: game1-title-switch 280ms ease-out both;
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro h2 {
+    animation: game1-title-switch 320ms ease-out both;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (prefers-reduced-motion: reduce) {
+  /* Landing panel body: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel-body {
+    animation: none;
+  }
+
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel > h2 {
+    animation: none;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel .wooden-button {
+    transition: none;
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro h2 {
+    animation: none;
+    transition: none;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (min-width: 601px) and (max-width: 880px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    width: min(100%, 760px);
+    max-width: 760px;
+    height: min(94%, 710px);
+    flex: 0 1 auto;
+    align-self: center;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-width: 520px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    height: 100%;
+    max-width: 100%;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-width: 380px) {
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro {
+    padding-right: 59px;
+    gap: 3px;
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro h2 {
+    font-size: 21px;
+  }
+
+  /* Use matching decorative stars either side of the greeting. */
+  .game1-landing .game1-landing__intro-decoration {
+    width: 24px;
+  }
+
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (min-width: 881px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    justify-self: end;
+    align-self: center;
+    flex: initial;
+    max-height: 100%;
     width: min(100%, 685px);
     max-width: 685px;
     height: min(77%, 610px);
@@ -1765,68 +952,272 @@
     gap: clamp(6px, .75dvh, 10px);
   }
 
-  .game1-landing .game1-landing__footer {
-    gap: clamp(5px, .65dvh, 8px);
+  /* Landing subtitle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro .game1-landing__subtitle {
+    font-size: clamp(11px, .92vw, 14px);
   }
 
-  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
-    min-height: clamp(51px, 6.5dvh, 62px);
+  /* Landing panel  howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    width: min(100%, 660px);
+    max-width: 660px;
+    height: min(75%, 590px);
+    padding: clamp(12px, 1.25vw, 18px);
   }
+
 }
 
+/* Responsive or interaction rules for welcome panel and intro heading. */
 @media (min-width: 741px) and (max-width: 880px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel {
+    justify-self: end;
+    align-self: center;
+    flex: initial;
+    width: 100%;
+    max-width: 680px;
+    height: min(86%, 645px);
+    min-height: 0;
+    padding: clamp(11px, 1.6vw, 17px);
+    gap: clamp(6px, .9dvh, 10px);
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__intro {
     padding-right: 0;
   }
 
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__intro h2 {
     font-size: clamp(25px, 3vw, 35px);
   }
-}
 
-@media (max-width: 740px) {
-  .game1-landing .game1-landing__intro {
-    /* Preserve room for the small floating girl on mobile. */
-    padding-right: clamp(64px, 19vw, 96px);
-    gap: clamp(3px, 1vw, 8px);
+  /* Landing panel  howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    width: min(100%, 630px);
+    max-width: 630px;
+    height: min(84%, 620px);
   }
 
+}
+
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-width: 740px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel {
+    align-self: stretch;
+    max-height: 100%;
+    gap: clamp(5px, 1dvh, 10px);
+    padding: clamp(8px, 2.3vw, 18px);
+  }
+
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel > h2 {
+    font-size: clamp(27px, 6vw, 39px);
+  }
+
+  /* Landing saved: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel .game1-landing__saved {
+    padding: 6px 8px;
+    font-size: clamp(11px, 2.8vw, 14px);
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__intro {
+    gap: clamp(3px, 1vw, 8px);
+    padding-right: 0;
+  }
+
+  /* Landing intro: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__intro h2 {
     font-size: clamp(21px, 5.6vw, 31px);
   }
 
+  /* Use matching decorative stars either side of the greeting. */
   .game1-landing .game1-landing__intro-decoration {
     display: grid;
     width: clamp(25px, 7vw, 34px);
     border-radius: 10px;
   }
 
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__panel {
     gap: clamp(5px, .85dvh, 9px);
   }
+
+  /* Landing panel  howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    height: min(100%, 620px);
+    align-self: center;
+  }
+
 }
 
+/* Responsive or interaction rules for welcome panel and intro heading. */
+@media (max-height: 650px) {
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel {
+    gap: 5px;
+    padding-block: 8px;
+  }
+
+  /* Landing panel: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel > h2 {
+    font-size: clamp(23px, 5dvh, 34px);
+  }
+
+  /* Landing panel  howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
+    gap: 5px;
+  }
+
+}
+
+/* Tiny phones: keep heading decorations tightly grouped. */
 @media (max-width: 380px) {
   .game1-landing .game1-landing__intro {
-    padding-right: 59px;
     gap: 3px;
   }
-
-  .game1-landing .game1-landing__intro h2 {
-    font-size: 21px;
-  }
-
   .game1-landing .game1-landing__intro-decoration {
     width: 24px;
   }
 }
 
+/* Animations for welcome panel and intro heading (respects media-query playback rules). */
+/* game1-view-switch: retains the established choreography and timings. */
+@keyframes game1-view-switch {
+  from { opacity: .05; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 
-/* ==============================================================
-   SELECT A MONTH ON THE WELCOME SCREEN
-   Buttons keep the existing progress-card layout and stars.
-   ============================================================= */
+/* game1-title-switch: retains the established choreography and timings. */
+@keyframes game1-title-switch {
+  from { opacity: .4; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ===========================================================================
+   05  MONTH-SELECTION CARDS, STARS, AND CHECKMARKS
+   Seven months, earned progress and selected states.
+   =========================================================================== */
+
+/* Landing month list: Defines layout, spacing and appearance for this component. */
+.game1-landing__month-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: clamp(5px, 1.1dvh, 10px) clamp(8px, 1.1vw, 15px);
+  height: clamp(176px, 30dvh, 242px);
+  min-height: 0;
+  padding: 2px 3px 4px;
+  overflow: hidden;
+}
+
+/* Landing month: Defines layout, spacing and appearance for this component. */
+.game1-landing__month {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 26px;
+  align-items: center;
+  gap: clamp(5px, .8vw, 12px);
+  min-width: 0;
+  min-height: 0;
+  padding: 4px clamp(7px, .9vw, 12px);
+  border: 2px solid #e1cca9;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffaf0, #f6e8ca);
+  box-shadow: 0 2px 0 rgba(114, 78, 37, .16);
+}
+
+/* Landing month  current: Defines layout, spacing and appearance for this component. */
+.game1-landing__month--current {
+  border-color: #5f9871;
+  background: #f0f5e5;
+}
+
+/* Provide a persistent completed-month visual state. */
+.game1-landing__month--complete {
+  background: linear-gradient(180deg, #edf4e3, #e2edcf);
+}
+
+/* Landing month name: Defines layout, spacing and appearance for this component. */
+.game1-landing__month-name {
+  min-width: 0;
+  color: #274632;
+  font-size: clamp(13px, 1.4vw, 18px);
+  font-weight: 850;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Landing month stars: Defines layout, spacing and appearance for this component. */
+.game1-landing__month-stars {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, .5vw, 7px);
+}
+
+/* Landing star: Defines layout, spacing and appearance for this component. */
+.game1-landing__star {
+  display: block;
+  width: clamp(18px, 2.1vw, 28px);
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 1px 1px rgba(60, 39, 18, .3));
+}
+
+/* Landing star  earned: Defines layout, spacing and appearance for this component. */
+.game1-landing__star--earned {
+  filter: drop-shadow(0 0 3px rgba(255, 196, 42, .4));
+}
+
+/* Landing month check: Defines layout, spacing and appearance for this component. */
+.game1-landing__month-check {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+/* Landing month check  done: Defines layout, spacing and appearance for this component. */
+.game1-landing__month-check--done {
+  border: 2px solid #2f7650;
+  border-radius: 50%;
+  background: #2f7650;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* Landing month list: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month-list {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  min-height: 0;
+  height: auto;
+  padding: 2px 1px 4px;
+  overflow: visible;
+  gap: clamp(5px, .85dvh, 10px) clamp(7px, 1vw, 13px);
+}
+
+/* Landing month: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__month {
+  display: grid;
+  align-items: center;
+  min-height: 0;
+  padding: clamp(8px, 1dvh, 14px) clamp(10px, 1.05vw, 17px);
+  border: 1.5px solid #eadfc9;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .83);
+  box-shadow: 0 4px 14px rgba(54, 62, 38, .045);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: none;
+  gap: 6px;
   width: 100%;
   min-width: 0;
   margin: 0;
@@ -1841,20 +1232,96 @@
     border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.game1-landing .game1-landing__month--selected,
-.game1-landing .game1-landing__month--selected.game1-landing__month--complete {
+/* Provide a persistent completed-month visual state. */
+.game1-landing .game1-landing__month--complete {
+  border-color: #c5dec6;
+  background: linear-gradient(135deg, #f6fbf0, #edf5e7);
+}
+
+/* Landing month  current: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month--current {
+  border: 2px solid #42835c;
+  background: linear-gradient(120deg, #f0f8e9, #e2efda);
+  box-shadow: 0 4px 15px rgba(37, 97, 62, .13);
+}
+
+/* Landing month name: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month-name {
+  color: #294c39;
+  font-weight: 850;
+  line-height: 1.16;
+  flex: 0 1 auto;
+  min-width: 0;
+  grid-area: auto;
+  white-space: nowrap;
+  font-size: clamp(12px, 1.04vw, 16px);
+}
+
+/* Landing month stars: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month-stars {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  grid-area: auto;
+  gap: clamp(2px, .32vw, 5px);
+}
+
+/* Landing star: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__star {
+  flex: 0 0 auto;
+  width: clamp(16px, 1.55vw, 21px);
+}
+
+/* Landing month check: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month-check {
+  grid-area: auto;
+  justify-self: end;
+  width: 24px;
+  height: 24px;
+}
+
+/* Landing month check  done: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month-check--done {
+  border: none;
+  background: #2e8056;
+  box-shadow: 0 2px 6px rgba(37, 104, 70, .2);
+  color: #fff;
+  font-size: 16px;
+}
+
+/* Landing month main: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__month-main {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(7px, .75vw, 12px);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Emphasize the chosen month without disturbing earned progress. */
+.game1-landing .game1-landing__month--selected {
   border: 2px solid #246a44;
   background: linear-gradient(125deg, #e7f3df 0%, #d1e9c7 100%);
-  box-shadow:
-    0 0 0 2px rgba(44, 119, 69, .17),
+  box-shadow: 0 0 0 2px rgba(44, 119, 69, .17),
     0 5px 15px rgba(22, 82, 44, .17);
 }
 
+/* Emphasize the chosen month without disturbing earned progress. */
+.game1-landing .game1-landing__month--selected.game1-landing__month--complete {
+  border: 2px solid #246a44;
+  background: linear-gradient(125deg, #e7f3df 0%, #d1e9c7 100%);
+  box-shadow: 0 0 0 2px rgba(44, 119, 69, .17),
+    0 5px 15px rgba(22, 82, 44, .17);
+}
+
+/* Emphasize the chosen month without disturbing earned progress. */
 .game1-landing .game1-landing__month--selected .game1-landing__month-name {
   color: #145b35;
   font-weight: 950;
 }
 
+/* Landing month: Defines layout, spacing and appearance for this component. */
 .game1-landing .game1-landing__month:focus-visible {
   outline: 3px solid #e9aa40;
   outline-offset: 2px;
@@ -1862,219 +1329,655 @@
   z-index: 1;
 }
 
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month {
+    animation: game1-month-arrive 280ms ease-out both;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month:nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month:nth-child(3) {
+    animation-delay: 75ms;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month:nth-child(4) {
+    animation-delay: 105ms;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month:nth-child(5) {
+    animation-delay: 135ms;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month:nth-child(6) {
+    animation-delay: 165ms;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month:nth-child(7) {
+    animation-delay: 195ms;
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-width: 740px) {
+  /* Landing month list: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month-list {
+    height: clamp(154px, 27dvh, 205px);
+    gap: 5px 7px;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, auto) minmax(0, auto);
+    grid-template-areas: "name check"
+      "stars stars";
+    gap: 1px 4px;
+    padding: 3px 7px;
+    border-radius: 9px;
+  }
+
+  /* Landing month name: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month-name {
+    grid-area: name;
+    font-size: clamp(11px, 2.8vw, 14px);
+  }
+
+  /* Landing month stars: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month-stars {
+    grid-area: stars;
+    gap: 3px;
+  }
+
+  /* Landing star: Responsive sizing, positioning or interaction state. */
+  .game1-landing__star {
+    width: clamp(16px, 4vw, 22px);
+  }
+
+  /* Landing month check: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month-check {
+    grid-area: check;
+    width: 19px;
+    height: 19px;
+    font-size: 12px;
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-height: 650px) {
+  /* Landing month list: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month-list {
+    height: clamp(140px, 26dvh, 178px);
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(34, 70, 44, .10);
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-width: 1180px) {
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-width: 880px) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month {
+    padding-inline: clamp(9px, 1.4vw, 14px);
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-height: 690px) {
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-height: 570px) {
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (min-width: 601px) and (max-width: 880px) {
+  /* Landing month name: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-name {
+    font-size: clamp(11px, 1.55vw, 15px);
+  }
+
+  /* Landing star: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__star {
+    width: clamp(15px, 2vw, 20px);
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-width: 600px) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month {
+    padding: 6px 9px;
+    border-radius: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: none;
+    align-content: center;
+    gap: 4px;
+  }
+
+  /* Landing month name: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-name {
+    grid-area: auto;
+    font-size: clamp(10px, 2.65vw, 13px);
+  }
+
+  /* Landing month stars: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-stars {
+    grid-area: auto;
+    gap: 1px;
+  }
+
+  /* Landing star: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__star {
+    width: clamp(12px, 3.35vw, 17px);
+  }
+
+  /* Landing month check: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-check {
+    font-size: 11px;
+    grid-area: auto;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Landing month main: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-main {
+    gap: 5px;
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (max-width: 520px) {
+  /* Landing month list: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-list {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month {
+    padding: clamp(3px, .65dvh, 7px) 10px;
+  }
+
+  /* Landing month name: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-name {
+    font-size: clamp(12px, 3.15vw, 14px);
+  }
+
+  /* Landing star: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__star {
+    width: clamp(14px, 3.8vw, 18px);
+  }
+
+  /* Landing month main: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-main {
+    gap: 9px;
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (min-width: 881px) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month {
+    min-height: 0;
+    padding: clamp(4px, .62dvh, 8px) clamp(8px, .75vw, 12px);
+    border-radius: 13px;
+  }
+
+  /* Landing month main: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-main {
+    gap: clamp(5px, .56vw, 9px);
+  }
+
+  /* Landing month name: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-name {
+    font-size: clamp(11px, .97vw, 15px);
+  }
+
+  /* Landing star: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__star {
+    width: clamp(14px, 1.35vw, 19px);
+  }
+
+  /* Landing month check: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-check {
+    width: 21px;
+    height: 21px;
+    font-size: 13px;
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
+@media (min-width: 741px) and (max-width: 880px) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month {
+    padding: 5px 7px;
+  }
+
+  /* Landing month name: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-name {
+    font-size: clamp(10px, 1.4vw, 13px);
+  }
+
+  /* Landing star: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__star {
+    width: clamp(12px, 1.7vw, 16px);
+  }
+
+  /* Landing month main: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month-main {
+    gap: 4px;
+  }
+
+}
+
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
 @media (hover: hover) and (pointer: fine) {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
   .game1-landing .game1-landing__month:hover {
     border-color: #5e9c72;
     box-shadow: 0 6px 18px rgba(25, 82, 49, .15);
   }
 
+  /* Emphasize the chosen month without disturbing earned progress. */
   .game1-landing .game1-landing__month--selected:hover {
     border-color: #246a44;
     box-shadow: 0 0 0 2px rgba(44, 119, 69, .18),
       0 8px 20px rgba(22, 82, 44, .17);
   }
+
 }
 
+/* Responsive or interaction rules for month-selection cards, stars, and checkmarks. */
 @media (prefers-reduced-motion: reduce) {
-  .game1-landing .game1-landing__month { transition: none; }
-}
-
-
-/* Consistent cream-and-forest-green Back button in Game 1 gameplay. */
-.game1-screen .game1-header-left > .wooden-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 10px 20px;
-  border: 1px solid #e3d8b8;
-  border-radius: 14px;
-  background: #fff8e9;
-  color: #20543b;
-  font-family: inherit;
-  font-size: clamp(14px, 1.15vw, 17px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  box-shadow: 0 3px 0 rgba(113, 91, 55, 0.2),
-              0 7px 15px rgba(6, 25, 17, 0.14);
-  transition: transform 200ms ease, background-color 200ms ease,
-              border-color 200ms ease, box-shadow 200ms ease;
-}
-
-@media (hover: hover) {
-  .game1-screen .game1-header-left > .wooden-button:hover:not(:disabled) {
-    background: #fffdf4;
-    border-color: #d9c493;
-    color: #17452e;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 0 rgba(113, 91, 55, 0.18),
-                0 10px 18px rgba(6, 25, 17, 0.18);
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing__month {
+    animation: none;
   }
-}
 
-.game1-screen .game1-header-left > .wooden-button:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(113, 91, 55, 0.16),
-              0 3px 7px rgba(6, 25, 17, 0.12);
-}
-
-.game1-screen .game1-header-left > .wooden-button:focus-visible {
-  outline: 3px solid #e9ad49;
-  outline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-  .game1-screen .game1-header-left > .wooden-button {
-    min-height: 42px;
-    padding: 8px 14px;
-    border-radius: 12px;
-    font-size: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game1-screen .game1-header-left > .wooden-button {
+  /* Landing month: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__month {
+    animation: none;
     transition: none;
   }
+
 }
 
-/* Smooth crossfade between fall, winter and spring backgrounds.
-   The images remain mounted and already loaded while their opacity changes. */
-.game1-landing {
-  position: relative;
-  isolation: isolate;
-  background-image: none;
-}
-
-.game1-landing__season-layers {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.game1-landing__season-layer {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  transition: opacity 800ms ease-in-out;
-  will-change: opacity;
-}
-
-.game1-landing__season-layer--active {
-  opacity: 1;
-}
-
-.game1-landing > .game1-landing__shell {
-  position: relative;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game1-landing__season-layer {
-    transition: none;
-    will-change: auto;
-  }
-}
-
-
-/* ===============================================================
-   GAME 1 LANDING — COMPACT MONTH PROGRESS (NO TOTAL-STARS BANNER)
-   Integrated into this existing stylesheet; no extra CSS imports.
-   The individual month stars and completion ticks remain visible.
-   =============================================================== */
-
-/* Compact only the Welcome / month-selection panel, not How to Play. */
-.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
-  gap: clamp(7px, 1dvh, 11px);
-}
-
-.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__journey {
-  gap: 0;
-}
-
-.game1-landing .game1-landing__month-list {
-  gap: clamp(5px, .85dvh, 10px) clamp(7px, 1vw, 13px);
-}
-
+/* Vertical rhythm for every month card. This final declaration is located
+   beside the month styles because it supersedes their earlier media shorthands. */
 .game1-landing .game1-landing__month {
   padding-block: clamp(4px, .6dvh, 8px);
 }
 
-/* Modestly taller Play / Restart buttons with the recovered space. */
-.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
-  min-height: clamp(54px, 8dvh, 70px);
-  padding-block: clamp(10px, 1.4dvh, 15px);
+/* Animations for month-selection cards, stars, and checkmarks (respects media-query playback rules). */
+/* game1-month-arrive: retains the established choreography and timings. */
+@keyframes game1-month-arrive {
+  from { opacity: .35; transform: translateY(7px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@media (min-width: 881px) {
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
-    width: min(100%, 660px);
-    max-width: 660px;
-    height: min(75%, 590px);
-    padding: clamp(12px, 1.25vw, 18px);
-  }
+
+/* ===========================================================================
+   06  PLAY / RESET BUTTONS AND TRANSITIONS
+   Keep interactive states beside button definitions.
+   =========================================================================== */
+
+/* Reset controls: keep click feedback and the hover colour distinct from Play. */
+.game1-landing__instructions .game1-landing__reset-message {
+  padding: clamp(7px, 1.1dvh, 11px) 12px;
+  border-radius: 8px;
+  font-size: clamp(12px, 1.25vw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  border: 2px solid #90bf96;
+  border-left: 5px solid #27804c;
+  background: #e1f4df;
+  color: #155b35;
 }
 
-@media (min-width: 741px) and (max-width: 880px) {
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
-    width: min(100%, 630px);
-    max-width: 630px;
-    height: min(84%, 620px);
-  }
+/* Landing actions: Defines layout, spacing and appearance for this component. */
+.game1-landing__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 16px);
+  width: 100%;
 }
 
-@media (max-width: 740px) {
-  /* No girl on the Game 1 landing page on phones. */
-  .game1-landing .game1-landing__welcome > .game1-landing__character {
-    display: none;
-  }
-
-  /* Remove the space previously reserved for the illustration. */
-  .game1-landing .game1-landing__intro {
-    padding-right: 0;
-  }
-
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
-    height: min(100%, 620px);
-    align-self: center;
-  }
-
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
-    min-height: clamp(51px, 7.5dvh, 62px);
-  }
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-landing__panel .game1-landing__actions .wooden-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(40px, 6.3dvh, 56px);
+  margin: 0;
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 2px solid;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: clamp(15px, 1.7vw, 21px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
 }
 
-@media (max-height: 650px) {
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) {
-    gap: 5px;
-  }
-
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
-    min-height: 47px;
-    padding-block: 8px;
-  }
+/* Landing toggle: Defines layout, spacing and appearance for this component. */
+.game1-landing__toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(40px, 6.3dvh, 56px);
+  margin: 0;
+  padding: 8px 12px;
+  overflow: hidden;
+  border: 2px solid;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: clamp(15px, 1.7vw, 21px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+  border-color: #9e805b;
+  background: linear-gradient(180deg, #fff7e9, #ead9b9);
+  color: #28503b;
+  box-shadow: 0 4px 0 #9c7c50;
 }
 
-@media (max-height: 540px) {
-  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
-    min-height: 43px;
-  }
+/* Reset controls: keep click feedback and the hover colour distinct from Play. */
+.game1-landing__panel .game1-landing__reset {
+  border-color: #66391f;
+  background: linear-gradient(180deg, #c58b4b, #95552d);
+  color: #fff9e8;
+  box-shadow: 0 5px 0 #61351f, 0 9px 15px rgba(65, 35, 16, .17);
 }
 
-/* GAME 1 LANDING: warm maple-red Restart hover */
+/* Landing toggle: Defines layout, spacing and appearance for this component. */
+.game1-landing__toggle:active {
+  transform: translateY(3px) scale(.99);
+  box-shadow: 0 1px 0 rgba(60, 39, 18, .3);
+}
+
+/* Reset controls: keep click feedback and the hover colour distinct from Play. */
+.game1-landing .game1-landing__reset-message {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(8px, 1dvh, 12px) clamp(12px, 1.15vw, 18px);
+  border: 1px solid #d7e4ce;
+  border-radius: 13px;
+  background: #edf5e9;
+  color: #315840;
+  font-weight: 800;
+}
+
+/* Landing footer: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: clamp(8px, 1dvh, 13px);
+  width: 100%;
+}
+
+/* Landing actions: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__actions {
+  gap: clamp(10px, 1.3vw, 18px);
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+  border: 0;
+  font-family: inherit;
+  font-weight: 900;
+  letter-spacing: .015em;
+  box-shadow: 0 5px 13px rgba(19, 58, 36, .13);
+  min-height: clamp(56px, 7.8dvh, 70px);
+  padding: 12px 22px;
+  font-size: clamp(18px, 1.65vw, 23px);
+  border-radius: 15px;
+}
+
+/* Reset controls: keep click feedback and the hover colour distinct from Play. */
 .game1-landing .game1-landing__panel .game1-landing__reset {
+  background: #faf6ec;
+  color: #6f5535;
+  border: 1.5px solid #dbcab2;
+  box-shadow: 0 3px 9px rgba(56, 39, 19, .06);
   transition: background 180ms ease, color 180ms ease,
               border-color 180ms ease, box-shadow 180ms ease,
               transform 180ms ease;
 }
 
+/* Landing toggle: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__toggle {
+  min-height: clamp(40px, 5dvh, 49px);
+  border: 1px solid #dcd6c4;
+  border-radius: 13px;
+  background: rgba(245, 241, 230, .62);
+  color: #3d6048;
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-weight: 850;
+  box-shadow: none;
+}
+
+/* Wooden button: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+  min-height: clamp(54px, 8dvh, 70px);
+  padding-block: clamp(10px, 1.4dvh, 15px);
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (prefers-reduced-motion: reduce) {
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing__toggle {
+    transition: none;
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel .game1-landing__actions .wooden-button:hover {
+    transform: translateY(-3px) scale(1.015);
+    filter: brightness(1.07);
+  }
+
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing__toggle:hover {
+    transform: translateY(-3px) scale(1.015);
+    filter: brightness(1.07);
+  }
+
+  /* Reset controls: keep click feedback and the hover colour distinct from Play. */
+  .game1-landing .game1-landing__panel .game1-landing__reset:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(46, 65, 37, .1);
+    filter: brightness(1.015);
+  }
+
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(46, 65, 37, .1);
+    filter: brightness(1.015);
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-width: 600px) {
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__toggle {
+    min-height: clamp(36px, 5dvh, 43px);
+    font-size: clamp(13px, 3.4vw, 16px);
+  }
+
+  /* Reset controls: keep click feedback and the hover colour distinct from Play. */
+  .game1-landing .game1-landing__reset-message {
+    padding: 7px 10px;
+    font-size: clamp(10px, 2.7vw, 13px);
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-width: 880px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: clamp(50px, 7dvh, 60px);
+    padding: 10px 12px;
+    font-size: clamp(16px, 3.9vw, 20px);
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-height: 690px) {
+  /* Landing footer: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__footer {
+    gap: 6px;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: 48px;
+  }
+
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__toggle {
+    min-height: 35px;
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-height: 570px) {
+  /* Reset controls: keep click feedback and the hover colour distinct from Play. */
+  .game1-landing .game1-landing__reset-message {
+    padding-block: 4px;
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (min-width: 881px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: clamp(51px, 6.5dvh, 62px);
+  }
+
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__toggle {
+    min-height: clamp(35px, 4.3dvh, 43px);
+    font-size: clamp(13px, 1.05vw, 17px);
+  }
+
+  /* Landing footer: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__footer {
+    gap: clamp(5px, .65dvh, 8px);
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-width: 740px) {
+  /* Reset controls: keep click feedback and the hover colour distinct from Play. */
+  .game1-landing__panel .game1-landing__reset-message {
+    padding: 6px 8px;
+    font-size: clamp(11px, 2.8vw, 14px);
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing__panel .game1-landing__actions .wooden-button {
+    min-height: clamp(35px, 6dvh, 46px);
+    font-size: clamp(14px, 3.8vw, 18px);
+  }
+
+  /* Landing toggle: Responsive sizing, positioning or interaction state. */
+  .game1-landing__toggle {
+    min-height: clamp(35px, 6dvh, 46px);
+    font-size: clamp(14px, 3.8vw, 18px);
+  }
+
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+    min-height: clamp(51px, 7.5dvh, 62px);
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-height: 650px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+    min-height: 47px;
+    padding-block: 8px;
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
+@media (max-height: 540px) {
+  /* Wooden button: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__panel:not(.game1-landing__panel--howto) .game1-landing__actions .wooden-button {
+    min-height: 43px;
+  }
+
+}
+
+/* Responsive or interaction rules for play / reset buttons and transitions. */
 @media (hover: hover) and (pointer: fine) {
+  /* Reset controls: keep click feedback and the hover colour distinct from Play. */
   .game1-landing .game1-landing__panel .game1-landing__reset:hover {
     background: linear-gradient(180deg, #c74d43 0%, #962f2c 100%);
     border-color: #782b28;
@@ -2083,240 +1986,198 @@
     filter: none;
     transform: translateY(-2px);
   }
+
 }
 
-/* Completion celebration: grey star pop, then overlapping quadrant fills.
-   These are independent SVG layers, not the score-based gameplay stars. */
-.game1-complete-screen .game1-stars--completion-sequence {
+
+/* ===========================================================================
+   07  INSTRUCTIONS AND STATUS TEXT
+   Text and instructions belonging to the landing view.
+   =========================================================================== */
+
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing__howto {
+  display: grid;
+  align-content: center;
+  gap: clamp(8px, 1.7dvh, 18px);
+  min-width: 0;
+}
+
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing__howto ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 1.2dvh, 12px) 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: game1-help;
+}
+
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing__howto li {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
-  width: fit-content;
-  max-width: 100%;
-  gap: 18px;
-  padding: 0;
-  margin-inline: auto;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
+  min-height: 72px;
+  padding: clamp(11px, 1.5vw, 19px);
+  border: 2px solid #dbc6a1;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #254431;
+  font-size: clamp(14px, 1.55vw, 19px);
+  font-weight: 650;
+  line-height: 1.3;
+  counter-increment: game1-help;
 }
 
-.game1-complete-screen .game1-completion-star {
-  display: block;
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing__howto li::before {
+  display: grid;
   flex: 0 0 auto;
-  width: clamp(54px, 6vw, 72px);
-  height: auto;
-  aspect-ratio: 1;
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .38));
+  place-items: center;
+  content: counter(game1-help);
+  width: 30px;
+  height: 30px;
+  margin-right: 11px;
+  border-radius: 50%;
+  background: #276649;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
 }
 
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing__howto p {
+  font-size: clamp(14px, 1.55vw, 19px);
+}
+
+/* Landing saved: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__saved {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(8px, 1dvh, 12px) clamp(12px, 1.15vw, 18px);
+  border: 1px solid #d7e4ce;
+  border-radius: 13px;
+  background: #edf5e9;
+  color: #315840;
+  font-weight: 800;
+}
+
+/* Landing saved dot: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__saved-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #37815c;
+  box-shadow: 0 0 0 4px rgba(61, 145, 98, .13);
+}
+
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__howto {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: clamp(12px, 1.65dvh, 20px);
+}
+
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__howto ol {
+  gap: clamp(10px, 1.35dvh, 16px);
+}
+
+/* Landing howto: Defines layout, spacing and appearance for this component. */
+.game1-landing .game1-landing__howto li {
+  min-height: clamp(64px, 10dvh, 115px);
+  border: 1px solid #e6d7bd;
+  border-radius: 16px;
+  background: #fffdf7;
+}
+
+/* Responsive or interaction rules for instructions and status text. */
+@media (max-width: 740px) {
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing__howto {
+    gap: clamp(5px, 1.3dvh, 10px);
+  }
+
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing__howto li {
+    min-height: clamp(58px, 12dvh, 90px);
+    padding: clamp(7px, 1.6vw, 12px);
+    font-size: clamp(12px, 3.1vw, 15px);
+  }
+
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing__howto li::before {
+    width: 23px;
+    height: 23px;
+    margin-right: 6px;
+    font-size: 13px;
+  }
+
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing__howto p {
+    font-size: clamp(12px, 3vw, 15px);
+  }
+
+}
+
+/* Responsive or interaction rules for instructions and status text. */
+@media (max-height: 650px) {
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing__howto li {
+    min-height: 50px;
+  }
+
+}
+
+/* Responsive or interaction rules for instructions and status text. */
 @media (max-width: 600px) {
-  .game1-complete-screen .game1-stars--completion-sequence { gap: 12px; }
-  .game1-complete-screen .game1-completion-star { width: clamp(48px, 13vw, 62px); }
+  /* Landing saved: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__saved {
+    padding: 7px 10px;
+    font-size: clamp(10px, 2.7vw, 13px);
+  }
+
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__howto ol {
+    gap: 7px;
+  }
+
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__howto li {
+    min-height: 50px;
+    font-size: 12px;
+    padding: 8px;
+  }
+
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* First, let each grey star gently rise and settle into place. */
-  .game1-complete-screen .game1-completion-star {
-    opacity: 0;
-    transform-origin: center;
-    animation: game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
-      var(--game1-pop-delay) both;
+/* Responsive or interaction rules for instructions and status text. */
+@media (max-height: 690px) {
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__howto li {
+    min-height: 48px;
   }
 
-  /* Reveal each polygon with a soft fade and a restrained scale-up.
-     Stagger sectors by 250ms; the next star starts 500ms later,
-     precisely when the previous star has reached its third sector. */
-  .game1-complete-screen .game1-completion-sector {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: game1-completion-colour-fill 470ms cubic-bezier(.22, .8, .28, 1)
-      calc(var(--game1-colour-start) + var(--game1-sector-delay)) both;
-  }
-
-  @keyframes game1-completion-grey-pop {
-    0%   { opacity: 0; transform: translateY(12px) scale(.55) rotate(-8deg); }
-    35%  { opacity: .85; }
-    64%  { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
-    82%  { transform: translateY(1px) scale(.99) rotate(0deg); }
-    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
-  }
-
-  @keyframes game1-completion-colour-fill {
-    0%   { opacity: 0; transform: scale(.84); }
-    28%  { opacity: .36; transform: scale(.91); }
-    68%  { opacity: .9; transform: scale(1.02); }
-    100% { opacity: 1; transform: scale(1); }
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .game1-complete-screen .game1-completion-star,
-  .game1-complete-screen .game1-completion-sector {
-    animation: none;
-    opacity: 1;
-    transform: none;
+/* Responsive or interaction rules for instructions and status text. */
+@media (max-height: 570px) {
+  /* Landing saved: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__saved {
+    padding-block: 4px;
   }
+
 }
 
-
-/* Completion actions: one entrance bounce per button, staggered off-beat.
-   After appearing, both buttons stay completely still. */
-@media (prefers-reduced-motion: no-preference) {
-  .game1-complete-screen .game1-complete__actions > .wooden-button {
-    transform-origin: center bottom;
-    animation: game1-complete-button-enter 720ms cubic-bezier(.2, .72, .3, 1)
-      1 both;
+/* Responsive or interaction rules for instructions and status text. */
+@media (min-width: 881px) {
+  /* Landing howto: Responsive sizing, positioning or interaction state. */
+  .game1-landing .game1-landing__howto li {
+    min-height: clamp(52px, 8dvh, 89px);
   }
 
-  .game1-complete-screen .game1-complete__actions > .wooden-button:nth-child(1) {
-    animation-delay: 160ms;
-  }
-
-  .game1-complete-screen .game1-complete__actions > .wooden-button:nth-child(2) {
-    animation-delay: 440ms;
-  }
-
-  @keyframes game1-complete-button-enter {
-    0%   { opacity: 0; transform: translateY(15px) scale(.93); }
-    35%  { opacity: 1; }
-    58%  { opacity: 1; transform: translateY(-12px) scale(1.045); }
-    78%  { transform: translateY(2px) scale(.99); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  /* Keep the completed one-time entrance animation intact on hover.
-     Cancelling it would restart the animation when the pointer leaves,
-     briefly hiding and re-showing the buttons. */
-  @media (hover: hover) and (pointer: fine) {
-    .game1-complete-screen .game1-complete__actions > .wooden-button:hover {
-      filter: brightness(1.06);
-    }
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .game1-complete-screen .game1-complete__actions > .wooden-button {
-    animation: none;
-    opacity: 1;
-  }
-}
-
-/* Completion screen: no surrounding panel, with slightly larger buttons. */
-.game1-complete-screen > .game1-complete {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.game1-complete-screen .game1-complete__actions > .wooden-button {
-  min-height: 71px;
-  padding: 15px 24px;
-  font-size: clamp(19px, 1.95vw, 23px);
-  line-height: 1.2;
-}
-
-@media (max-width: 600px) {
-  .game1-complete-screen .game1-complete__actions > .wooden-button {
-    min-height: 64px;
-    padding: 12px 15px;
-    font-size: clamp(17px, 4vw, 21px);
-  }
-}
-
-@media (max-height: 600px) {
-  .game1-complete-screen .game1-complete__actions > .wooden-button {
-    min-height: 58px;
-    padding-block: 10px;
-  }
-}
-
-/* Slightly darker forest background on the Game 1 completion screen only.
-   Keep existing seasonal artwork, gameplay background and characters intact. */
-.game1-screen:has(.game1-complete-screen) {
-  background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, .13), rgba(0, 0, 0, .13)),
-    var(--game1-background);
-}
-
-
-/* Pictionary: compact tepgunset (month) selector in the game header. */
-.game1-screen .game1-month__select-wrap {
-  flex: 0 1 auto;
-  width: clamp(230px, 20vw, 270px);
-  max-width: 100%;
-  min-width: 0;
-}
-
-.game1-screen .game1-month .game1-month__select-wrap select {
-  width: 100%;
-  min-width: 0;
-  font-size: clamp(15px, 1.3vw, 18px);
-}
-
-@media (max-width: 600px) {
-  .game1-screen .game1-month { gap: 8px; }
-  .game1-screen .game1-month__select-wrap {
-    flex: 1 1 auto;
-    width: min(270px, 100%);
-  }
-}
-
-
-/* Completion stars: one distinct motion per star, timed to its colour fill.
-   The existing grey pop uses `transform`, so these movements use the
-   independent `rotate`/`translate` properties and never interrupt that pop. */
-@media (prefers-reduced-motion: no-preference) {
-  .game1-complete-screen .game1-completion-star {
-    transform-origin: center;
-    transform-box: fill-box;
-  }
-
-  /* First star: one full counterclockwise turn as its colours appear. */
-  .game1-complete-screen .game1-completion-star:nth-child(1) {
-    animation:
-      game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
-        var(--game1-pop-delay) both,
-      game1-completion-spin-left 1350ms cubic-bezier(.3, .05, .22, 1)
-        var(--game1-colour-start) both;
-  }
-
-  /* Middle star: two gentle up-and-down wiggles, no rotation. */
-  .game1-complete-screen .game1-completion-star:nth-child(2) {
-    animation:
-      game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
-        var(--game1-pop-delay) both,
-      game1-completion-vertical-wiggle 1350ms ease-in-out
-        var(--game1-colour-start) both;
-  }
-
-  /* Last star: one full clockwise turn as its colours appear. */
-  .game1-complete-screen .game1-completion-star:nth-child(3) {
-    animation:
-      game1-completion-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
-        var(--game1-pop-delay) both,
-      game1-completion-spin-right 1350ms cubic-bezier(.3, .05, .22, 1)
-        var(--game1-colour-start) both;
-  }
-
-  @keyframes game1-completion-spin-left {
-    from { rotate: 0deg; }
-    to   { rotate: -360deg; }
-  }
-
-  @keyframes game1-completion-vertical-wiggle {
-    0%, 100% { translate: 0 0; }
-    17%      { translate: 0 -13px; }
-    34%      { translate: 0 3px; }
-    52%      { translate: 0 -9px; }
-    69%      { translate: 0 2px; }
-    83%      { translate: 0 -4px; }
-  }
-
-  @keyframes game1-completion-spin-right {
-    from { rotate: 0deg; }
-    to   { rotate: 360deg; }
-  }
-}

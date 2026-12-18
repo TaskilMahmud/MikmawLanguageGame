@@ -1,5 +1,23 @@
+/*
+ * HOME SCREEN - STYLES
+ *
+ * Used by Home.jsx for the opening screen and by Menu.jsx for the team credit.
+ * The background image is set in React; the shared .screen rule in global.css
+ * provides its cover sizing and viewport height.
+ * The Play button is a WoodenButton with a home-specific transparent sign style.
+ * Title and button entrance animations start after Home.jsx marks the screen ready.
+ */
+
+/* Load the rounded Nunito display font before any style rules. */
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900;1000&display=swap");
 
+/* ==========================================================================
+   1. Home screen layout
+   Reserve the second grid row for the title and fourth grid row for Play.
+   The bottom padding includes the mobile safe-area inset.
+   ========================================================================== */
+
+/* Center the home content in a five-row grid above the background artwork. */
 .home-screen {
   position: relative;
   display: grid;
@@ -15,6 +33,13 @@
   background-color: #4d8f9f;
 }
 
+/* ==========================================================================
+   2. Animated title
+   The two title lines have independent typography and entrance directions.
+   Home.jsx provides each letter’s --letter-delay; the final letters finish at 1020ms.
+   ========================================================================== */
+
+/* Style the large outlined Nunito display heading in the second grid row. */
 .home-title {
   grid-row: 2;
   margin: 0;
@@ -30,35 +55,97 @@
   text-shadow: none;
 }
 
+/* Display each title line on its own row with matching line height. */
 .home-title__first,
 .home-title__second {
   display: block;
   line-height: 1.05;
 }
 
+/* Keep the first title line at the top of the heading without an extra margin. */
 .home-title__first {
   margin-top: 0;
 }
 
+/* Make the second line slightly smaller with a small gap above it. */
 .home-title__second {
   margin-top: 0.03em;
   font-size: 0.8em;
 }
 
-.home-credit {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
-  margin: 0;
-  color: #fff0c5;
-  font-size: clamp(0.875rem, 1.55vw, 1.5rem);
-  font-weight: 700;
-  text-align: right;
-  -webkit-text-stroke: 0.18em #244317;
-  paint-order: stroke fill;
+/* Give each letter an independent animation box and preserve spaces. */
+.home-title__letter {
+  display: inline-block;
+  white-space: pre;
 }
 
-/* A wooden signboard frame with a genuinely see-through centre. */
+/* Wait for the ready class when motion is permitted. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Hide the letters until the background, font and page resources are ready. */
+  .home-screen:not(.home-screen--ready) .home-title__letter {
+    opacity: 0;
+  }
+
+  /* Reveal the first title line using the right-to-left entrance and per-letter delay. */
+  .home-screen--ready .home-title__first .home-title__letter {
+    animation: home-letter-from-right 180ms ease-out var(--letter-delay) both;
+  }
+
+  /* Reveal the second line from the left using the delay supplied by React. */
+  .home-screen--ready .home-title__second .home-title__letter {
+    animation: home-letter-from-left 180ms ease-out var(--letter-delay) both;
+  }
+}
+
+/* Fade individual letters in while sliding 15 pixels from the right and removing blur. */
+@keyframes home-letter-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(15px);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* Mirror the letter entrance from the left. */
+@keyframes home-letter-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* Reduced-motion title treatment. */
+@media (prefers-reduced-motion: reduce) {
+  /* Show the complete title immediately without animation, movement or blur. */
+  .home-title__letter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ==========================================================================
+   3. Home Play button
+   The shared WoodenButton receives a home-specific wooden signboard design.
+   Its center stays transparent until hover or press, when the pseudo-element
+   adds a wood texture. The button enters before the title animation finishes.
+   ========================================================================== */
+
+/* Place Play in grid row four and style its transparent wooden rim, bold lettering and layered shadows. */
 .wooden-button.home-play-button {
   grid-row: 4;
   position: relative;
@@ -67,18 +154,14 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-
   min-width: clamp(250px, 29vw, 390px);
   min-height: clamp(78px, 8.4vw, 100px);
   padding: 15px clamp(36px, 6vw, 72px);
-
-  /* These are all opaque frame colours: NO painted button centre. */
   border: 9px solid #b67c40;
   border-radius: 14px;
   background: transparent;
   background-image: none;
   background-color: transparent;
-
   color: #fff5d7;
   font-family: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
   font-size: clamp(30px, 3.5vw, 47px);
@@ -91,14 +174,11 @@
     2px -2px 0 #422718,
     -2px 2px 0 #422718,
     0 4px 9px rgba(13, 26, 18, .75);
-
-  /* Layered shadows shape the wood rim; no tint over the scene. */
   box-shadow:
     0 0 0 3px #56321c,
     inset 0 0 0 3px #764522,
     0 7px 0 #513018,
     0 16px 25px rgba(21, 17, 8, .28);
-
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -108,7 +188,7 @@
     border-color 250ms ease;
 }
 
-/* The wood fill starts invisible so the background photo shows through. */
+/* Create an initially invisible wood-grain fill behind the button label. */
 .wooden-button.home-play-button::before {
   content: "";
   position: absolute;
@@ -117,19 +197,20 @@
   border-radius: 4px;
   background:
     repeating-linear-gradient(173deg,
-      transparent 0px,
-      transparent 10px,
-      rgba(94, 49, 19, .14) 12px,
-      transparent 15px,
-      transparent 26px),
+    transparent 0px,
+    transparent 10px,
+    rgba(94, 49, 19, .14) 12px,
+    transparent 15px,
+    transparent 26px),
     linear-gradient(180deg, #dca361 0%, #b8793b 56%, #8f5429 100%);
   opacity: 0;
   transition: opacity 450ms ease-in-out;
   pointer-events: none;
 }
 
-/* Override the shared WoodenButton hover fill: only ::before may paint inside. */
+/* Only hover-capable devices use the hover effect; disabled buttons keep their existing state. */
 @media (hover: hover) {
+  /* Lift and enlarge the button, keeping its background transparent while the texture fades in. */
   .wooden-button.home-play-button:hover:not(:disabled) {
     background: transparent;
     background-color: transparent;
@@ -143,11 +224,13 @@
       0 0 25px rgba(238, 177, 85, .4);
   }
 
+  /* Fade in the wooden texture on hover. */
   .wooden-button.home-play-button:hover:not(:disabled)::before {
     opacity: 1;
   }
 }
 
+/* Press the sign down, shorten the transition and keep the texture layer separate. */
 .wooden-button.home-play-button:active:not(:disabled) {
   background: transparent;
   background-color: transparent;
@@ -160,16 +243,20 @@
   transition-duration: 100ms;
 }
 
+/* Reveal the texture while the button is held down. */
 .wooden-button.home-play-button:active:not(:disabled)::before {
   opacity: 1;
 }
 
+/* Highlight the sign with a cream keyboard-focus outline. */
 .wooden-button.home-play-button:focus-visible {
   outline: 4px solid #fff1b7;
   outline-offset: 6px;
 }
 
+/* Responsive Play button sizing for widths up to 600px. */
 @media (max-width: 600px) {
+  /* Reduce the button dimensions, rim thickness and type size for smaller screens. */
   .wooden-button.home-play-button {
     min-width: min(75vw, 310px);
     min-height: clamp(70px, 10dvh, 85px);
@@ -180,58 +267,34 @@
   }
 }
 
-
-/* Letter-by-letter title ends at 1020ms.
-   Last letters start at 840ms and fade for 180ms.
-   PLAY fades from 300ms to 670ms, finishing 350ms before the title. */
-.home-title__letter {
-  display: inline-block;
-  white-space: pre;
-}
-
+/* Home Play button entrance uses the same readiness condition as the title. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Before the background and font are ready, show neither title nor button. */
-  .home-screen:not(.home-screen--ready) .home-title__letter,
+  /* Hide the button and prevent pointer interaction until the screen is ready. */
   .home-screen:not(.home-screen--ready) .wooden-button.home-play-button {
     opacity: 0;
-  }
-
-  .home-screen:not(.home-screen--ready) .wooden-button.home-play-button {
     pointer-events: none;
   }
 
-  /* Animations begin together after the background, font, and page are ready. */
-  .home-screen--ready .home-title__first .home-title__letter {
-    animation: home-letter-from-right 180ms ease-out var(--letter-delay) both;
-  }
-
-  .home-screen--ready .home-title__second .home-title__letter {
-    animation: home-letter-from-left 180ms ease-out var(--letter-delay) both;
-  }
-
-  /* PLAY finishes at 670ms; both title lines finish at 1020ms. */
+  /* Fade Play in from 300ms to 670ms, finishing before the title. */
   .home-screen--ready .wooden-button.home-play-button {
     animation: home-play-fade-in 370ms ease-in-out 300ms both;
   }
 }
 
-@keyframes home-letter-from-right {
-  from { opacity: 0; transform: translateX(15px); filter: blur(2px); }
-  to { opacity: 1; transform: translateX(0); filter: blur(0); }
-}
-
-@keyframes home-letter-from-left {
-  from { opacity: 0; transform: translateX(-15px); filter: blur(2px); }
-  to { opacity: 1; transform: translateX(0); filter: blur(0); }
-}
-
+/* Fade the button from transparent to opaque without moving it. */
 @keyframes home-play-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
+/* Reduced-motion Play button treatment. */
 @media (prefers-reduced-motion: reduce) {
-  .home-title__letter,
+  /* Show Play immediately and remove intro animation, movement and blur. */
   .wooden-button.home-play-button {
     animation: none;
     opacity: 1;
@@ -239,8 +302,29 @@
     filter: none;
   }
 
+  /* Disable transitions on the button and its texture layer. */
   .wooden-button.home-play-button,
   .wooden-button.home-play-button::before {
     transition: none;
   }
+}
+
+/* ==========================================================================
+   4. Shared team credit
+   The same class labels both the home screen and game selection menu.
+   Menu.jsx supplies its own inline stacking and font settings.
+   ========================================================================== */
+
+/* Anchor the team credit at the bottom-right, respecting device safe-area insets. */
+.home-credit {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  color: #fff0c5;
+  font-size: clamp(0.875rem, 1.55vw, 1.5rem);
+  font-weight: 700;
+  text-align: right;
+  -webkit-text-stroke: 0.18em #244317;
+  paint-order: stroke fill;
 }

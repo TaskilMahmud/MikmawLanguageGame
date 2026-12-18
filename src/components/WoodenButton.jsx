@@ -1,20 +1,15 @@
+/**
+ * SHARED WOODEN BUTTON
+ *
+ * Reusable native button for navigation, Play, Next and replay controls.
+ * Base appearance is defined in styles/components.css; page-specific
+ * classes (such as home-play-button) can customize the visual style.
+ */
 
-/*
-==========================================
-SHARED WOODEN BUTTON
-==========================================
-
-Used for:
-- Back
-- PLAY
-- Select Answer
-- Next Question
-- Play Again
-
-Styling: styles/components.css
-
-==========================================
-*/
+// children: button label or nested content.
+// className: optional page-specific CSS class.
+// type: defaults to "button" to avoid accidental form submission.
+// ...props: forwards click handlers, disabled state and accessibility attributes.
 
 export default function WoodenButton({
   children,
@@ -22,6 +17,7 @@ export default function WoodenButton({
   type = "button",
   ...props
 }) {
+  // Retain the shared wooden-button class and append any custom class.
   return (
     <button
       type={type}

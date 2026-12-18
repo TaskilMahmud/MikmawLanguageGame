@@ -1,27 +1,24 @@
-
 /*
-==========================================
-GLOBAL CSS
-==========================================
+ * GLOBAL WEBSITE - STYLES
+ *
+ * Applies across the entire React application, including both games.
+ * Keep global resets, shared screen defaults and keyboard accessibility here.
+ * Page-specific layout, colors and animations belong in their own stylesheets.
+ */
 
-Applies to the entire website.
+/* ==========================================================================
+   1. Box sizing and root layout
+   Establish a predictable sizing model and remove the default browser margin.
+   ========================================================================== */
 
-Includes:
-- Basic CSS reset
-- Shared page background
-- Keyboard focus styling
-
-==========================================
-*/
-
-/* RESET */
-
+/* Count padding and borders within the declared element size, including pseudo-elements. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Allow the document and React mount element to occupy the full available width and height. */
 html,
 body,
 #root {
@@ -30,33 +27,44 @@ body,
   margin: 0;
 }
 
+/* ==========================================================================
+   2. Default typography
+   Set the default font at the document level and let native buttons inherit it.
+   ========================================================================== */
+
+/* Use Arial as the fallback font unless a page or component chooses another font. */
 body {
   font-family: Arial, sans-serif;
 }
 
+/* Inherit font family, weight, size and related font properties from the parent. */
 button {
   font: inherit;
 }
 
-/* ========================================
-   COMMON SCREEN STYLING
-   ======================================== */
+/* ==========================================================================
+   3. Shared page background
+   The screen class provides reusable full-height background behavior.
+   Individual React pages specify their own images and layout.
+   ========================================================================== */
 
+/* Use viewport height with a dynamic-viewport fallback sequence; center and cover the image without tiling. */
 .screen {
   width: 100%;
-
   min-height: 100vh;
   min-height: 100dvh;
-
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-/* ========================================
-   KEYBOARD ACCESSIBILITY
-   ======================================== */
+/* ==========================================================================
+   4. Keyboard accessibility
+   The default focus indicator applies to keyboard-focused elements site-wide.
+   More specific components can supply their own focus style.
+   ========================================================================== */
 
+/* Draw a high-contrast gold outline with space around the focused element. */
 :focus-visible {
   outline: 4px solid #f8d04a;
   outline-offset: 2px;

@@ -1,18 +1,15 @@
+/**
+ * PICTIONARY — ANSWER BUTTON
+ *
+ * Displays one answer choice. Game1 determines which answer is selected,
+ * whether interaction is disabled and what happens when a choice is pressed.
+ * Shared appearance and interaction states are defined in components.css.
+ */
 
-/*
-==========================================
-ANSWER BUTTON COMPONENT
-==========================================
-
-Each answer can:
-- Be clicked
-- Be highlighted when selected
-- Be disabled after a correct answer
-
-Styling: styles/components.css
-
-==========================================
-*/
+// answer: displayed answer text.
+// selected: marks the active choice with the is-selected modifier.
+// disabled: the parent controls when input is unavailable.
+// onClick: callback that handles the player's choice.
 
 export default function AnswerButton({
   answer,
@@ -20,6 +17,7 @@ export default function AnswerButton({
   disabled,
   onClick,
 }) {
+  // Use a native button so keyboard activation and the disabled attribute work.
   return (
     <button
       type="button"
@@ -28,6 +26,7 @@ export default function AnswerButton({
       disabled={disabled}
       aria-pressed={selected}
     >
+      {/* Keep the given answer text unchanged. */}
       {answer}
     </button>
   );

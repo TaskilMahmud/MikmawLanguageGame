@@ -27,17 +27,27 @@
         const audio = document.getElementById("mikmaw-background-music");
         const path = window.location.hash.replace(/^#/, "").split("?")[0];
         const onGoatIsland = path === "/game2" || path.startsWith("/game2/") || /\/(?:rabbit|beaver|porcupine|raccoon|eagle|fox|moose|bear|deer)-found$/.test(path);
-        // Direct NFC / QR links can load here without ever downloading music.
-        if (onGoatIsland) {
-          audio.volume = 0;
-          audio.dataset.autoplayStatus = "disabled-on-goat-island";
-          return;
-        }
         const onGame1Landing = path === "/game1";
         const onGame1 = path === "/game1/play";
+        // Direct NFC/QR links and directly opened Pictionary gameplay must
+        // not download or autoplay the large background music file.
+        if (onGoatIsland || onGame1) {
+          audio.volume = 0;
+          audio.dataset.autoplayStatus = onGame1
+            ? "disabled-on-pictionary-gameplay"
+            : "disabled-on-goat-island";
+          return;
+        }
         audio.src = "./audio/backgroundAudio.wav";
         audio.preload = "auto";
-        audio.volume = onGame1Landing ? 0.10 : onGame1 ? 0.03 : 0.50;
+        audio.volume = onGame1Landing ? 0.10 : 0.50;
+        const isiPhoneOrIPad = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (isiPhoneOrIPad) {
+          // App.jsx installs the iPhone-compatible music gain before playback.
+          audio.dataset.autoplayStatus = "waiting-for-ios-volume-control";
+          return;
+        }
         const attempt = audio.play();
         if (attempt && typeof attempt.catch === "function") {
           attempt.catch((error) => {

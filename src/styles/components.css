@@ -1,153 +1,126 @@
-
 /*
-==========================================
-SHARED COMPONENT STYLES
-==========================================
+ * SHARED COMPONENTS - STYLES
+ *
+ * Used by WoodenButton.jsx, AnswerButton.jsx and FeedbackMessage.jsx.
+ * Keep only reusable component defaults here; page-specific designs belong
+ * in the individual page stylesheets so the other games are not affected.
+ */
 
-Used by:
-- WoodenButton.jsx
-- AnswerButton.jsx
-- FeedbackMessage.jsx
+/* ==========================================================================
+   1. Wooden buttons
+   Shared wooden button foundation for game controls and navigation.
+   Page-specific variants can customize the appearance without changing this base.
+   ========================================================================== */
 
-These classes can be reused by all games.
-
-==========================================
-*/
-
-/* ========================================
-   WOODEN BUTTONS
-   ======================================== */
-
+/* Center the label, use a scalable font and solid wooden appearance, and add simple interaction transitions. */
 .wooden-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   gap: 0.5rem;
-
   max-width: 100%;
-
   border: 3px solid #7a4a24;
   border-radius: 12px;
-
   padding: 10px clamp(18px, 2vw, 28px);
-
   background: #e7c48d;
   color: #2f6b3a;
-
   font-family: monospace;
   font-size: clamp(16px, 1.5vw, 24px);
   font-weight: 700;
   line-height: 1.25;
-
   text-align: center;
-
   box-shadow: 0 4px 0 #5b351b;
-
   cursor: pointer;
-
   transition:
     background-color 0.15s ease,
     transform 0.15s ease;
 }
 
-/* BUTTON HOVER */
-
+/* Lighten the wood background when an enabled button is hovered. */
 .wooden-button:hover:not(:disabled) {
   background: #f5d69f;
 }
 
-/* BUTTON PRESS */
-
+/* Move an enabled button down to simulate pressing it into its shadow. */
 .wooden-button:active:not(:disabled) {
   transform: translateY(2px);
 }
 
-/* DISABLED BUTTON */
-
+/* Dim the disabled button and show that the control is unavailable. */
 .wooden-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* ========================================
-   ANSWER BUTTONS
-   ======================================== */
+/* ==========================================================================
+   2. Answer buttons
+   Shared answer-option styling for game questions.
+   The is-selected class marks the current choice and keeps it highlighted during hover.
+   ========================================================================== */
 
+/* Use a transparent border and background, scalable typography and wrapping for long answer text. */
 .answer-button {
   min-width: 0;
-
   border: 4px solid transparent;
   border-radius: 8px;
-
   padding: 10px;
-
   background: transparent;
   color: #252525;
-
   font-family: monospace;
   font-size: clamp(17px, 1.8vw, 36px);
   font-weight: 700;
   line-height: 1.15;
-
   overflow-wrap: anywhere;
-
   cursor: pointer;
-
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
 }
 
-/* ANSWER HOVER */
-
+/* Highlight an enabled option with a red border and pale background. */
 .answer-button:hover:not(:disabled) {
   border-color: #e63c32;
   background: #fffdf5;
 }
 
-/* SELECTED ANSWER */
-
+/* Keep the selected option highlighted with the warm fill, including on hover. */
 .answer-button.is-selected,
 .answer-button.is-selected:hover:not(:disabled) {
   border-color: #e63c32;
   background: #f5d69f;
 }
 
-/* DISABLED ANSWER */
-
+/* Use the default cursor when an option cannot be selected. */
 .answer-button:disabled {
   cursor: default;
 }
 
-/* ========================================
-   FEEDBACK MESSAGES
-   ======================================== */
+/* ==========================================================================
+   3. Feedback messages
+   The base message box supplies shared dimensions, typography and border.
+   Correct and incorrect modifiers supply the appropriate feedback colors.
+   ========================================================================== */
 
+/* Create a reusable bordered message with readable, scalable text. */
 .feedback-message {
   max-width: 100%;
-
   border: 3px solid;
   border-radius: 10px;
-
   padding: 8px 12px;
-
   font-family: monospace;
   font-size: clamp(15px, 1.5vw, 24px);
   font-weight: 700;
   line-height: 1.25;
 }
 
-/* CORRECT FEEDBACK */
-
+/* Use green text, border and background for correct-answer feedback. */
 .feedback-message--correct {
   color: #155724;
   border-color: #28a745;
   background: #d4edda;
 }
 
-/* INCORRECT FEEDBACK */
-
+/* Use red text, border and background for incorrect-answer feedback. */
 .feedback-message--incorrect {
   color: #721c24;
   border-color: #dc3545;

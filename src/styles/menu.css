@@ -1,10 +1,26 @@
-/* Pictionary / Goat Island menu — open landscape and warm cream cards. */
+/*
+ * GAME SELECTION MENU - STYLES
+ *
+ * Used by Menu.jsx for the Pictionary and Goat Island selection screen.
+ * The screen uses landscape artwork, two clickable game cards, decorative
+ * characters and a Back button. Phone layouts use smaller footer characters.
+ * Each component owns its base styles, responsive adjustments and animation.
+ * The shared team credit uses .home-credit from home.css.
+ */
 
+/* ==========================================================================
+   1. Screen layout and background
+   Use the full viewport and center the content above a darkened landscape.
+   The background image itself is supplied by Menu.jsx.
+   ========================================================================== */
+
+/* Include borders and padding in the dimensions of menu elements. */
 .menu-screen,
 .menu-screen * {
   box-sizing: border-box;
 }
 
+/* Create the isolated full-viewport flex container and default menu typography. */
 .menu-screen {
   position: relative;
   isolation: isolate;
@@ -24,8 +40,7 @@
   font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
-/* A neutral dark tint keeps the seasonal landscape visible without
-   the previous blue/purple cast or any solid colour panel. */
+/* Use a non-interactive dark gradient over the landscape to improve contrast. */
 .menu-screen::before {
   content: "";
   position: absolute;
@@ -38,32 +53,29 @@
   pointer-events: none;
 }
 
-/* Centre the standing characters vertically alongside the game cards. */
-.menu-character {
-  position: absolute;
-  z-index: 1;
-  top: calc(50% - min(28dvh, 14vw, 237.5px) - 12px);
-  bottom: auto;
-  width: auto;
-  height: min(56dvh, 28vw, 475px);
-  max-width: 24%;
-  object-fit: contain;
-  object-position: center bottom;
-  pointer-events: none;
-  user-select: none;
-  filter: drop-shadow(0 10px 13px rgba(0, 0, 0, .28));
+/* Phone screen spacing. */
+@media (max-width: 700px) {
+  /* Reduce outer padding on phones. */
+  .menu-screen {
+    padding: 8px 12px;
+  }
 }
 
-.menu-character--girl {
-  left: max(8px, calc(50% - 870px));
+/* Extra-compact screen spacing for heights up to 620px. */
+@media (max-width: 700px) and (max-height: 620px) {
+  /* Use minimal padding when the phone viewport is very short. */
+  .menu-screen {
+    padding: 5px 8px;
+  }
 }
 
-.menu-character--boy {
-  right: max(8px, calc(50% - 870px));
-}
+/* ==========================================================================
+   2. Game selection layout
+   The shell positions the two game cards and footer as a single group.
+   The grid is two columns on desktop and one column on phones.
+   ========================================================================== */
 
-/* No blue background, no panel border, no heading: only the two cards
-   and the Back button floating directly over the landscape. */
+/* Center the transparent grid shell without an additional panel or border. */
 .menu-shell {
   position: relative;
   z-index: 2;
@@ -83,6 +95,60 @@
   box-shadow: none;
 }
 
+/* Lower the shell using the independent translate property, without changing transforms. */
+.menu-screen .menu-shell {
+  translate: 0 clamp(52px, 7.5dvh, 72px);
+}
+
+/* Medium desktop layout: 701px to 1320px. */
+@media (min-width: 701px) and (max-width: 1320px) {
+  /* Narrow the shell to leave space for the desktop characters. */
+  .menu-shell {
+    width: min(100%, 740px);
+  }
+}
+
+/* Phone shell layout. */
+@media (max-width: 700px) {
+  /* Constrain the shell and its gaps to fit narrow mobile screens. */
+  .menu-shell {
+    width: min(100%, 500px);
+    max-height: calc(100dvh - 16px);
+    gap: clamp(14px, 2dvh, 21px);
+    padding: 0;
+  }
+
+  /* Use a smaller downward offset so the footer remains in view. */
+  .menu-screen .menu-shell {
+    translate: 0 clamp(14px, 2.6dvh, 24px);
+  }
+}
+
+/* Very short phone layout. */
+@media (max-width: 700px) and (max-height: 620px) {
+  /* Tighten the space between cards and footer. */
+  .menu-shell {
+    gap: 8px;
+  }
+}
+
+/* Short desktop layout. */
+@media (min-width: 701px) and (max-height: 640px) {
+  /* Reduce the vertical gap on short desktop or landscape displays. */
+  .menu-shell {
+    gap: 12px;
+  }
+}
+
+/* Compact shell offset on short desktop screens. */
+@media (max-height: 600px) and (min-width: 701px) {
+  /* Use the smaller vertical offset when desktop height is 600px or less. */
+  .menu-screen .menu-shell {
+    translate: 0 clamp(14px, 2.7dvh, 24px);
+  }
+}
+
+/* Use two equal-width columns with a scalable horizontal gap. */
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -91,7 +157,38 @@
   min-width: 0;
 }
 
-/* Entire cards remain clickable. */
+/* Medium desktop card grid. */
+@media (min-width: 701px) and (max-width: 1320px) {
+  /* Reduce the gap between the cards. */
+  .menu-grid {
+    gap: clamp(26px, 3.3vw, 46px);
+  }
+}
+
+/* Phone card grid. */
+@media (max-width: 700px) {
+  /* Stack the two game cards vertically on phones. */
+  .menu-grid {
+    grid-template-columns: 1fr;
+    gap: clamp(12px, 1.8dvh, 18px);
+  }
+}
+
+/* Very short phone card grid. */
+@media (max-width: 700px) and (max-height: 620px) {
+  /* Compress the gap between the stacked cards. */
+  .menu-grid {
+    gap: 8px;
+  }
+}
+
+/* ==========================================================================
+   3. Game cards
+   Each entire card is a link. Its artwork and title share the same cream card.
+   Responsive rules maintain the image and text proportions at different sizes.
+   ========================================================================== */
+
+/* Style the clickable card, including size, spacing, shadow and interaction transitions. */
 .menu-card {
   display: flex;
   flex-direction: column;
@@ -102,7 +199,7 @@
   border-radius: 25px;
   background: #fff3dc;
   box-shadow: 0 14px 35px rgba(5, 22, 16, .32),
-              inset 0 1px 0 rgba(255, 255, 255, .95);
+    inset 0 1px 0 rgba(255, 255, 255, .95);
   color: #204532;
   text-decoration: none;
   cursor: pointer;
@@ -111,6 +208,31 @@
   transition: transform 210ms ease, box-shadow 210ms ease, background-color 210ms ease;
 }
 
+/* Horizontal card layout on phones. */
+@media (max-width: 700px) {
+  /* Place the cover beside the title, with a compact total height. */
+  .menu-card {
+    display: grid;
+    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(10px, 2.7vw, 17px);
+    height: clamp(130px, 20dvh, 180px);
+    padding: clamp(8px, 1.2dvh, 12px);
+    border-radius: 19px;
+  }
+}
+
+/* Extra-compact card layout. */
+@media (max-width: 700px) and (max-height: 620px) {
+  /* Reduce card height, padding and spacing to fit short phone screens. */
+  .menu-card {
+    height: clamp(96px, 20dvh, 133px);
+    padding: 6px;
+    gap: 8px;
+  }
+}
+
+/* Create a rounded fixed-height artwork area with a default background. */
 .menu-card__cover {
   position: relative;
   height: clamp(190px, 33dvh, 310px);
@@ -120,10 +242,12 @@
   background: #dbe7ce;
 }
 
+/* Use a separate backdrop color behind the Goat Island preview artwork. */
 .menu-card--goat-island .menu-card__cover {
   background: #a5cfc5;
 }
 
+/* Add a subtle gradient over the cover without intercepting clicks. */
 .menu-card__cover::after {
   position: absolute;
   inset: 0;
@@ -132,6 +256,33 @@
   pointer-events: none;
 }
 
+/* Medium desktop cover size. */
+@media (min-width: 701px) and (max-width: 1320px) {
+  /* Reduce artwork height on medium-width desktop screens. */
+  .menu-card__cover {
+    height: clamp(178px, 31dvh, 276px);
+  }
+}
+
+/* Phone cover size. */
+@media (max-width: 700px) {
+  /* Let the cover fill the height of the horizontal mobile card. */
+  .menu-card__cover {
+    height: 100%;
+    min-height: 0;
+    border-radius: 13px;
+  }
+}
+
+/* Short desktop cover size. */
+@media (min-width: 701px) and (max-height: 640px) {
+  /* Reduce artwork height on shorter desktop and landscape screens. */
+  .menu-card__cover {
+    height: clamp(140px, 34dvh, 210px);
+  }
+}
+
+/* Fill the cover with the preview image, cropping evenly when necessary. */
 .menu-card__image {
   display: block;
   width: 100%;
@@ -142,6 +293,7 @@
   user-select: none;
 }
 
+/* Center the title within its content area. */
 .menu-card__content {
   display: flex;
   align-items: center;
@@ -151,6 +303,16 @@
   text-align: center;
 }
 
+/* Phone title container. */
+@media (max-width: 700px) {
+  /* Remove the desktop title height requirement for horizontal phone cards. */
+  .menu-card__content {
+    min-height: 0;
+    padding: 0 4px;
+  }
+}
+
+/* Use the serif game title, balanced wrapping and scalable font size. */
 .menu-card__content h2 {
   width: 100%;
   margin: 0;
@@ -163,6 +325,362 @@
   text-align: center;
 }
 
+/* Medium desktop title size. */
+@media (min-width: 701px) and (max-width: 1320px) {
+  /* Use slightly smaller title text. */
+  .menu-card__content h2 {
+    font-size: clamp(20px, 2.1vw, 27px);
+  }
+}
+
+/* Phone title size. */
+@media (max-width: 700px) {
+  /* Use phone-sized text and line height. */
+  .menu-card__content h2 {
+    font-size: clamp(17px, 4.5vw, 24px);
+    line-height: 1.15;
+  }
+}
+
+/* Very short phone title size. */
+@media (max-width: 700px) and (max-height: 620px) {
+  /* Reduce the title scale further for very short screens. */
+  .menu-card__content h2 {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+}
+
+/* Short desktop title size. */
+@media (min-width: 701px) and (max-height: 640px) {
+  /* Use compact titles on short desktop displays. */
+  .menu-card__content h2 {
+    font-size: clamp(18px, 2vw, 24px);
+  }
+}
+
+/* Show a gold outline when a game card receives keyboard focus. */
+.menu-card:focus-visible {
+  outline: 3px solid #f4bf53;
+  outline-offset: 4px;
+}
+
+/* Hover effects only on hover-capable devices. */
+@media (hover: hover) {
+  /* Lift the card, brighten its background and deepen its shadow. */
+  .menu-card:hover {
+    transform: translateY(-4px);
+    background: #fff9eb;
+    box-shadow: 0 21px 42px rgba(5, 22, 16, .37);
+  }
+}
+
+/* Move and slightly shrink the card while it is pressed. */
+.menu-card:active {
+  transform: translateY(2px) scale(.992);
+}
+
+/* The entrance animates translate and scale separately from the hover transform. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Animate Pictionary from above after a short delay. */
+  .menu-screen .menu-card--pictionary {
+    animation: menu-card-drop-in 850ms cubic-bezier(.2, .78, .2, 1) 90ms both;
+    will-change: translate, scale, opacity;
+  }
+
+  /* Animate Goat Island from below with a later start. */
+  .menu-screen .menu-card--goat-island {
+    animation: menu-card-rise-in 900ms cubic-bezier(.2, .78, .2, 1) 210ms both;
+    will-change: translate, scale, opacity;
+  }
+
+  /* Drop the card into place with a small overshoot and settle. */
+  @keyframes menu-card-drop-in {
+    0% {
+      translate: 0 -125px;
+      scale: .85;
+      opacity: 0;
+    }
+
+    68% {
+      translate: 0 9px;
+      scale: 1.035;
+      opacity: 1;
+    }
+
+    84% {
+      translate: 0 -4px;
+      scale: .99;
+      opacity: 1;
+    }
+
+    100% {
+      translate: 0 0;
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  /* Raise the card into place with the matching overshoot. */
+  @keyframes menu-card-rise-in {
+    0% {
+      translate: 0 130px;
+      scale: .85;
+      opacity: 0;
+    }
+
+    68% {
+      translate: 0 -9px;
+      scale: 1.035;
+      opacity: 1;
+    }
+
+    84% {
+      translate: 0 4px;
+      scale: .99;
+      opacity: 1;
+    }
+
+    100% {
+      translate: 0 0;
+      scale: 1;
+      opacity: 1;
+    }
+  }
+}
+
+/* Reduced-motion behavior for game cards. */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable card transitions for reduced-motion users. */
+  .menu-card {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   4. Decorative characters
+   Desktop characters flank the card grid; mobile characters sit beside Back.
+   Menu.jsx renders both sets, and media queries select which set is shown.
+   Entrance animations use translate and scale; the continuous float uses transform.
+   ========================================================================== */
+
+/* Place full-size decorative characters vertically beside the cards. */
+.menu-character {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - min(28dvh, 14vw, 237.5px) - 12px);
+  bottom: auto;
+  width: auto;
+  height: min(56dvh, 28vw, 475px);
+  max-width: 24%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 10px 13px rgba(0, 0, 0, .28));
+}
+
+/* Anchor the girl to the left side of the screen. */
+.menu-character--girl {
+  left: max(8px, calc(50% - 870px));
+}
+
+/* Anchor the boy to the right side of the screen. */
+.menu-character--boy {
+  right: max(8px, calc(50% - 870px));
+}
+
+/* Keep the desktop characters aligned with the lowered shell and use the same target for their entrance. */
+.menu-screen > .menu-character {
+  translate: 0 clamp(52px, 7.5dvh, 72px);
+  --menu-character-settle-y: clamp(52px, 7.5dvh, 72px);
+}
+
+/* Medium desktop character size. */
+@media (min-width: 701px) and (max-width: 1320px) {
+  /* Resize and recenter the side characters to fit medium-width displays. */
+  .menu-character {
+    top: calc(50% - min(26dvh, 12.5vw) - 10px);
+    bottom: auto;
+    height: min(52dvh, 25vw);
+    max-width: 22%;
+  }
+}
+
+/* Mobile character visibility. */
+@media (max-width: 700px) {
+  /* Hide the large characters; footer-sized copies are used instead. */
+  .menu-character {
+    display: none;
+  }
+}
+
+/* Short desktop character size. */
+@media (min-width: 701px) and (max-height: 640px) {
+  /* Shrink and vertically recenter the desktop characters. */
+  .menu-character {
+    height: min(49dvh, 25vw);
+    top: calc(50% - min(24.5dvh, 12.5vw) - 8px);
+    bottom: auto;
+  }
+}
+
+/* Short desktop character alignment. */
+@media (max-height: 600px) and (min-width: 701px) {
+  /* Use the smaller desktop offset for both layout and the entrance target. */
+  .menu-screen > .menu-character {
+    translate: 0 clamp(14px, 2.7dvh, 24px);
+    --menu-character-settle-y: clamp(14px, 2.7dvh, 24px);
+  }
+}
+
+/* Hide small footer characters by default on desktop. */
+.menu-footer__character {
+  display: none;
+}
+
+/* Mobile footer character size and visibility. */
+@media (max-width: 700px) {
+  /* Show proportional decorative characters beside the Back button on phones. */
+  .menu-footer__character {
+    display: block;
+    flex: 0 1 27%;
+    width: 27%;
+    max-width: 135px;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .26));
+  }
+}
+
+/* Character entrances and floating run together without competing for the same CSS transform. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Apply the shared continuous gentle float to both character sets. */
+  .menu-character,
+  .menu-footer__character {
+    animation: menu-float 2.5s ease-in-out infinite;
+  }
+
+  /* Offset the boy’s float by half a cycle. */
+  .menu-character--boy,
+  .menu-footer__character--boy {
+    animation-delay: -1.25s;
+  }
+
+  /* Lift each character by 18 pixels and return it to the resting position. */
+  @keyframes menu-float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-18px);
+    }
+  }
+
+  /* Enter from the left, then keep the desktop girl floating. */
+  .menu-screen > .menu-character--girl {
+    animation:
+      menu-character-enter-left 950ms cubic-bezier(.2, .8, .2, 1) 100ms both,
+      menu-float 2.5s ease-in-out 0ms infinite;
+    will-change: translate, scale, opacity, transform;
+  }
+
+  /* Enter from the right while preserving the phase-offset float. */
+  .menu-screen > .menu-character--boy {
+    animation:
+      menu-character-enter-right 950ms cubic-bezier(.2, .8, .2, 1) 180ms both,
+      menu-float 2.5s ease-in-out -1.25s infinite;
+    will-change: translate, scale, opacity, transform;
+  }
+
+  /* Use the shorter entrance for the girl visible in the mobile footer. */
+  .menu-screen .menu-footer__character--girl {
+    animation:
+      menu-character-enter-left 870ms cubic-bezier(.2, .8, .2, 1) 100ms both,
+      menu-float 2.5s ease-in-out infinite;
+  }
+
+  /* Use the shorter entrance for the boy visible in the mobile footer. */
+  .menu-screen .menu-footer__character--boy {
+    animation:
+      menu-character-enter-right 870ms cubic-bezier(.2, .8, .2, 1) 180ms both,
+      menu-float 2.5s ease-in-out -1.25s infinite;
+  }
+
+  /* Slide in from the left, using the configured resting vertical offset if present. */
+  @keyframes menu-character-enter-left {
+    0% {
+      translate: -210px var(--menu-character-settle-y, 0px);
+      scale: .82;
+      opacity: 0;
+    }
+
+    68% {
+      translate: 11px var(--menu-character-settle-y, 0px);
+      scale: 1.035;
+      opacity: 1;
+    }
+
+    85% {
+      translate: -4px var(--menu-character-settle-y, 0px);
+      scale: .99;
+      opacity: 1;
+    }
+
+    100% {
+      translate: 0 var(--menu-character-settle-y, 0px);
+      scale: 1;
+      opacity: 1;
+    }
+  }
+
+  /* Mirror the entrance from the right and settle at the same offset. */
+  @keyframes menu-character-enter-right {
+    0% {
+      translate: 210px var(--menu-character-settle-y, 0px);
+      scale: .82;
+      opacity: 0;
+    }
+
+    68% {
+      translate: -11px var(--menu-character-settle-y, 0px);
+      scale: 1.035;
+      opacity: 1;
+    }
+
+    85% {
+      translate: 4px var(--menu-character-settle-y, 0px);
+      scale: .99;
+      opacity: 1;
+    }
+
+    100% {
+      translate: 0 var(--menu-character-settle-y, 0px);
+      scale: 1;
+      opacity: 1;
+    }
+  }
+}
+
+/* Reduced-motion behavior for decorative illustrations. */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable character animations when reduced motion is requested. */
+  .menu-character,
+  .menu-footer__character {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   5. Footer and Back button
+   The footer centers Back on desktop and positions the small characters beside it on mobile.
+   Back returns to the home screen.
+   ========================================================================== */
+
+/* Center the bottom navigation area beneath the game cards. */
 .menu-footer {
   display: flex;
   align-items: center;
@@ -171,10 +689,25 @@
   min-height: 0;
 }
 
-.menu-footer__character {
-  display: none;
+/* Mobile footer dimensions. */
+@media (max-width: 700px) {
+  /* Align the mobile characters and Back along the bottom. */
+  .menu-footer {
+    height: clamp(100px, 17dvh, 143px);
+    gap: clamp(7px, 2.5vw, 14px);
+    align-items: flex-end;
+  }
 }
 
+/* Extra-compact footer. */
+@media (max-width: 700px) and (max-height: 620px) {
+  /* Reduce the footer height on very short phones. */
+  .menu-footer {
+    height: clamp(72px, 14dvh, 95px);
+  }
+}
+
+/* Style the pill-shaped navigation button with a raised shadow. */
 .menu-back {
   display: inline-flex;
   align-items: center;
@@ -194,117 +727,9 @@
   transition: transform 180ms ease, filter 180ms ease;
 }
 
-.menu-card:focus-visible,
-.menu-back:focus-visible {
-  outline: 3px solid #f4bf53;
-  outline-offset: 4px;
-}
-
-@media (hover: hover) {
-  .menu-card:hover {
-    transform: translateY(-4px);
-    background: #fff9eb;
-    box-shadow: 0 21px 42px rgba(5, 22, 16, .37);
-  }
-  .menu-back:hover {
-    transform: translateY(-2px);
-    filter: brightness(1.045);
-  }
-}
-
-.menu-card:active { transform: translateY(2px) scale(.992); }
-.menu-back:active { transform: translateY(2px); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .menu-character,
-  .menu-footer__character {
-    animation: menu-float 2.5s ease-in-out infinite;
-  }
-  .menu-character--boy,
-  .menu-footer__character--boy {
-    animation-delay: -1.25s;
-  }
-  @keyframes menu-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-18px); }
-  }
-}
-
-/* Medium desktop: reserve room for the two floating characters. */
-@media (min-width: 701px) and (max-width: 1320px) {
-  .menu-shell {
-    width: min(100%, 740px);
-  }
-  .menu-character {
-    top: calc(50% - min(26dvh, 12.5vw) - 10px);
-    bottom: auto;
-    height: min(52dvh, 25vw);
-    max-width: 22%;
-  }
-  .menu-grid { gap: clamp(26px, 3.3vw, 46px); }
-  .menu-card__cover { height: clamp(178px, 31dvh, 276px); }
-  .menu-card__content h2 { font-size: clamp(20px, 2.1vw, 27px); }
-}
-
-/* Phones: compact horizontal cards and smaller characters by Back. */
+/* Mobile Back button size. */
 @media (max-width: 700px) {
-  .menu-screen { padding: 8px 12px; }
-
-  .menu-shell {
-    width: min(100%, 500px);
-    max-height: calc(100dvh - 16px);
-    gap: clamp(14px, 2dvh, 21px);
-    padding: 0;
-  }
-
-  .menu-grid {
-    grid-template-columns: 1fr;
-    gap: clamp(12px, 1.8dvh, 18px);
-  }
-
-  .menu-card {
-    display: grid;
-    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(10px, 2.7vw, 17px);
-    height: clamp(130px, 20dvh, 180px);
-    padding: clamp(8px, 1.2dvh, 12px);
-    border-radius: 19px;
-  }
-
-  .menu-card__cover {
-    height: 100%;
-    min-height: 0;
-    border-radius: 13px;
-  }
-
-  .menu-card__content { min-height: 0; padding: 0 4px; }
-  .menu-card__content h2 {
-    font-size: clamp(17px, 4.5vw, 24px);
-    line-height: 1.15;
-  }
-
-  .menu-character { display: none; }
-
-  .menu-footer {
-    height: clamp(100px, 17dvh, 143px);
-    gap: clamp(7px, 2.5vw, 14px);
-    align-items: flex-end;
-  }
-
-  .menu-footer__character {
-    display: block;
-    flex: 0 1 27%;
-    width: 27%;
-    max-width: 135px;
-    height: 100%;
-    object-fit: contain;
-    object-position: center bottom;
-    pointer-events: none;
-    user-select: none;
-    filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .26));
-  }
-
+  /* Scale the button to fit between the two mobile illustrations. */
   .menu-back {
     flex: 0 0 auto;
     min-width: clamp(112px, 32vw, 158px);
@@ -315,161 +740,66 @@
   }
 }
 
-/* Very short phones: no scrolling or clipped cards. */
+/* Very short phone Back button size. */
 @media (max-width: 700px) and (max-height: 620px) {
-  .menu-screen { padding: 5px 8px; }
-  .menu-shell { gap: 8px; }
-  .menu-grid { gap: 8px; }
-  .menu-card { height: clamp(96px, 20dvh, 133px); padding: 6px; gap: 8px; }
-  .menu-card__content h2 { font-size: clamp(15px, 4vw, 20px); }
-  .menu-footer { height: clamp(72px, 14dvh, 95px); }
-  .menu-back { min-height: 34px; font-size: 14px; }
+  /* Use compact text and a lower minimum height. */
+  .menu-back {
+    min-height: 34px;
+    font-size: 14px;
+  }
 }
 
-/* Short landscape displays: shrink illustrations before they can clip. */
+/* Short desktop Back button size. */
 @media (min-width: 701px) and (max-height: 640px) {
-  .menu-shell { gap: 12px; }
-  .menu-card__cover { height: clamp(140px, 34dvh, 210px); }
-  .menu-card__content h2 { font-size: clamp(18px, 2vw, 24px); }
-  .menu-character {
-    height: min(49dvh, 25vw);
-    top: calc(50% - min(24.5dvh, 12.5vw) - 8px);
-    bottom: auto;
-  }
-  .menu-back { min-height: 42px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-character,
-  .menu-footer__character { animation: none; }
-  .menu-card,
-  .menu-back { transition: none; }
-}
-
-/* Lower the entire group farther while preserving card hover and
-   character float animations (which animate transform, not translate). */
-.menu-screen .menu-shell,
-.menu-screen > .menu-character {
-  translate: 0 clamp(52px, 7.5dvh, 72px);
-}
-
-/* Less offset on phones keeps the Back button fully in view. */
-@media (max-width: 700px) {
-  .menu-screen .menu-shell {
-    translate: 0 clamp(14px, 2.6dvh, 24px);
+  /* Reduce the minimum height on short desktop screens. */
+  .menu-back {
+    min-height: 42px;
   }
 }
 
-/* Short desktop/landscape screens need extra room at the bottom. */
-@media (max-height: 600px) and (min-width: 701px) {
-  .menu-screen .menu-shell,
-  .menu-screen > .menu-character {
-    translate: 0 clamp(14px, 2.7dvh, 24px);
+/* Draw a visible gold focus outline for keyboard navigation. */
+.menu-back:focus-visible {
+  outline: 3px solid #f4bf53;
+  outline-offset: 4px;
+}
+
+/* Pointer hover feedback. */
+@media (hover: hover) {
+  /* Lift and brighten Back when hovered. */
+  .menu-back:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.045);
   }
 }
 
-
-/* -------------------------------------------------------------
-   Four-direction menu entrance
-   - Pictionary: drops from above
-   - Goat Island: rises from below
-   - Girl: pops in from the left
-   - Boy: pops in from the right
-
-   Animate the independent CSS translate/scale properties. This
-   preserves existing hover transforms and character float motion.
-   ------------------------------------------------------------- */
-
-/* Keep the characters at the same lowered position after the reveal. */
-.menu-screen > .menu-character {
-  --menu-character-settle-y: clamp(52px, 7.5dvh, 72px);
+/* Move the button down to provide a pressed state. */
+.menu-back:active {
+  transform: translateY(2px);
 }
 
-@media (max-height: 600px) and (min-width: 701px) {
-  .menu-screen > .menu-character {
-    --menu-character-settle-y: clamp(14px, 2.7dvh, 24px);
-  }
-}
-
+/* Back button entrance. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Both game cards remain fully clickable and hoverable. */
-  .menu-screen .menu-card--pictionary {
-    animation: menu-card-drop-in 850ms cubic-bezier(.2, .78, .2, 1) 90ms both;
-    will-change: translate, scale, opacity;
-  }
-
-  .menu-screen .menu-card--goat-island {
-    animation: menu-card-rise-in 900ms cubic-bezier(.2, .78, .2, 1) 210ms both;
-    will-change: translate, scale, opacity;
-  }
-
-  /* Keep their regular gentle bobbing after the one-time entrance. */
-  .menu-screen > .menu-character--girl {
-    animation:
-      menu-character-enter-left 950ms cubic-bezier(.2, .8, .2, 1) 100ms both,
-      menu-float 2.5s ease-in-out 0ms infinite;
-    will-change: translate, scale, opacity, transform;
-  }
-
-  .menu-screen > .menu-character--boy {
-    animation:
-      menu-character-enter-right 950ms cubic-bezier(.2, .8, .2, 1) 180ms both,
-      menu-float 2.5s ease-in-out -1.25s infinite;
-    will-change: translate, scale, opacity, transform;
-  }
-
-  /* On phones the visible characters are beside the Back button. */
-  .menu-screen .menu-footer__character--girl {
-    animation:
-      menu-character-enter-left 870ms cubic-bezier(.2, .8, .2, 1) 100ms both,
-      menu-float 2.5s ease-in-out infinite;
-  }
-
-  .menu-screen .menu-footer__character--boy {
-    animation:
-      menu-character-enter-right 870ms cubic-bezier(.2, .8, .2, 1) 180ms both,
-      menu-float 2.5s ease-in-out -1.25s infinite;
-  }
-
-  @keyframes menu-card-drop-in {
-    0%   { translate: 0 -125px; scale: .85; opacity: 0; }
-    68%  { translate: 0 9px; scale: 1.035; opacity: 1; }
-    84%  { translate: 0 -4px; scale: .99; opacity: 1; }
-    100% { translate: 0 0; scale: 1; opacity: 1; }
-  }
-
-  @keyframes menu-card-rise-in {
-    0%   { translate: 0 130px; scale: .85; opacity: 0; }
-    68%  { translate: 0 -9px; scale: 1.035; opacity: 1; }
-    84%  { translate: 0 4px; scale: .99; opacity: 1; }
-    100% { translate: 0 0; scale: 1; opacity: 1; }
-  }
-
-  @keyframes menu-character-enter-left {
-    0%   { translate: -210px var(--menu-character-settle-y, 0px); scale: .82; opacity: 0; }
-    68%  { translate: 11px var(--menu-character-settle-y, 0px); scale: 1.035; opacity: 1; }
-    85%  { translate: -4px var(--menu-character-settle-y, 0px); scale: .99; opacity: 1; }
-    100% { translate: 0 var(--menu-character-settle-y, 0px); scale: 1; opacity: 1; }
-  }
-
-  @keyframes menu-character-enter-right {
-    0%   { translate: 210px var(--menu-character-settle-y, 0px); scale: .82; opacity: 0; }
-    68%  { translate: -11px var(--menu-character-settle-y, 0px); scale: 1.035; opacity: 1; }
-    85%  { translate: 4px var(--menu-character-settle-y, 0px); scale: .99; opacity: 1; }
-    100% { translate: 0 var(--menu-character-settle-y, 0px); scale: 1; opacity: 1; }
-  }
-}
-
-
-/* Menu Back: fade in once after the game cards begin appearing.
-   Animate opacity only, so hover transforms do not interrupt the reveal. */
-@media (prefers-reduced-motion: no-preference) {
+  /* Fade in Back after the game cards have started entering. */
   .menu-screen .menu-back {
     animation: menu-back-fade-in 720ms ease-out 460ms both;
   }
 
+  /* Animate only opacity so hover and press transforms remain independent. */
   @keyframes menu-back-fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Reduced-motion behavior for Back. */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable button transitions for reduced-motion users. */
+  .menu-back {
+    transition: none;
   }
 }

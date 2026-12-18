@@ -1,24 +1,97 @@
-/* Goat Island gameplay — portrait frame */
-.feed2-page, .feed2-page * { box-sizing: border-box; }
-.feed2-page {
-  display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100vh; height: 100dvh; min-height: 0;
-  padding: 0; overflow: hidden; background: #f9dfb0;
-  font-family: Arial, "Trebuchet MS", sans-serif;
-}
-.feed2-phone {
-  position: relative; isolation: isolate; container-type: inline-size;
-  flex: 0 0 auto; width: min(100vw, 57.067vh); width: min(100vw, 57.067dvh);
-  max-width: none; max-height: 100%; aspect-ratio: 432 / 757;
-  overflow: hidden; background: #f9dfb0; color: #003c21;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
-}
-.feed2-background {
-  position: absolute; inset: 0; z-index: 0; display: block;
-  width: 100%; height: 100%; object-fit: fill;
-  pointer-events: none; user-select: none;
+/*
+ * GOAT ISLAND - GAMEPLAY STYLES
+ *
+ * Used by Game2.jsx. All gameplay classes have the feed2- prefix.
+ * The portrait frame is the positioning reference for the animal, plates,
+ * progress stars and confetti. Percentages scale with that frame; cqw units
+ * scale relative to its width.
+ * Each section owns its layout, visual states, responsive rules and animations.
+ * React supplies discovery state, selection state and animation timing variables.
+ */
+
+/* ==========================================================================
+   1. Page layout and portrait frame
+   Center the game in the viewport and retain the original artwork proportions.
+   The desktop background fills the space outside the narrower game frame.
+   ========================================================================== */
+
+/* Include borders and padding in element dimensions throughout the game. */
+.feed2-page,
+.feed2-page * {
+  box-sizing: border-box;
 }
 
+/* Center the frame. Use dynamic viewport height on supported mobile browsers. */
+.feed2-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #f9dfb0;
+  font-family: Arial, "Trebuchet MS", sans-serif;
+}
+
+/* Use a 432:757 aspect ratio; keep vh before dvh as the browser fallback. */
+.feed2-phone {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  flex: 0 0 auto;
+  width: min(100vw, 57.067vh);
+  width: min(100vw, 57.067dvh);
+  max-width: none;
+  max-height: 100%;
+  aspect-ratio: 432 / 757;
+  overflow: hidden;
+  background: #f9dfb0;
+  color: #003c21;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Stretch the decorative image to the frame without intercepting taps. */
+.feed2-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Desktop backdrop starts at 501px. */
+@media (min-width: 501px) {
+  /* Darken the woodland image behind the game on wider screens. */
+  .feed2-page {
+    background-color: #090d0b;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.90)), url("../assets/goat-island/woodland-animals.webp");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+}
+
+/* Mobile frame treatment. */
+@media (max-width: 500px) {
+  /* Remove the frame shadow when the game fills a narrow screen. */
+  .feed2-phone {
+    box-shadow: none;
+  }
+}
+
+/* ==========================================================================
+   2. Header and back navigation
+   The back button returns to the Goat Island landing page; the logo is decorative.
+   ========================================================================== */
+
+/* Keep the back button above the artwork with a single-line label. */
 .feed2-back {
   position: absolute;
   top: 2.5%;
@@ -36,30 +109,183 @@
   font-weight: 900;
   cursor: pointer;
   transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  white-space: nowrap;
 }
 
+/* Apply hover effects only to devices that support hovering. */
 @media (hover: hover) {
+  /* Lift the button and lighten the background on hover. */
   .feed2-back:hover {
     background: #fff7df;
     transform: translateY(-2px);
     box-shadow: 0 5px 0 rgba(79, 49, 19, .2);
   }
 }
-.feed2-back { white-space: nowrap; }
-.feed2-back:active { transform: translateY(2px) scale(.985); filter: brightness(.97); }
-.feed2-back:focus-visible { outline: 3px solid #ffd04a; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .feed2-back { transition-duration: .01ms; } }
 
-/* Animal name below the main animal illustration. */
-.feed2-pronunciation {
-  position: absolute; top: 43.8%; left: 15%; z-index: 3;
-  display: flex; align-items: center; justify-content: center; gap: 4%;
-  width: 70%; height: 7.1%; padding: 0 3%;
-  border: min(0.65cqw, 3px) solid #e69c21; border-radius: 999px;
-  background: #fff0c5; box-shadow: 0 2px 0 #fffaf1, 0 4px 3px rgba(80, 50, 15, 0.32);
-  color: #043e22; font-size: clamp(19px, 7.8cqw, 36px); font-weight: 900;
-  line-height: 1; white-space: nowrap;
+/* Move the button down slightly while pressed. */
+.feed2-back:active {
+  transform: translateY(2px) scale(.985);
+  filter: brightness(.97);
 }
+
+/* Show a clear keyboard-focus outline. */
+.feed2-back:focus-visible {
+  outline: 3px solid #ffd04a;
+  outline-offset: 3px;
+}
+
+/* Respect reduced-motion preferences for back-button transitions. */
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the state change but shorten the transition. */
+  .feed2-back {
+    transition-duration: .01ms;
+  }
+}
+
+/* Place the logo in the upper-right corner, clear of the back button. */
+.feed2-logo {
+  position: absolute;
+  top: 0.8%;
+  right: 3%;
+  z-index: 5;
+  width: 36%;
+  height: 8%;
+  object-fit: contain;
+  object-position: right center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==========================================================================
+   3. Main animal illustration
+   The large animal picture is a button that plays the current animal pronunciation.
+   The image is inside that button, so image and button transforms are independent.
+   ========================================================================== */
+
+/* Size and position the tappable animal picture above its name. */
+.feed2-hero {
+  position: absolute;
+  top: 9%;
+  left: 5%;
+  z-index: 2;
+  display: block;
+  width: 90%;
+  height: 32%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  transform: scale(1.08);
+  transform-origin: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Contain the whole animal without stretching; let the parent handle clicks. */
+.feed2-hero > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Outline the picture button for keyboard users. */
+.feed2-hero:focus-visible {
+  outline: 3px solid #f5c340;
+  outline-offset: 3px;
+}
+
+/* Animal entrance and tap-triggered motion are enabled only when motion is permitted. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Pop in the image when switching animals, unless the tap-triggered wiggle is active. */
+  .feed2-hero:not(.feed2-hero--wiggle) > img {
+    animation: feed2-animal-pop-in 700ms ease-out both;
+    transform-origin: center bottom;
+  }
+
+  /* Rise from below, overshoot slightly, then settle at full size. */
+  @keyframes feed2-animal-pop-in {
+    0% {
+      opacity: 0;
+      transform: translateY(35px) scale(0.35);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-12px) scale(1.15);
+    }
+    75% {
+      transform: translateY(4px) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* React activates this class when the player taps the large animal picture. */
+  .feed2-hero--wiggle {
+    animation: feed2-animal-wiggle 720ms ease-in-out 1 both;
+  }
+
+  /* Alternate horizontal shifts and rotations while retaining the picture scale. */
+  @keyframes feed2-animal-wiggle {
+    0%, 100% {
+      transform: translateX(0) rotate(0deg) scale(1.08);
+    }
+    18% {
+      transform: translateX(-23px) rotate(-4deg) scale(1.08);
+    }
+    40% {
+      transform: translateX(23px) rotate(4deg) scale(1.08);
+    }
+    61% {
+      transform: translateX(-15px) rotate(-2.5deg) scale(1.08);
+    }
+    80% {
+      transform: translateX(12px) rotate(2deg) scale(1.08);
+    }
+  }
+}
+
+/* ==========================================================================
+   4. Animal name and pronunciation button
+   The animal name and speaker icon belong to one accessible audio button.
+   Playback itself is controlled by Game2.jsx, not CSS.
+   ========================================================================== */
+
+/* Style the rounded name button, including touch interaction and readable type. */
+.feed2-pronunciation {
+  position: absolute;
+  top: 43.8%;
+  left: 15%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  width: 70%;
+  height: 7.1%;
+  padding: 0 3%;
+  border: min(0.65cqw, 3px) solid #e69c21;
+  border-radius: 999px;
+  background: #fff0c5;
+  box-shadow: 0 2px 0 #fffaf1, 0 4px 3px rgba(80, 50, 15, 0.32);
+  color: #043e22;
+  font-size: clamp(19px, 7.8cqw, 36px);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scale the speaker SVG with the game width; let its parent receive the tap. */
 .feed2-sound-icon {
   display: block;
   flex: 0 0 auto;
@@ -69,41 +295,229 @@
   color: inherit;
   pointer-events: none;
 }
-.feed2-hero {
-  position: absolute; top: 9%; left: 5%; z-index: 2; display: block;
-  width: 90%; height: 32%; margin: 0; padding: 0; border: 0;
-  border-radius: 14px; background: transparent; transform: scale(1.08);
-  transform-origin: center; cursor: pointer; touch-action: manipulation;
+
+/* Highlight the full pronunciation button when keyboard-focused. */
+.feed2-pronunciation:focus-visible {
+  outline: 3px solid #ffd04a;
+  outline-offset: 3px;
+}
+
+/* Darken the name button briefly to confirm the press. */
+.feed2-pronunciation:active {
+  filter: brightness(.97);
+}
+
+/* ==========================================================================
+   5. Previous and next animal arrows
+   Both arrows share the same button shape and icon styling; only their side differs.
+   ========================================================================== */
+
+/* Center the icon inside the green navigation button beside the animal. */
+.feed2-arrow {
+  position: absolute;
+  top: 22.3%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 9%;
+  height: 5.4%;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #fff0c8;
+  border-radius: 22%;
+  background: #00402a;
+  color: #fff4d5;
+  box-shadow: 0 2px 0 rgba(56, 37, 14, 0.3);
+  cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.feed2-hero > img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
-.feed2-hero:focus-visible { outline: 3px solid #f5c340; outline-offset: 3px; }
-.feed2-arrow {
-  position: absolute; top: 22.3%; z-index: 3; display: grid; place-items: center;
-  width: 9%; height: 5.4%; margin: 0; padding: 0; border: 2px solid #fff0c8;
-  border-radius: 22%; background: #00402a; color: #fff4d5;
-  box-shadow: 0 2px 0 rgba(56, 37, 14, 0.3); cursor: pointer;
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+
+/* Anchor the previous-animal arrow to the left. */
+.feed2-arrow--left {
+  left: 1.2%;
 }
-.feed2-arrow--left { left: 1.2%; }
-.feed2-arrow--right { right: 1.2%; }
-.feed2-arrow svg { width: 60%; height: 72%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-.feed2-arrow:hover { background: #005b3b; }
-.feed2-arrow:active { transform: scale(0.95); }
-.feed2-arrow:focus-visible { outline: 3px solid #ffca3a; outline-offset: 3px; }
-.feed2-logo { position: absolute; top: 0.8%; right: 3%; z-index: 5; width: 36%; height: 8%; object-fit: contain; object-position: right center; pointer-events: none; user-select: none; }
-.feed2-tiles { position: absolute; z-index: 3; display: grid; align-items: start; min-width: 0; }
-.feed2-tiles--first { top: 53.3%; left: 2.1%; width: 95.8%; height: 16.5%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8%; }
-.feed2-tiles--second { top: 69.5%; left: 4.5%; width: 91%; height: 17%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5%; }
-.feed2-tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.feed2-tile-status { flex: 0 0 12.5%; height: 12.5%; font-size: clamp(9px, 3cqw, 16px); font-weight: 900; line-height: 1.15; text-align: center; white-space: nowrap; }
-.feed2-tile--found .feed2-tile-status { color: #006d3b; }
-.feed2-tile-image { display: block; width: 100%; height: 87.5%; object-fit: contain; object-position: center top; pointer-events: none; user-select: none; transition: filter 120ms ease; }
-.feed2-tile:hover .feed2-tile-image { filter: brightness(1.06); }
-.feed2-tile--selected .feed2-tile-image, .feed2-tile--selected:hover .feed2-tile-image { filter: drop-shadow(0 0 2px #ffca05) drop-shadow(0 0 3px #eaaa00); }
-.feed2-tile--found .feed2-tile-image { animation: feed2-unlocked-pop 250ms ease-out; }
-.feed2-tile:focus-visible { outline: 3px solid #034125; outline-offset: 1px; border-radius: 6px; }
-@keyframes feed2-unlocked-pop { from { transform: scale(0.94); } to { transform: scale(1); } }
+
+/* Anchor the next-animal arrow to the right. */
+.feed2-arrow--right {
+  right: 1.2%;
+}
+
+/* Use the button text color for the rounded arrow stroke. */
+.feed2-arrow svg {
+  width: 60%;
+  height: 72%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Lighten the green background on hover. */
+.feed2-arrow:hover {
+  background: #005b3b;
+}
+
+/* Shrink the arrow while it is pressed. */
+.feed2-arrow:active {
+  transform: scale(0.95);
+}
+
+/* Provide a visible focus outline for keyboard navigation. */
+.feed2-arrow:focus-visible {
+  outline: 3px solid #ffca3a;
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   6. Animal selection plates
+   Display the nine animals in two rows (five in the first, four in the second).
+   React adds selected, found and celebrate classes according to game progress.
+   ========================================================================== */
+
+/* Shared grid positioning for the two plate rows. */
+.feed2-tiles {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  align-items: start;
+  min-width: 0;
+}
+
+/* Place the five-column row directly below the pronunciation button. */
+.feed2-tiles--first {
+  top: 53.3%;
+  left: 2.1%;
+  width: 95.8%;
+  height: 16.5%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.8%;
+}
+
+/* Center the four-column row below the first row. */
+.feed2-tiles--second {
+  top: 69.5%;
+  left: 4.5%;
+  width: 91%;
+  height: 17%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5%;
+}
+
+/* Each plate is a button with a status label above its image. */
+.feed2-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Reserve the top portion of the tile for the Mi’kmaw status label. */
+.feed2-tile-status {
+  flex: 0 0 12.5%;
+  height: 12.5%;
+  font-size: clamp(9px, 3cqw, 16px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Use the green status color for discovered animals. */
+.feed2-tile--found .feed2-tile-status {
+  color: #006d3b;
+}
+
+/* Fit the plate into the remaining tile height without distorting its artwork. */
+.feed2-tile-image {
+  display: block;
+  width: 100%;
+  height: 87.5%;
+  object-fit: contain;
+  object-position: center top;
+  pointer-events: none;
+  user-select: none;
+  transition: filter 120ms ease;
+}
+
+/* Brighten the image when hovered. */
+.feed2-tile:hover .feed2-tile-image {
+  filter: brightness(1.06);
+}
+
+/* Keep the gold glow on the selected plate, including during hover. */
+.feed2-tile--selected .feed2-tile-image,
+.feed2-tile--selected:hover .feed2-tile-image {
+  filter: drop-shadow(0 0 2px #ffca05) drop-shadow(0 0 3px #eaaa00);
+}
+
+/* Apply the short pop animation when the found state is applied. */
+.feed2-tile--found .feed2-tile-image {
+  animation: feed2-unlocked-pop 250ms ease-out;
+}
+
+/* Outline the complete plate button for keyboard users. */
+.feed2-tile:focus-visible {
+  outline: 3px solid #034125;
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+/* Grow the found plate from 94% to its normal size. */
+@keyframes feed2-unlocked-pop {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Discovery celebration is applied to the row, not individual plates. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Animate both rows on a first-time discovery; leave each plate’s own pop intact. */
+  .feed2-tiles--celebrate {
+    animation: feed2-plates-bounce 850ms ease-in-out 1 both;
+  }
+
+  /* Use two small vertical bounces and return the rows to their original positions. */
+  @keyframes feed2-plates-bounce {
+    0%, 50%, 100% {
+      transform: translateY(0);
+    }
+    22% {
+      transform: translateY(-5px);
+    }
+    38% {
+      transform: translateY(2px);
+    }
+    72% {
+      transform: translateY(-3px);
+    }
+    88% {
+      transform: translateY(1px);
+    }
+  }
+}
+
+/* ==========================================================================
+   7. Footer and progress stars
+   Keep nine star positions visible at all times. Earned color sectors and the
+   newly earned star’s rotation are separate animations so they can run together.
+   ========================================================================== */
+
+/* Center the progress display along the bottom of the portrait frame. */
 .feed2-footer {
   position: absolute;
   bottom: 1.8%;
@@ -117,6 +531,7 @@
   margin: 0;
 }
 
+/* Arrange nine equal-width star columns with small scalable gaps. */
 .feed2-stars {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -127,6 +542,7 @@
   min-width: 0;
 }
 
+/* Size each SVG and add a soft shadow while preserving its square aspect ratio. */
 .feed2-progress-star {
   display: block;
   width: 100%;
@@ -135,91 +551,104 @@
   aspect-ratio: 1;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .28));
 }
-.feed2-confetti { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
-.feed2-confetti-piece { position: absolute; top: -20px; left: var(--piece-left); width: 7px; height: 11px; border-radius: 2px; background-color: var(--piece-color); opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .feed2-hero:not(.feed2-hero--wiggle) > img { animation: feed2-animal-pop-in 700ms ease-out both; transform-origin: center bottom; }
-  @keyframes feed2-animal-pop-in {
-    0% { opacity: 0; transform: translateY(35px) scale(0.35); }
-    50% { opacity: 1; transform: translateY(-12px) scale(1.15); }
-    75% { transform: translateY(4px) scale(0.95); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .feed2-hero--wiggle { animation: feed2-animal-wiggle 720ms ease-in-out 1 both; }
-  @keyframes feed2-animal-wiggle {
-    0%, 100% { transform: translateX(0) rotate(0deg) scale(1.08); }
-    18% { transform: translateX(-23px) rotate(-4deg) scale(1.08); }
-    40% { transform: translateX(23px) rotate(4deg) scale(1.08); }
-    61% { transform: translateX(-15px) rotate(-2.5deg) scale(1.08); }
-    80% { transform: translateX(12px) rotate(2deg) scale(1.08); }
-  }
-  .feed2-confetti-piece { animation: feed2-confetti-drop var(--piece-duration) ease-in var(--piece-delay) 1 both; }
-  @keyframes feed2-confetti-drop {
-    0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
-    12% { opacity: 0.68; }
-    72% { opacity: 0.58; }
-    100% { transform: translate3d(14px, 190cqw, 0) rotate(390deg); opacity: 0; }
-  }
-}
-@media (min-width: 501px) {
-  .feed2-page { background-color: #090d0b; background-image: linear-gradient(rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.90)), url("../assets/goat-island/woodland-animals.webp"); background-position: center; background-repeat: no-repeat; background-size: cover; }
-}
-@media (max-width: 500px) { .feed2-phone { box-shadow: none; } }
 
-/* Keep all nine grey stars visible immediately; animate only earned colours. */
+/* Keep grey stars immediately visible and animate only earned colors and the new star. */
 @media (prefers-reduced-motion: no-preference) {
+  /* Reveal each earned color sector using its React-provided --feed2-sector-delay. */
   .feed2-star-sector {
     transform-box: fill-box;
     transform-origin: center;
-    animation: feed2-star-colour-fill 470ms cubic-bezier(.22, .8, .28, 1)
-      calc(120ms + var(--feed2-sector-delay)) both;
+    animation: feed2-star-colour-fill 470ms cubic-bezier(.22, .8, .28, 1) calc(120ms + var(--feed2-sector-delay)) both;
   }
+
+  /* Fade and scale the colored sector in with a small overshoot. */
   @keyframes feed2-star-colour-fill {
-    0% { opacity: 0; transform: scale(.84); }
-    28% { opacity: .36; transform: scale(.91); }
-    68% { opacity: .9; transform: scale(1.02); }
-    100% { opacity: 1; transform: scale(1); }
+    0% {
+      opacity: 0;
+      transform: scale(.84);
+    }
+    28% {
+      opacity: .36;
+      transform: scale(.91);
+    }
+    68% {
+      opacity: .9;
+      transform: scale(1.02);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
-}
 
-/* The animal name and speaker are one accessible audio button. */
-.feed2-pronunciation {
-  font-family: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.feed2-pronunciation:focus-visible {
-  outline: 3px solid #ffd04a;
-  outline-offset: 3px;
-}
-.feed2-pronunciation:active { filter: brightness(.97); }
-
-/* A newly earned star spins once while its existing colour layers fill in.
-   Rotate the outer SVG, independently of the sector scale animations. */
-@media (prefers-reduced-motion: no-preference) {
+  /* Spin only the newly awarded outer SVG, independently of its color sectors. */
   .feed2-progress-star--new-spin {
     transform-box: view-box;
     transform-origin: center;
     animation: feed2-new-star-spin 1220ms cubic-bezier(.35, .1, .25, 1) 120ms 1 both;
   }
+
+  /* Complete exactly one 360-degree rotation. */
   @keyframes feed2-new-star-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 }
 
-/* Both rows bounce together on a first-time discovery. The row transform
-   leaves the existing individual plate pop and star spin independent. */
+/* ==========================================================================
+   8. Discovery confetti
+   This overlay appears above the game without blocking any interaction.
+   Game2.jsx supplies a position, color, duration and delay for each piece.
+   ========================================================================== */
+
+/* Cover the portrait frame and clip any particles that fall outside it. */
+.feed2-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Start each colored particle above the frame and position it using --piece-left. */
+.feed2-confetti-piece {
+  position: absolute;
+  top: -20px;
+  left: var(--piece-left);
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  background-color: var(--piece-color);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Confetti only falls when the player has not requested reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .feed2-tiles--celebrate {
-    animation: feed2-plates-bounce 850ms ease-in-out 1 both;
+  /* Use --piece-duration and --piece-delay to stagger the falling particles. */
+  .feed2-confetti-piece {
+    animation: feed2-confetti-drop var(--piece-duration) ease-in var(--piece-delay) 1 both;
   }
-  @keyframes feed2-plates-bounce {
-    0%, 50%, 100% { transform: translateY(0); }
-    22% { transform: translateY(-5px); }
-    38% { transform: translateY(2px); }
-    72% { transform: translateY(-3px); }
-    88% { transform: translateY(1px); }
+
+  /* Fade in, fall while rotating, then fade out below the visible game area. */
+  @keyframes feed2-confetti-drop {
+    0% {
+      transform: translate3d(0, -20px, 0) rotate(0deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.68;
+    }
+    72% {
+      opacity: 0.58;
+    }
+    100% {
+      transform: translate3d(14px, 190cqw, 0) rotate(390deg);
+      opacity: 0;
+    }
   }
 }

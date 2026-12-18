@@ -1,6 +1,26 @@
-/* Goat Island landing page */
+/*
+ * GOAT ISLAND - LANDING PAGE STYLES
+ *
+ * Used by GoatIslandLanding.jsx. Landing-page classes have the gi-landing- prefix.
+ * The portrait frame matches the gameplay screen so artwork and spacing remain
+ * consistent when navigating between screens. cqw units follow the frame width.
+ * Each section contains its own layout, interactive states and animation rules.
+ * React supplies saved progress, restart state, and per-star timing variables.
+ */
+
+/* ==========================================================================
+   1. Page layout and portrait frame
+   Center the game artwork and its content in the viewport.
+   The desktop woodland background fills the space outside the portrait frame.
+   ========================================================================== */
+
+/* Include padding and borders in element dimensions throughout the landing page. */
 .gi-landing-page,
-.gi-landing-page * { box-sizing: border-box; }
+.gi-landing-page * {
+  box-sizing: border-box;
+}
+
+/* Center the frame; dvh accounts for mobile browser chrome. */
 .gi-landing-page {
   display: flex;
   align-items: center;
@@ -15,6 +35,8 @@
   color: #073d22;
   font-family: Arial, "Trebuchet MS", sans-serif;
 }
+
+/* Maintain the 432:757 portrait aspect ratio and use its width for cqw units. */
 .gi-landing-phone {
   position: relative;
   isolation: isolate;
@@ -27,6 +49,8 @@
   background: #f9dfb0;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
 }
+
+/* Fill the frame with artwork and prevent the image from intercepting taps. */
 .gi-landing-background {
   position: absolute;
   inset: 0;
@@ -38,12 +62,41 @@
   pointer-events: none;
   user-select: none;
 }
+
+/* Layer interactive content above the background. */
 .gi-landing-content {
   position: absolute;
   inset: 0;
   z-index: 1;
   text-align: center;
 }
+
+/* Desktop backdrop. */
+@media (min-width: 501px) {
+  /* Use a darkened woodland image on screens wider than 500px. */
+  .gi-landing-page {
+    background-color: #090d0b;
+    background-image: linear-gradient(rgba(0,0,0,.84), rgba(0,0,0,.64)), url("../assets/goat-island/woodland-animals.webp");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+}
+
+/* Mobile frame treatment. */
+@media (max-width: 500px) {
+  /* Omit the frame shadow on narrow mobile screens. */
+  .gi-landing-phone {
+    box-shadow: none;
+  }
+}
+
+/* ==========================================================================
+   2. Header and back navigation
+   Keep the back button above the title artwork so it remains easy to reach.
+   ========================================================================== */
+
+/* Style the button that returns the player to the menu. */
 .gi-landing-back {
   position: absolute;
   top: 2.5%;
@@ -62,6 +115,38 @@
   cursor: pointer;
   transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
+
+/* Hover feedback is enabled on devices that support it. */
+@media (hover: hover) {
+  /* Lift and brighten the button on hover. */
+  .gi-landing-back:hover {
+    background: #fff7df;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(79, 49, 19, .2);
+  }
+}
+
+/* Move the button down slightly during a press. */
+.gi-landing-back:active {
+  transform: translateY(2px) scale(.985);
+  filter: brightness(.97);
+}
+
+/* Give the back button a visible keyboard focus outline. */
+.gi-landing-back:focus-visible {
+  outline: 3px solid #ffd04a;
+  outline-offset: 3px;
+}
+
+/* Back-button reduced-motion treatment. */
+@media (prefers-reduced-motion: reduce) {
+  /* Reduce the transition duration when requested. */
+  .gi-landing-back {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* Center the Goat Island logo near the top without blocking interaction. */
 .gi-landing-logo {
   position: absolute;
   top: 1.5%;
@@ -73,6 +158,13 @@
   pointer-events: none;
   user-select: none;
 }
+
+/* ==========================================================================
+   3. Welcome character
+   The illustration is decorative; its gentle bounce is not an interactive control.
+   ========================================================================== */
+
+/* Position and size the welcome character below the logo. */
 .gi-landing-child-wrap {
   position: absolute;
   top: 24%;
@@ -81,6 +173,8 @@
   width: 66%;
   pointer-events: none;
 }
+
+/* Keep the illustration proportional and loop its vertical bounce. */
 .gi-landing-child {
   display: block;
   width: 100%;
@@ -90,6 +184,32 @@
   transform-origin: center bottom;
   animation: gi-landing-bounce 1.7s ease-in-out infinite;
 }
+
+/* Lift the character from its resting position and settle back every cycle. */
+@keyframes gi-landing-bounce {
+  0%, 100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-13px);
+  }
+}
+
+/* Respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable the repeating character animation. */
+  .gi-landing-child {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   4. Welcome panel and grid
+   The lower panel contains the welcome title, nine progress stars, and two buttons.
+   Its grid keeps the stars and title full width while buttons share a row.
+   ========================================================================== */
+
+/* Create the rounded, elevated panel at the bottom of the artwork. */
 .gi-landing-panel {
   position: absolute;
   top: 68.1%;
@@ -103,11 +223,35 @@
   background: #fff0cb;
   box-shadow: inset 0 1px 0 #fff9e9, 0 6px 0 rgba(66, 39, 18, .19), 0 12px 25px rgba(66, 39, 18, .09);
 }
+
+/* Panel entrance uses the same visual motion as Game 1’s question box. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Run the opening entrance when the panel mounts. */
+  .gi-landing-panel {
+    animation: gi-landing-opening-arrive 580ms cubic-bezier(.2, .75, .25, 1) 75ms both;
+  }
+
+  /* Fade in and slide the panel upward from a slightly smaller size. */
+  @keyframes gi-landing-opening-arrive {
+    from {
+      opacity: .3;
+      transform: translateY(16px) scale(.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* Fill the panel with the current content view. */
 .gi-landing-view {
   position: absolute;
   inset: 0;
   min-width: 0;
 }
+
+/* Use two columns, allowing the middle star row to take available space. */
 .gi-landing-view--welcome {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -118,6 +262,8 @@
   row-gap: clamp(5px, 1.5cqw, 8px);
   padding: 1.5cqw 2cqw 2.5cqw;
 }
+
+/* Span both columns and center the Mi’kmaw welcome heading. */
 .gi-landing-welcome-title {
   grid-column: 1 / -1;
   margin: 0;
@@ -128,6 +274,15 @@
   line-height: 1.1;
   text-align: center;
 }
+
+/* ==========================================================================
+   5. Saved progress stars
+   Nine SVG stars reflect the number of animals discovered. The base stars
+   pop in first, then the four earned color sectors fill in sequence.
+   Restarting plays the reverse color animation while keeping the grey bases.
+   ========================================================================== */
+
+/* Give the nine stars equal columns across the full panel width. */
 .gi-landing-stars {
   grid-column: 1 / -1;
   display: grid;
@@ -138,6 +293,8 @@
   min-width: 0;
   min-height: 0;
 }
+
+/* Preserve square SVG proportions and add a subtle shadow. */
 .gi-landing-star {
   display: block;
   width: 100%;
@@ -146,10 +303,109 @@
   aspect-ratio: 1;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
 }
+
+/* Give earned stars a golden glow. */
 .gi-landing-star--filled {
   filter: drop-shadow(0 0 3px rgba(255, 196, 42, .6));
 }
 
+/* Progress and reset animations run only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Use --gi-pop-delay to stagger the appearance of the grey star bases. */
+  .gi-landing-star {
+    opacity: 0;
+    transform-origin: center;
+    animation: gi-landing-grey-pop 630ms cubic-bezier(.18, .78, .28, 1) var(--gi-pop-delay) both;
+  }
+
+  /* Combine --gi-colour-start and --gi-sector-delay for the sequential color reveal. */
+  .gi-landing-star-sector {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gi-landing-colour-fill 470ms cubic-bezier(.22, .8, .28, 1) calc(var(--gi-colour-start) + var(--gi-sector-delay)) both;
+  }
+
+  /* Fade, rise and overshoot before settling the grey star at full size. */
+  @keyframes gi-landing-grey-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(.55) rotate(-8deg);
+    }
+    35% {
+      opacity: .85;
+    }
+    64% {
+      opacity: 1;
+      transform: translateY(-3px) scale(1.07) rotate(1deg);
+    }
+    82% {
+      transform: translateY(1px) scale(.99) rotate(0deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+
+  /* Grow each of the four color sectors into view. */
+  @keyframes gi-landing-colour-fill {
+    0% {
+      opacity: 0;
+      transform: scale(.84);
+    }
+    28% {
+      opacity: .36;
+      transform: scale(.91);
+    }
+    68% {
+      opacity: .9;
+      transform: scale(1.02);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Remove the golden glow from stars that are being reset. */
+  .gi-landing-star--draining {
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
+  }
+
+  /* Reverse the color timing using 750ms minus the individual sector delay. */
+  .gi-landing-star--draining .gi-landing-star-sector {
+    animation: gi-landing-colour-drain 470ms cubic-bezier(.72, .2, .2, .78) calc(750ms - var(--gi-sector-delay)) both;
+  }
+
+  /* Shrink and fade the earned color sectors; leave the grey star visible. */
+  @keyframes gi-landing-colour-drain {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    32% {
+      opacity: .9;
+      transform: scale(1.02);
+    }
+    72% {
+      opacity: .36;
+      transform: scale(.91);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(.84);
+    }
+  }
+}
+
+/* ==========================================================================
+   6. Play and Restart buttons
+   Both buttons share their layout, interaction feedback and shine effect.
+   The green Play button starts the game; the orange Restart button resets progress.
+   ========================================================================== */
+
+/* Style the shared button dimensions, typography, touch targets and transitions. */
 .gi-landing-button {
   position: relative;
   isolation: isolate;
@@ -173,18 +429,24 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 190ms ease, filter 190ms ease, box-shadow 190ms ease;
 }
+
+/* Apply the green play-button gradient and raised shadow. */
 .gi-landing-button--play {
   border-color: #073d2a;
   background: linear-gradient(180deg, #0c6849, #00432d 75%);
   color: #fff7dc;
   box-shadow: 0 4px 0 #073421, 0 7px 12px rgba(15, 49, 32, .18);
 }
+
+/* Apply the orange restart-button gradient and raised shadow. */
 .gi-landing-button--reset {
   border-color: #72401c;
   background: linear-gradient(180deg, #e39a37, #c97721 75%);
   color: #2b190d;
   box-shadow: 0 4px 0 #884614, 0 7px 12px rgba(91, 53, 20, .15);
 }
+
+/* Create an off-screen shine layer that moves across the button on hover. */
 .gi-landing-button::before {
   position: absolute;
   inset: 0;
@@ -195,18 +457,26 @@
   transition: transform 440ms ease;
   pointer-events: none;
 }
+
+/* Pointer hover feedback; preserve the restart-specific hover colors. */
 @media (hover: hover) {
-  .gi-landing-back:hover {
-    background: #fff7df;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 0 rgba(79, 49, 19, .2);
-  }
+  /* Lift and brighten either button when a pointer hovers over it. */
   .gi-landing-button:hover {
     transform: translateY(-3px) scale(1.015);
     filter: brightness(1.08);
   }
-  .gi-landing-button:hover::before { transform: translateX(135%); }
-  .gi-landing-button--play:hover { box-shadow: 0 7px 0 #073421, 0 12px 15px rgba(15,49,32,.22); }
+
+  /* Sweep the shine from left to right. */
+  .gi-landing-button:hover::before {
+    transform: translateX(135%);
+  }
+
+  /* Increase the play-button shadow as it rises. */
+  .gi-landing-button--play:hover {
+    box-shadow: 0 7px 0 #073421, 0 12px 15px rgba(15,49,32,.22);
+  }
+
+  /* Use the red restart treatment and matching shadow. */
   .gi-landing-button--reset:hover {
     border-color: #762521;
     background: linear-gradient(180deg, #b6413b, #962f2c 75%);
@@ -215,115 +485,51 @@
     filter: brightness(1.015);
   }
 }
-.gi-landing-back:active,
+
+/* Move either button down slightly when pressed. */
 .gi-landing-button:active {
   transform: translateY(2px) scale(.985);
   filter: brightness(.97);
 }
-.gi-landing-button:focus-visible,
-.gi-landing-back:focus-visible {
+
+/* Show a keyboard focus outline for either action. */
+.gi-landing-button:focus-visible {
   outline: 3px solid #ffd04a;
   outline-offset: 3px;
 }
-@keyframes gi-landing-bounce {
-  0%, 100% { transform: translateY(2px); }
-  50% { transform: translateY(-13px); }
-}
+
+/* Reduced-motion treatment for button transitions. */
 @media (prefers-reduced-motion: reduce) {
-  .gi-landing-child { animation: none; }
+  /* Shorten the button and shine transitions. */
   .gi-landing-button,
-  .gi-landing-button::before,
-  .gi-landing-back { transition-duration: 0.01ms; }
-}
-@media (min-width: 501px) {
-  .gi-landing-page {
-    background-color: #090d0b;
-    background-image: linear-gradient(rgba(0,0,0,.84), rgba(0,0,0,.64)), url("../assets/goat-island/woodland-animals.webp");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-  }
-}
-@media (max-width: 500px) {
-  .gi-landing-phone { box-shadow: none; }
-}
-
-/* Same opening entrance as Game 1's question box, scoped to this panel. */
-@media (prefers-reduced-motion: no-preference) {
-  .gi-landing-panel {
-    animation: gi-landing-opening-arrive 580ms cubic-bezier(.2, .75, .25, 1) 75ms both;
-  }
-  @keyframes gi-landing-opening-arrive {
-    from {
-      opacity: .3;
-      transform: translateY(16px) scale(.96);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+  .gi-landing-button::before {
+    transition-duration: 0.01ms;
   }
 }
 
-/* Game 1 completion animation: grey pop followed by four staggered colours. */
+/* The two buttons enter together from opposite sides using the same animation. */
 @media (prefers-reduced-motion: no-preference) {
-  .gi-landing-star {
-    opacity: 0;
-    transform-origin: center;
-    animation: gi-landing-grey-pop 630ms cubic-bezier(.18, .78, .28, 1)
-      var(--gi-pop-delay) both;
-  }
-  .gi-landing-star-sector {
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: gi-landing-colour-fill 470ms cubic-bezier(.22, .8, .28, 1)
-      calc(var(--gi-colour-start) + var(--gi-sector-delay)) both;
-  }
-  @keyframes gi-landing-grey-pop {
-    0% { opacity: 0; transform: translateY(12px) scale(.55) rotate(-8deg); }
-    35% { opacity: .85; }
-    64% { opacity: 1; transform: translateY(-3px) scale(1.07) rotate(1deg); }
-    82% { transform: translateY(1px) scale(.99) rotate(0deg); }
-    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
-  }
-  @keyframes gi-landing-colour-fill {
-    0% { opacity: 0; transform: scale(.84); }
-    28% { opacity: .36; transform: scale(.91); }
-    68% { opacity: .9; transform: scale(1.02); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-}
-
-/* Play and Restart enter from opposite sides on landing-page mount. */
-@media (prefers-reduced-motion: no-preference) {
+  /* Slide the Play button into view from the left. */
   .gi-landing-view--welcome .gi-landing-button--play {
     --gi-button-enter-x: -70%;
     animation: gi-landing-button-enter 550ms cubic-bezier(.2, .75, .25, 1) 250ms backwards;
   }
+
+  /* Slide the Restart button into view from the right. */
   .gi-landing-view--welcome .gi-landing-button--reset {
     --gi-button-enter-x: 70%;
     animation: gi-landing-button-enter 550ms cubic-bezier(.2, .75, .25, 1) 250ms backwards;
   }
-  @keyframes gi-landing-button-enter {
-    from { opacity: 0; transform: translateX(var(--gi-button-enter-x)); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-}
 
-/* Restart: preserve grey bases while all earned colours drain together. */
-@media (prefers-reduced-motion: no-preference) {
-  .gi-landing-star--draining {
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
-  }
-  .gi-landing-star--draining .gi-landing-star-sector {
-    animation: gi-landing-colour-drain 470ms cubic-bezier(.72, .2, .2, .78)
-      calc(750ms - var(--gi-sector-delay)) both;
-  }
-  @keyframes gi-landing-colour-drain {
-    0% { opacity: 1; transform: scale(1); }
-    32% { opacity: .9; transform: scale(1.02); }
-    72% { opacity: .36; transform: scale(.91); }
-    100% { opacity: 0; transform: scale(.84); }
+  /* Fade each button in while it slides to its resting position. */
+  @keyframes gi-landing-button-enter {
+    from {
+      opacity: 0;
+      transform: translateX(var(--gi-button-enter-x));
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
   }
 }

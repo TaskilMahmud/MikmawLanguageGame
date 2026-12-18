@@ -5,7 +5,11 @@ import WoodenButton from "../../components/WoodenButton";
 import AnswerButton from "../../components/AnswerButton";
 import QuestionBox, { Dictionary } from "../../components/QuestionBox";
 import { questions, audioFiles } from "../../data/game1Questions";
-import { loadGame1Progress, saveGame1Progress, clearGame1Progress } from "../../data/game1Progress";
+import {
+  loadGame1Progress,
+  saveGame1Progress,
+  clearGame1Progress,
+} from "../../data/game1Progress";
 
 import { getGame1SeasonBackground } from "../../data/game1SeasonBackground";
 import happyGirl from "../../assets/game1-happy-girl.webp";
@@ -15,6 +19,20 @@ import thumbnail from "../../assets/thumbnail.webp";
 import "../../styles/game1.css";
 import "../../styles/game1Landing.css";
 
+// Month order follows the question bank so the selector, dictionary and
+// next-month button all use the same sequence.
+function questionMonth(question) {
+  return question.month || "September";
+}
+
+const availableMonths = [...new Set(questions.map(questionMonth))];
+
+// Only change the displayed label. Keep the stored month identifier unchanged.
+function displayMonthName(month) {
+  return String(month ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
+// Confetti uses a repeating palette and a second, faster group of pieces.
 const regularConfettiCount = 22;
 const confettiDurations = [
   ...Array.from({ length: regularConfettiCount }, (_, index) => 3.2 + (index % 4) * 0.25),
@@ -49,8 +67,18 @@ function Confetti() {
   );
 }
 
-function MikmawStar({ filled, index, celebrate = false, size = 34, spinOnEarn = false }) {
-  const popDelayMs = celebrate ? 140 + index * 170 : 0;
+// Both score displays use the same geometry. Sector order also determines
+// the colour reveal sequence on the completion screen.
+const STAR_OUTLINE = "50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75";
+const STAR_SECTORS = [
+  { points: "50,50 17.5,17.5 41.2,28.75 50,4 58.8,28.75 82.5,17.5", fill: "#fefefe" },
+  { points: "50,50 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5", fill: "#fec701" },
+  { points: "50,50 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5", fill: "#df0113" },
+  { points: "50,50 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75", fill: "#161615" },
+];
+
+// The question panel spins only the most recently earned star.
+function MikmawStar({ filled, index, spinOnEarn }) {
   const starRef = useRef(null);
 
   useEffect(() => {
@@ -78,45 +106,25 @@ function MikmawStar({ filled, index, celebrate = false, size = 34, spinOnEarn = 
   return (
     <svg
       ref={starRef}
-      className={[
-        "game1-star",
-        filled ? "game1-star--filled" : "game1-star--empty",
-        celebrate ? "game1-star--celebrate" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={`game1-star game1-star--${filled ? "filled" : "empty"}`}
       style={{
-        ...(celebrate ? { "--star-pop-delay": `${popDelayMs}ms` } : {}),
         transformOrigin: "center center",
         transformBox: "fill-box",
       }}
       viewBox="0 0 100 100"
-      width={size}
-      height={size}
+      width={34}
+      height={34}
       aria-hidden="true"
     >
       {filled && (
         <g>
-          <polygon
-            points="50,50 17.5,17.5 41.2,28.75 50,4 58.8,28.75 82.5,17.5"
-            fill="#fefefe"
-          />
-          <polygon
-            points="50,50 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5"
-            fill="#fec701"
-          />
-          <polygon
-            points="50,50 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5"
-            fill="#df0113"
-          />
-          <polygon
-            points="50,50 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75"
-            fill="#161615"
-          />
+          {STAR_SECTORS.map(({ points, fill }) => (
+            <polygon key={fill} points={points} fill={fill} />
+          ))}
         </g>
       )}
       <polygon
-        points="50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75"
+        points={STAR_OUTLINE}
         fill={filled ? "none" : "#9e9e9e"}
         stroke="#0b0b0b"
         strokeWidth="3"
@@ -127,15 +135,15 @@ function MikmawStar({ filled, index, celebrate = false, size = 34, spinOnEarn = 
   );
 }
 
-function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = false }) {
+// Each question contributes one slot. Remember the previous score so a
+// restored game starts with its stars already in place.
+function MikmawStarsTracker({ score, total }) {
   const safeTotal = Math.max(1, total);
-  const starSize = variant === "complete" ? 48 : 34;
   const previousScoreRef = useRef(score);
   const [newlyEarnedStar, setNewlyEarnedStar] = useState(null);
 
   useEffect(() => {
     if (score > previousScoreRef.current) {
-      // Initial saved progress does not spin; only a newly increased score does.
       setNewlyEarnedStar(Math.min(score, safeTotal) - 1);
     } else if (score < previousScoreRef.current) {
       setNewlyEarnedStar(null);
@@ -145,7 +153,7 @@ function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = 
 
   return (
     <div
-      className={`game1-stars game1-stars--${variant}`}
+      className="game1-stars game1-stars--header"
       role="img"
       aria-label={`${Math.min(score, safeTotal)} of ${safeTotal} stars earned`}
     >
@@ -154,8 +162,6 @@ function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = 
           key={index}
           index={index}
           filled={index < score}
-          celebrate={celebrate}
-          size={starSize}
           spinOnEarn={index === newlyEarnedStar && index < score}
         />
       ))}
@@ -163,113 +169,57 @@ function MikmawStarsTracker({ score, total = 3, variant = "header", celebrate = 
   );
 }
 
-
-// Completion stars have their own layers. The grey base is always rendered,
-// and all four colour polygons exist even when the gameplay score is zero.
-// CSS first pops in the three grey stars, then reveals the colour polygons.
+// The celebration always shows three stars. CSS animates each grey base
+// first, then reveals its four coloured sectors at quarter-second intervals.
 function CompletionStars() {
-  const outline = "50,4 58.8,28.75 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75";
-  const sectors = [
-    { points: "50,50 17.5,17.5 41.2,28.75 50,4 58.8,28.75 82.5,17.5", fill: "#fefefe" },
-    { points: "50,50 82.5,17.5 71.25,41.2 96,50 71.25,58.8 82.5,82.5", fill: "#fec701" },
-    { points: "50,50 82.5,82.5 58.8,71.25 50,96 41.2,71.25 17.5,82.5", fill: "#df0113" },
-    { points: "50,50 17.5,82.5 28.75,58.8 4,50 28.75,41.2 17.5,17.5 41.2,28.75", fill: "#161615" },
-  ];
-
   return (
-    <div className="game1-stars game1-stars--complete game1-stars--completion-sequence"
-      role="img" aria-label="Three four-colour Mi'kmaw celebration stars">
+    <div
+      className="game1-stars game1-stars--complete game1-stars--completion-sequence"
+      role="img"
+      aria-label="Three four-colour Mi'kmaw celebration stars"
+    >
       {[0, 1, 2].map((starIndex) => (
-        <svg key={starIndex} className="game1-completion-star" viewBox="0 0 100 100"
-          width="72" height="72" aria-hidden="true"
+        <svg
+          key={starIndex}
+          className="game1-completion-star"
+          viewBox="0 0 100 100"
+          width="72"
+          height="72"
+          aria-hidden="true"
           style={{
             "--game1-pop-delay": `${140 + starIndex * 210}ms`,
             "--game1-colour-start": `${400 + starIndex * 500}ms`,
-          }}>
-          <polygon points={outline} fill="#a9a9a9" />
+          }}
+        >
+          <polygon points={STAR_OUTLINE} fill="#a9a9a9" />
           <g>
-            {sectors.map((sector, sectorIndex) => (
-              <polygon key={sectorIndex} className="game1-completion-sector"
-                points={sector.points} fill={sector.fill}
-                style={{ "--game1-sector-delay": `${sectorIndex * 250}ms` }} />
+            {STAR_SECTORS.map(({ points, fill }, index) => (
+              <polygon
+                key={fill}
+                className="game1-completion-sector"
+                points={points}
+                fill={fill}
+                style={{ "--game1-sector-delay": `${index * 250}ms` }}
+              />
             ))}
           </g>
-          <polygon points={outline} fill="none" stroke="#0b0b0b"
-            strokeWidth="3.2" strokeLinejoin="round" />
+          <polygon
+            points={STAR_OUTLINE}
+            fill="none"
+            stroke="#0b0b0b"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
+          />
         </svg>
       ))}
     </div>
   );
 }
 
-// Only change the displayed label; keep the stored month identifier unchanged.
-function displayMonthName(month) {
-  return String(month ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-}
-
-export default function Game1() {
-  const navigate = useNavigate();
-
-  const availableMonths = [
-    ...new Set(questions.map((q) => q.month || "September")),
-  ];
-
-  // Read saved progress ONCE when entering Game 1. Restores the same month,
-  // question, score, and feedback even after leaving or refreshing the page.
-  const [initialProgress] = useState(() => loadGame1Progress(questions));
-  const [selectedMonth, setSelectedMonth] = useState(initialProgress.month);
-  const [currentQuestion, setCurrentQuestion] = useState(initialProgress.questionIndex);
-  const [selectedAnswer, setSelectedAnswer] = useState(initialProgress.selectedAnswer);
-  const [feedback, setFeedback] = useState(initialProgress.feedback);
-  const [incorrectAttempts, setIncorrectAttempts] = useState(initialProgress.incorrectAttempts);
-  const [score, setScore] = useState(initialProgress.score);
-  const [isComplete, setIsComplete] = useState(initialProgress.isComplete);
-  const [completedMonths, setCompletedMonths] = useState(initialProgress.completedMonths);
-  // Best stars earned in each month survive switching months or replaying.
-  const [monthScores, setMonthScores] = useState(initialProgress.monthScores ?? {});
-  const [showDictionary, setShowDictionary] = useState(false);
-
-  useEffect(() => { setShowDictionary(false); }, [selectedMonth, currentQuestion, isComplete]);
-
+// Pronunciation clips and feedback share one player. Starting a new clip
+// interrupts the previous one without affecting the app's background music.
+function useGameAudio() {
   const audioRef = useRef(null);
-
-  const filteredQuestions = questions.filter(
-    (q) => (q.month || "September") === selectedMonth
-  );
-
-  // Questions from the selected month and all earlier months (for the dictionary)
-  const selectedMonthIndex = availableMonths.indexOf(selectedMonth);
-
-  const unlockedQuestions = questions.filter((q) => {
-    const monthIndex = availableMonths.indexOf(q.month || "September");
-    return monthIndex <= selectedMonthIndex;
-  });
-
-  const question = filteredQuestions[currentQuestion];
-  const nextQuestionImage = filteredQuestions[currentQuestion + 1]?.image;
-  const nextMonth = availableMonths[availableMonths.indexOf(selectedMonth) + 1];
-  const nextMonthName = displayMonthName(nextMonth);
-  const selectedMonthName = displayMonthName(selectedMonth);
-
-  // Save the full active state whenever it changes. This includes clicking
-  // Next Question, changing month, submitting answers, and completing a month.
-  useEffect(() => {
-    saveGame1Progress({
-      month: selectedMonth,
-      questionIndex: currentQuestion,
-      selectedAnswer,
-      feedback,
-      incorrectAttempts,
-      score,
-      isComplete,
-      completedMonths,
-      monthScores,
-    });
-  }, [selectedMonth, currentQuestion, selectedAnswer, feedback, incorrectAttempts, score, isComplete, completedMonths, monthScores]);
-
-  // A new key remounts only the question visuals when the question changes.
-  // Clicking an answer or opening the dictionary won't replay the entrance animations.
-  const questionAnimationKey = `${selectedMonth}-${currentQuestion}`;
 
   function stopAudio() {
     if (audioRef.current) {
@@ -286,6 +236,7 @@ export default function Game1() {
     const audio = new Audio(audioPath);
     audioRef.current = audio;
 
+    // A quick second tap can abort the first play request.
     audio.play().catch((error) => {
       if (error.name !== "AbortError") {
         console.warn("Unable to play audio:", filename, error);
@@ -306,6 +257,7 @@ export default function Game1() {
     playAudio(filename);
   }
 
+  // Stop playback even when the browser Back button leaves this page.
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -315,6 +267,123 @@ export default function Game1() {
     };
   }, []);
 
+  return { playAudio, playAnswerAudio, stopAudio };
+}
+
+// Keep the finished-month actions separate from the question controls.
+function MonthComplete({ month, nextMonth, onReplay, onNextMonth, onReset }) {
+  return (
+    <div className="game1-landing__welcome game1-complete-screen">
+      <Confetti />
+      <img
+        className="game1-landing__character game1-complete-character"
+        src={happyGirl}
+        alt="Happy girl jumping with joy"
+      />
+
+      <section
+        className="game1-landing__instructions game1-complete"
+        aria-labelledby="game1-complete-title"
+      >
+        <div>
+          <h1 id="game1-complete-title">{displayMonthName(month)} Complete!</h1>
+          <p className="game1-complete__praise">
+            <span className="game1-complete__emoji" aria-hidden="true">🎉</span>{" "}
+            Great Job!{" "}
+            <span className="game1-complete__emoji" aria-hidden="true">🌟</span>
+          </p>
+        </div>
+        <CompletionStars />
+        <div className="game1-complete__actions">
+          <WoodenButton onClick={onReplay}>Mila'si Ap</WoodenButton>
+          {nextMonth ? (
+            <WoodenButton
+              className="game1-landing__play"
+              onClick={onNextMonth}
+            >
+              Mila'si {displayMonthName(nextMonth)}
+            </WoodenButton>
+          ) : (
+            <WoodenButton
+              className="game1-landing__play"
+              onClick={onReset}
+              title="Clear all Game 1 progress and start from the first month"
+            >
+              I'li poqtamkiaq
+            </WoodenButton>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function Game1() {
+  const navigate = useNavigate();
+  const { playAudio, playAnswerAudio, stopAudio } = useGameAudio();
+
+  // Read saved progress once when entering Game 1. Restores the same month,
+  // question, score, and feedback even after leaving or refreshing the page.
+  const [initialProgress] = useState(() => loadGame1Progress(questions));
+  const [selectedMonth, setSelectedMonth] = useState(initialProgress.month);
+  const [currentQuestion, setCurrentQuestion] = useState(initialProgress.questionIndex);
+  const [selectedAnswer, setSelectedAnswer] = useState(initialProgress.selectedAnswer);
+  const [feedback, setFeedback] = useState(initialProgress.feedback);
+  const [incorrectAttempts, setIncorrectAttempts] = useState(initialProgress.incorrectAttempts);
+  const [score, setScore] = useState(initialProgress.score);
+  const [isComplete, setIsComplete] = useState(initialProgress.isComplete);
+  const [completedMonths, setCompletedMonths] = useState(initialProgress.completedMonths);
+  // Best stars earned in each month survive switching months or replaying.
+  const [monthScores, setMonthScores] = useState(initialProgress.monthScores ?? {});
+  const [showDictionary, setShowDictionary] = useState(false);
+
+  // A new question or completion screen starts with the dictionary closed.
+  useEffect(() => {
+    setShowDictionary(false);
+  }, [selectedMonth, currentQuestion, isComplete]);
+
+  const selectedMonthIndex = availableMonths.indexOf(selectedMonth);
+  const nextMonth = availableMonths[selectedMonthIndex + 1];
+  const monthQuestions = questions.filter((item) => questionMonth(item) === selectedMonth);
+  const question = monthQuestions[currentQuestion];
+  const nextQuestionImage = monthQuestions[currentQuestion + 1]?.image;
+
+  // The dictionary includes earlier months even if the player skipped them.
+  const unlockedQuestions = questions.filter(
+    (item) => availableMonths.indexOf(questionMonth(item)) <= selectedMonthIndex
+  );
+
+  // A new key remounts only the question visuals when the question changes.
+  // Clicking an answer or opening the dictionary won't replay the entrance animations.
+  const questionAnimationKey = `${selectedMonth}-${currentQuestion}`;
+
+  // Save the full active state whenever it changes. This includes clicking
+  // Next Question, changing month, submitting answers, and completing a month.
+  useEffect(() => {
+    saveGame1Progress({
+      month: selectedMonth,
+      questionIndex: currentQuestion,
+      selectedAnswer,
+      feedback,
+      incorrectAttempts,
+      score,
+      isComplete,
+      completedMonths,
+      monthScores,
+    });
+  }, [
+    selectedMonth,
+    currentQuestion,
+    selectedAnswer,
+    feedback,
+    incorrectAttempts,
+    score,
+    isComplete,
+    completedMonths,
+    monthScores,
+  ]);
+
+  // Let the visible question load first while the next picture downloads.
   useEffect(() => {
     if (!nextQuestionImage) return;
 
@@ -323,11 +392,31 @@ export default function Game1() {
     nextImage.src = nextQuestionImage;
   }, [nextQuestionImage]);
 
+  // Replaying a month clears this round but keeps the best scores on record.
+  function restartGame() {
+    stopAudio();
+    setCurrentQuestion(0);
+    setSelectedAnswer(null);
+    setFeedback(null);
+    setIncorrectAttempts(0);
+    setScore(0);
+    setIsComplete(false);
+  }
+
   function startMonth(month) {
     setSelectedMonth(month);
     restartGame();
   }
 
+  // Only the full reset clears the history across all months.
+  function restartAllProgress() {
+    clearGame1Progress();
+    startMonth(availableMonths[0]);
+    setCompletedMonths([]);
+    setMonthScores({});
+  }
+
+  // Lock the answer after success so repeated taps cannot earn extra stars.
   function handleAnswerClick(answer) {
     if (feedback === "correct") return;
 
@@ -336,6 +425,7 @@ export default function Game1() {
       setFeedback("correct");
       const earnedScore = score + 1;
       setScore(earnedScore);
+      // A shorter replay should never lower the saved best score.
       setMonthScores((previous) => ({
         ...previous,
         [selectedMonth]: Math.max(previous[selectedMonth] ?? 0, earnedScore),
@@ -349,18 +439,16 @@ export default function Game1() {
     }
   }
 
+  // The last Next tap marks the month complete and plays its chime.
   function handleNextQuestion() {
     if (feedback !== "correct") return;
 
-    stopAudio();
-
-    if (currentQuestion < filteredQuestions.length - 1) {
+    if (currentQuestion < monthQuestions.length - 1) {
+      stopAudio();
       setCurrentQuestion((previous) => previous + 1);
       setSelectedAnswer(null);
       setFeedback(null);
     } else {
-      // Play the month-completion chime when the player clicks Finish Game.
-      // Using the existing audio helper prevents overlapping game sounds.
       playAudio("gameAudio1.wav");
       setIsComplete(true);
       setCompletedMonths((previous) =>
@@ -369,39 +457,19 @@ export default function Game1() {
     }
   }
 
-  function restartGame() {
-    stopAudio();
-    setCurrentQuestion(0);
-    setSelectedAnswer(null);
-    setFeedback(null);
-    setIncorrectAttempts(0);
-    setScore(0);
-    setIsComplete(false);
-  }
-
-  function restartAllProgress() {
-    stopAudio();
-    clearGame1Progress();
-    setSelectedMonth(availableMonths[0]);
-    setCurrentQuestion(0);
-    setSelectedAnswer(null);
-    setFeedback(null);
-    setIncorrectAttempts(0);
-    setScore(0);
-    setIsComplete(false);
-    setCompletedMonths([]);
-    setMonthScores({});
-  }
-
   function handleBack() {
     stopAudio();
     navigate("/game1");
   }
 
+  const background = getGame1SeasonBackground(selectedMonth);
+
   return (
     <main
       className="screen game1-screen"
-      style={{ "--game1-background": `linear-gradient(180deg, rgba(3, 18, 18, 0.70), rgba(3, 18, 18, 0.80)), url(${getGame1SeasonBackground(selectedMonth)})` }}
+      style={{
+        "--game1-background": `linear-gradient(180deg, rgba(3, 18, 18, 0.70), rgba(3, 18, 18, 0.80)), url(${background})`,
+      }}
     >
       <div className="game1-shell">
         <header className="game1-header">
@@ -457,48 +525,13 @@ export default function Game1() {
         </header>
 
         {isComplete ? (
-          <div className="game1-landing__welcome game1-complete-screen">
-            <Confetti />
-            <img
-              className="game1-landing__character game1-complete-character"
-              src={happyGirl}
-              alt="Happy girl jumping with joy"
-            />
-
-            <section
-              className="game1-landing__instructions game1-complete"
-              aria-labelledby="game1-complete-title"
-            >
-              <div>
-                <h1 id="game1-complete-title">{selectedMonthName} Complete!</h1>
-                <p className="game1-complete__praise">
-                  <span className="game1-complete__emoji" aria-hidden="true">🎉</span>{" "}
-                  Great Job!{" "}
-                  <span className="game1-complete__emoji" aria-hidden="true">🌟</span>
-                </p>
-              </div>
-              <CompletionStars />
-              <div className="game1-complete__actions">
-                <WoodenButton onClick={restartGame}>Mila'si Ap</WoodenButton>
-                {nextMonth ? (
-                  <WoodenButton
-                    className="game1-landing__play"
-                    onClick={() => startMonth(nextMonth)}
-                  >
-                    Mila'si {nextMonthName}
-                  </WoodenButton>
-                ) : (
-                  <WoodenButton
-                    className="game1-landing__play"
-                    onClick={restartAllProgress}
-                    title="Clear all Game 1 progress and start from the first month"
-                  >
-                    I'li poqtamkiaq
-                  </WoodenButton>
-                )}
-              </div>
-            </section>
-          </div>
+          <MonthComplete
+            month={selectedMonth}
+            nextMonth={nextMonth}
+            onReplay={restartGame}
+            onNextMonth={() => startMonth(nextMonth)}
+            onReset={restartAllProgress}
+          />
         ) : (
           <section
             className={`game1-layout${currentQuestion === 0 ? " game1-layout--opening" : ""}`}
@@ -528,15 +561,11 @@ export default function Game1() {
                   feedback={feedback}
                   incorrectAttempts={incorrectAttempts}
                   onNext={handleNextQuestion}
-                  nextLabel={
-                    currentQuestion === filteredQuestions.length - 1
-                      ? "Si'awi Mila'si"
-                      : "Si'awi Mila'si"
-                  }
+                  nextLabel="Si'awi Mila'si"
                   dictionaryQuestions={unlockedQuestions}
                   dictionaryOpen={showDictionary}
                   onCloseDictionary={() => setShowDictionary(false)}
-                  stars={<MikmawStarsTracker score={score} total={filteredQuestions.length} />}
+                  stars={<MikmawStarsTracker score={score} total={monthQuestions.length} />}
                 >
                   <div
                     className="game1-answers"
@@ -568,6 +597,7 @@ export default function Game1() {
           </section>
         )}
       </div>
+      {/* QuestionBox owns the dictionary during play and unmounts on completion. */}
       {isComplete && showDictionary && (
         <Dictionary
           entries={unlockedQuestions.map((q) => ({
